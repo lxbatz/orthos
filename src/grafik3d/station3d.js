@@ -1,0 +1,237 @@
+// Raumstation Orthos – Kommandodeck (Platzhalter für das Grundgerüst).
+// Baut aus dem Kartenraster einen Raum mit Metallboden, Wänden mit Leuchtstreifen, Konsolen,
+// Kisten, Lichtsäulen und einem großen Panoramafenster. Draußen: Sterne und der Planet Orthos.
+//
+// Rasterzeichen:
+//   #  Wand              F  Panoramafenster (Wand mit Glas)
+//   K  Konsole (Deko)    C  Kistenstapel     L  Lichtsäule
+//   .  Boden             (Leerzeichen) außerhalb der Station
+//
+// Objekte mit eigenem Modell (objektModell): bild "funkkonsole".
+
+import * as THREE from "../../vendor/three.module.min.js";
+import { mat } from "./figuren.js";
+import { textur, lichtTextur } from "./texturen.js";
+import { hash } from "../grafik16/pinsel.js";
+import { E, welt } from "./raster.js";
+
+const BLOCK = new Set(["#", "F", "K", "C", "L", " "]);
+const WAND_H = 4.2;
+
+function netz(geo, material, schatten = true) {
+  const m = new THREE.Mesh(geo, material);
+  m.castShadow = schatten;
+  m.receiveShadow = true;
+  return m;
+}
+
+function leinwand(w, h) {
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  return [c, c.getContext("2d")];
+}
+
+/** Bodenplatten: dunkles Metall mit Fugen, Nieten und Warnstreifen am Rand jeder vierten Platte. */
+function bodenTextur() {
+  const [c, x] = leinwand(256, 256);
+  x.fillStyle = "#3a4250"; x.fillRect(0, 0, 256, 256);
+  for (let py = 0; py < 4; py++) for (let px = 0; px < 4; px++) {
+    const h = hash(px, py, 3);
+    x.fillStyle = `hsl(220, 12%, ${26 + h * 6}%)`;
+    x.fillRect(px * 64 + 2, py * 64 + 2, 60, 60);
+    x.fillStyle = "rgba(255,255,255,0.05)";
+    x.fillRect(px * 64 + 2, py * 64 + 2, 60, 3);
+    x.fillStyle = "#1c222c";
+    for (const [nx, ny] of [[6, 6], [56, 6], [6, 56], [56, 56]]) { x.beginPath(); x.arc(px * 64 + nx, py * 64 + ny, 1.8, 0, Math.PI * 2); x.fill(); }
+  }
+  return c;
+}
+
+/** Wandplatten mit waagrechtem Leuchtstreifen (Streifen leuchtet über emissiveMap). */
+function wandTexturen() {
+  const [c, x] = leinwand(128, 256);
+  x.fillStyle = "#59616e"; x.fillRect(0, 0, 128, 256);
+  for (let i = 0; i < 4; i++) {
+    x.fillStyle = i % 2 ? "#4e5663" : "#636b78";
+    x.fillRect(2, i * 64 + 2, 124, 60);
+  }
+  x.fillStyle = "#2a2f38"; x.fillRect(0, 150, 128, 14);
+  const [l, lx] = leinwand(128, 256);
+  lx.fillStyle = "#000"; lx.fillRect(0, 0, 128, 256);
+  lx.fillStyle = "#3ad8ff"; lx.fillRect(0, 154, 128, 6);
+  return { farbe: c, leuchten: l };
+}
+
+/** Bildschirm einer Konsole: Wellenlinien und Zeilen wie ein Funkprotokoll. */
+function bildschirmTextur(farbe = "#5af0ff") {
+  const [c, x] = leinwand(128, 80);
+  x.fillStyle = "#06121c"; x.fillRect(0, 0, 128, 80);
+  x.strokeStyle = farbe; x.lineWidth = 2; x.beginPath();
+  for (let i = 0; i <= 128; i += 2) x.lineTo(i, 26 + Math.sin(i * 0.18) * 9 * Math.sin(i * 0.031));
+  x.stroke();
+  x.fillStyle = farbe;
+  for (let z = 0; z < 4; z++) x.fillRect(8, 46 + z * 8, 30 + hash(z, 1, 7) * 80, 3);
+  return c;
+}
+
+/** Sternenhimmel als große Kugel aus Punkten, dazu der Planet Orthos mit Ring. */
+function weltraumBauen(szene, mitte, animationen) {
+  const n = 1400, pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const u = hash(i, 1, 11) * 2 - 1, w = hash(i, 2, 11) * Math.PI * 2, r = 380;
+    const s = Math.sqrt(1 - u * u);
+    pos.set([mitte.x + Math.cos(w) * s * r, Math.abs(u) * r * 0.9 - 40, mitte.z + Math.sin(w) * s * r], i * 3);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  const sterne = new THREE.Points(geo, new THREE.PointsMaterial({ color: "#dfe8ff", size: 1.6, sizeAttenuation: false, fog: false }));
+  szene.add(sterne);
+
+  // Planet Orthos: blaugrün mit Wolkenbändern
+  const [c, x] = leinwand(256, 128);
+  const g = x.createLinearGradient(0, 0, 0, 128);
+  g.addColorStop(0, "#2a6a8a"); g.addColorStop(0.5, "#3aa0a0"); g.addColorStop(1, "#1e4a6a");
+  x.fillStyle = g; x.fillRect(0, 0, 256, 128);
+  for (let i = 0; i < 26; i++) {
+    x.fillStyle = `rgba(235,250,255,${0.15 + hash(i, 4, 2) * 0.25})`;
+    x.fillRect(0, hash(i, 5, 2) * 128, 256, 2 + hash(i, 6, 2) * 5);
+  }
+  const planet = new THREE.Mesh(new THREE.SphereGeometry(60, 48, 24),
+    new THREE.MeshStandardMaterial({ map: textur(c), roughness: 0.9, fog: false, emissive: "#0a2030", emissiveIntensity: 0.6 }));
+  planet.position.set(mitte.x - 40, 20, mitte.z - 260);
+  szene.add(planet);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(78, 104, 64),
+    new THREE.MeshBasicMaterial({ color: "#a8d8e8", transparent: true, opacity: 0.35, side: THREE.DoubleSide, fog: false, depthWrite: false }));
+  ring.position.copy(planet.position);
+  ring.rotation.set(-1.25, 0.2, 0.3);
+  szene.add(ring);
+  animationen.push((t) => { planet.rotation.y = t * 0.01; sterne.rotation.y = Math.sin(t * 0.005) * 0.01; });
+}
+
+export function stationBauen(szene, raster, kontext) {
+  const { animationen, qualitaet } = kontext;
+  const B = raster[0].length * E, T = raster.length * E;
+  const mitte = new THREE.Vector3(B / 2, 0, T / 2);
+  szene.background = new THREE.Color("#04060c");
+  szene.fog = new THREE.Fog("#04060c", 60, 420);
+
+  // Licht: kühles Grundlicht, eine Hauptlampe mit Schatten, farbige Akzente
+  szene.add(new THREE.HemisphereLight("#a8c8ff", "#202838", 1.2));
+  const haupt = new THREE.DirectionalLight("#e8f0ff", 2.0);
+  haupt.position.copy(mitte).add(new THREE.Vector3(-14, 30, 18));
+  haupt.target.position.copy(mitte);
+  haupt.castShadow = qualitaet.schatten;
+  haupt.shadow.mapSize.set(qualitaet.schattenGroesse, qualitaet.schattenGroesse);
+  Object.assign(haupt.shadow.camera, { left: -B / 2 - 4, right: B / 2 + 4, top: T / 2 + 4, bottom: -T / 2 - 4, near: 1, far: 90 });
+  haupt.shadow.bias = -0.0004;
+  haupt.shadow.normalBias = 0.03;
+  szene.add(haupt, haupt.target);
+
+  // Boden
+  const bt = textur(bodenTextur(), { wiederholen: true });
+  bt.repeat.set(B / 8, T / 8);
+  const boden = new THREE.Mesh(new THREE.PlaneGeometry(B, T).rotateX(-Math.PI / 2),
+    new THREE.MeshStandardMaterial({ map: bt, roughness: 0.55, metalness: 0.45 }));
+  boden.position.set(B / 2, 0, T / 2);
+  boden.receiveShadow = true;
+  szene.add(boden);
+
+  // Wände, Fenster und Deko aus dem Raster
+  const wt = wandTexturen();
+  const wandMat = new THREE.MeshStandardMaterial({
+    map: textur(wt.farbe), emissiveMap: textur(wt.leuchten), emissive: "#ffffff", emissiveIntensity: 1.2, roughness: 0.6, metalness: 0.5,
+  });
+  const rahmen = mat("#2a303a", { metalness: 0.6, roughness: 0.4 });
+  const glas = new THREE.MeshStandardMaterial({ color: "#6ab8ff", transparent: true, opacity: 0.12, roughness: 0.05, metalness: 0.2, depthWrite: false });
+  const kiste = mat("#8a6a3a", { roughness: 0.7 });
+  const kisteBand = mat("#f0c030");
+  const konsolenMat = mat("#3a4250", { metalness: 0.5, roughness: 0.45 });
+  const bildMat = new THREE.MeshBasicMaterial({ map: textur(bildschirmTextur()), toneMapped: false });
+  const saeuleLicht = new THREE.MeshBasicMaterial({ color: "#7ae8ff", toneMapped: false });
+  const wandGeo = new THREE.BoxGeometry(E, WAND_H, E);
+  const nachbar = (tx, ty) => raster[ty]?.[tx];
+
+  raster.forEach((zeile, ty) => [...zeile].forEach((ch, tx) => {
+    const x = welt(tx), z = welt(ty);
+    if (ch === "#") {
+      const w = netz(wandGeo, wandMat); w.position.set(x, WAND_H / 2, z); szene.add(w);
+    } else if (ch === "F") {
+      // Fenster: Sockel, Sturz, Pfosten und eine dünne Glasscheibe
+      const sockel = netz(new THREE.BoxGeometry(E, 0.8, E), rahmen); sockel.position.set(x, 0.4, z); szene.add(sockel);
+      const sturz = netz(new THREE.BoxGeometry(E, 0.5, E), rahmen); sturz.position.set(x, WAND_H - 0.25, z); szene.add(sturz);
+      const quer = nachbar(tx - 1, ty) === "F" || nachbar(tx + 1, ty) === "F";
+      const pfosten = netz(new THREE.BoxGeometry(quer ? 0.14 : E, WAND_H, quer ? E : 0.14), rahmen);
+      pfosten.position.set(quer ? x - E / 2 + 0.07 : x, WAND_H / 2, quer ? z : z - E / 2 + 0.07); szene.add(pfosten);
+      const scheibe = new THREE.Mesh(new THREE.BoxGeometry(quer ? E : 0.05, WAND_H - 1.3, quer ? 0.05 : E), glas);
+      scheibe.position.set(x, 0.8 + (WAND_H - 1.3) / 2, z); szene.add(scheibe);
+    } else if (ch === "K") {
+      const tisch = netz(new THREE.BoxGeometry(1.7, 0.9, 1.0), konsolenMat); tisch.position.set(x, 0.45, z); szene.add(tisch);
+      const pult = netz(new THREE.BoxGeometry(1.6, 0.08, 0.8), rahmen); pult.position.set(x, 0.95, z); pult.rotation.x = -0.35; szene.add(pult);
+      const schirm = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.75), bildMat);
+      schirm.position.set(x, 1.55, z - 0.25); szene.add(schirm);
+    } else if (ch === "C") {
+      for (let i = 0; i < 3; i++) {
+        const s = 0.75 - i * 0.12;
+        const k = netz(new THREE.BoxGeometry(s * 1.6, s, s * 1.6), kiste);
+        k.position.set(x + (hash(tx, i, 5) - 0.5) * 0.3, s / 2 + [0, 0.75, 1.38][i], z + (hash(ty, i, 6) - 0.5) * 0.3);
+        k.rotation.y = hash(tx, ty, i) * 0.6; szene.add(k);
+        const band = netz(new THREE.BoxGeometry(s * 1.62, 0.08, 0.12), kisteBand, false);
+        band.position.copy(k.position); band.rotation.y = k.rotation.y; szene.add(band);
+      }
+    } else if (ch === "L") {
+      const saeule = netz(new THREE.CylinderGeometry(0.35, 0.45, WAND_H, 8), rahmen); saeule.position.set(x, WAND_H / 2, z); szene.add(saeule);
+      const streifen = new THREE.Mesh(new THREE.CylinderGeometry(0.37, 0.37, WAND_H - 0.8, 8, 1, true), saeuleLicht);
+      streifen.position.set(x, WAND_H / 2, z); streifen.scale.set(1, 1, 0.25); szene.add(streifen);
+    }
+  }));
+
+  // Ein paar Punktlichter für Akzente (cyan an den Säulen)
+  let lichter = 0;
+  raster.forEach((zeile, ty) => [...zeile].forEach((ch, tx) => {
+    if (ch !== "L" || lichter >= qualitaet.kerzenlichter) return;
+    const l = new THREE.PointLight("#6ae0ff", 6, 12, 2); l.position.set(welt(tx), 2.4, welt(ty)); szene.add(l); lichter++;
+  }));
+
+  weltraumBauen(szene, mitte, animationen);
+
+  return {
+    blockZeichen: BLOCK,
+    hindernis: (tx, ty) => {
+      const c = raster[ty]?.[tx];
+      return c === "#" || c === "F" || c === "L" || c === undefined ? WAND_H : c === "C" ? 2.0 : c === "K" ? 1.8 : 0;
+    },
+    objektModell: (o) => (o.bild === "funkkonsole" ? { modell: funkkonsoleBauen(animationen) } : null),
+    zusatz: [],
+    licht: () => {},
+    kamera: { hoehe: 3.2, abstand: 6.6, maxHoehe: 7 },
+  };
+}
+
+/** Die Funkkonsole: Pult mit großem Bildschirm, darüber eine Antenne mit blinkendem Licht. */
+function funkkonsoleBauen(animationen) {
+  const g = new THREE.Group();
+  const metall = mat("#465060", { metalness: 0.55, roughness: 0.4 });
+  const sockel = netz(new THREE.BoxGeometry(2.6, 1.0, 1.2), metall); sockel.position.y = 0.5; g.add(sockel);
+  const pult = netz(new THREE.BoxGeometry(2.4, 0.1, 0.9), mat("#2a303a")); pult.position.set(0, 1.05, 0.15); pult.rotation.x = -0.4; g.add(pult);
+  const schirm = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.3), new THREE.MeshBasicMaterial({ map: textur(bildschirmTextur("#ffb84a")), toneMapped: false }));
+  schirm.position.set(0, 2.0, -0.35); g.add(schirm);
+  const rueck = netz(new THREE.BoxGeometry(2.4, 1.5, 0.15), metall); rueck.position.set(0, 2.0, -0.45); g.add(rueck);
+  const mast = netz(new THREE.CylinderGeometry(0.04, 0.06, 1.6, 6), metall); mast.position.set(0.9, 3.4, -0.45); g.add(mast);
+  const lampe = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), new THREE.MeshBasicMaterial({ color: "#ff5040", toneMapped: false }));
+  lampe.position.set(0.9, 4.25, -0.45); g.add(lampe);
+  const schein = new THREE.Sprite(new THREE.SpriteMaterial({ map: textur(lichtTextur("rgba(255,90,60,1)")), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  schein.position.copy(lampe.position); schein.scale.setScalar(0.9); g.add(schein);
+  animationen.push((t) => { const an = Math.sin(t * 3) > 0.2; lampe.visible = an; schein.visible = an; });
+  return g;
+}
+
+/** Ersatzmodell für Objekte ohne eigenes Modell: ein leuchtender Datenwürfel auf einem Sockel. */
+export function objektBauen(o, animationen) {
+  const g = new THREE.Group();
+  const sockel = netz(new THREE.CylinderGeometry(0.45, 0.55, 0.5, 10), new THREE.MeshStandardMaterial({ color: "#3a4458", metalness: 0.6, roughness: 0.4 }));
+  sockel.position.y = 0.25; g.add(sockel);
+  const wuerfel = netz(new THREE.BoxGeometry(0.5, 0.5, 0.5), new THREE.MeshStandardMaterial({ color: "#38d0e0", emissive: "#1a8090", emissiveIntensity: 0.8, metalness: 0.3, roughness: 0.3 }), false);
+  wuerfel.position.y = 1.1; g.add(wuerfel);
+  animationen.push((t) => { wuerfel.rotation.y = t * 0.8 + o.x; wuerfel.position.y = 1.1 + Math.sin(t * 2 + o.y) * 0.08; });
+  return g;
+}

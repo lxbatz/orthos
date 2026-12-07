@@ -1,0 +1,45 @@
+# Orthos – Arbeitsregeln
+
+Browser-Spiel in 3D (Three.js, ES-Module ohne Build-Schritt) für den Deutschunterricht an Berufskollegs
+und Gymnasien: Fachabitur und Abitur, Muttersprachlerinnen und Muttersprachler.
+Ziel ist **sprachliche Richtigkeit**: Rechtschreibung, Grammatik, Zeichensetzung und Satzbau.
+Das technische Grundgerüst stammt aus dem Schwesterprojekt *Die Chroniken von Eldoria* (DaF/DSD).
+
+## Welt und Geschichte
+
+Science-Fiction: Raumstation Orthos, Planeten, Raumschiffe. Ein kosmisches **Rauschen** stört alle Funksprüche:
+Es verdreht Buchstaben, verschluckt Kommas und wirft Sätze durcheinander. Nur fehlerfreie Nachrichten kommen an.
+Jede Aufgabe ist darum eine Reparatur: einen Funkspruch, ein Logbuch, eine Anzeige, eine Navigationsanweisung
+fehlerfrei machen. Keine Fantasy-Begriffe (Reiche, Zauber, Tränke) in neuen Texten.
+
+## Der Fehlerkatalog ist die Grundlage
+
+Vor neuen Aufgaben, Quests oder Bosskämpfen **`docs/fehlerkatalog.md`** lesen. Die Bereiche folgen den
+Korrekturzeichen am Rand, die Lernende aus ihren Klausuren kennen:
+- **R** Rechtschreibung (das/dass, Groß- und Kleinschreibung, Getrennt- und Zusammenschreibung, s/ss/ß …)
+- **Gr** Grammatik (Kasus, Präpositionen, Kongruenz, Tempus, Konjunktiv …)
+- **Z** Zeichensetzung (Kommas bei Nebensätzen, Infinitivgruppen, Einschüben, Aufzählungen …)
+- **Sb** Satzbau (Verbstellung, Satzgefüge, unvollständige Sätze …)
+
+Für jede Aufgabe gilt:
+- Jede Quest hat einen Bereich (`fertigkeit` in `src/inhalte/quests.js`: `r`, `gr`, `z`, `sb`) und einen Hinweis in `BEZUG`.
+- Jede Aufgabe hat eine **`erklaerung`**: die Regel in einem Satz plus eine Probe (Ersatzprobe, Umstellprobe …).
+- Sätze in Fachabitur-Niveau: echte Satzgefüge, Fachwörter aus Ausbildung und Beruf, keine Kinderbuchsätze.
+- Ablenker sind die **typischen Fehler** aus dem Katalog, keine Zufallsfehler.
+
+## Urheberrecht
+
+Das Repository ist **öffentlich**. Übungsblätter aus Verlagen, Scans und Kopiervorlagen sind geschützt.
+**Keine Scans, keine Originalsätze, keine Verlagsdateien ins Repository.** Die Lehrkraft lädt Material nur im Chat hoch.
+Daraus werden nur Fehlertypen, Regeln und Aufgabenformate übernommen; alle Sätze und Texte werden neu geschrieben.
+
+## Technik und Ablauf
+
+- Inhalte: `src/inhalte/*.js`, Karten: `src/welt/*.js`, 3D: `src/grafik3d/*.js`. Die Aufgabentypen stehen in `src/ui/aufgaben.js`.
+- Neue Quests in `src/inhalte/quests.js` eintragen (Lehrerzimmer, dazu der Hinweis in `BEZUG`), Ziele in `src/welt/ziele.js`, Sprungpunkte in `src/inhalte/sprungpunkte.js`.
+- Neue Namen der Spielwelt (Planeten, Orte, Figuren, Schiffe, besondere Gegenstände) in `src/ui/weltwoerter.js` eintragen.
+  Sie erscheinen dann überall kursiv. Achtung: In Aufgaben zur Rechtschreibung dürfen keine Weltwörter vorkommen, die wie Fehler aussehen.
+- Neue Karten: Raster in `src/welt/<karte>.js`, Bauer in `src/grafik3d/<karte>3d.js`, eintragen in `src/welt/karten.js` und `BAUER` in `src/grafik3d/spiel.js`.
+- Sprungcodes stehen nur als SHA-256-Hash in `src/inhalte/codes.js`, die Klartext-Codes nie ins Repository. Das gilt auch für Passwörter.
+- Vor dem Commit mit einem automatischen Playwright-Durchlauf testen (Sprungpunkt setzen, Objekte benutzen, Aufgaben lösen, keine Seitenfehler).
+- Keine Modellbezeichnungen in Commits, Code oder Doku.

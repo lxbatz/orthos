@@ -1,0 +1,17 @@
+import station from "./station.js";
+import { STELLEN, TEXTE_OBJEKTE } from "../inhalte/stellen.js";
+import { betrachten } from "./stellen.js";
+
+export const KARTEN = { station };
+
+// Stellen zum Ansehen (inhalte/stellen.js): Texte für Objekte ohne eigene Aufgabe und unsichtbare Stellen auf der Deko
+for (const [id, karte] of Object.entries(KARTEN)) {
+  const texte = TEXTE_OBJEKTE[id] ?? {};
+  karte.objekte = [
+    ...karte.objekte.map((o) => {
+      const t = texte[o.id];
+      return t && !o.aktion ? { ...o, name: o.name ?? t.name, hinweis: t.hinweis, aktion: betrachten(t.name, t.texte, `${id}_${o.id}`) } : o;
+    }),
+    ...(STELLEN[id] ?? []),
+  ];
+}

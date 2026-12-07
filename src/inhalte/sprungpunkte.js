@@ -1,0 +1,56 @@
+// Sprungpunkte für Lehrkräfte: Mit einem Sprungcode (siehe codes.js) springt man direkt an
+// eine Stelle im Spiel, ohne vorher alle Aufgaben zu lösen. Der Spielstand wird dabei so
+// gesetzt, als wäre alles davor erledigt (XP, Gegenstände, Beispieltexte) und als
+// „Testspielstand“ markiert – das Lehrerzimmer zeigt ihn mit 🧪 an.
+
+// Fortschritt in Spielreihenfolge: [Markierung, XP, Gegenstand]
+const SCHRITTE = [
+  ["station_ausweis", 20, "heldenpass"],
+  ["station_funkspruch", 40],
+  ["station_logbuch", 40],
+];
+
+/** Beispieltexte für Schreibaufgaben, die beim Springen übersprungen werden (id -> Text). */
+export const BEISPIELTEXTE = {};
+const TEXT_ZU = {};
+
+export const SPRUNGPUNKTE = [
+  { id: "station", name: "Station: Anfang (Crewausweis bei Kommandantin Vega)", bis: null, karte: "station", spawn: "start" },
+  { id: "station_quests", name: "Station: Ausweis fertig, Funkkonsole und Logbuch offen", bis: "station_ausweis", karte: "station", spawn: "start" },
+  { id: "station_ende", name: "Station: beide Quests gelöst, zurück zu Vega", bis: "station_logbuch", karte: "station", spawn: "start" },
+];
+
+const TESTHELD = {
+  name: "Testheld", alter: "17", land: "Deutschland", wohnort: "Köln", sprachen: "Deutsch, Englisch",
+  hobbys: "Lesen", beruf: "Lehrer", klasse: "magier", kennung: "TEST",
+};
+
+/**
+ * Baut den Spielstand für einen Sprungpunkt. alt: bisheriger Spielstand (Held, Spieler-ID und Statistik bleiben).
+ */
+export function sprungZustand(punkt, alt) {
+  const ende = punkt.bis ? SCHRITTE.findIndex(([id]) => id === punkt.bis) : -1;
+  if (punkt.bis && ende < 0) throw new Error(`Unbekannte Markierung: ${punkt.bis}`);
+  const jetzt = new Date().toISOString();
+  const erledigt = {}, texte = {}, gegenstaende = [];
+  let xp = 0;
+  for (const [id, punkte, gegenstand] of SCHRITTE.slice(0, ende + 1)) {
+    erledigt[id] = true;
+    xp += punkte;
+    if (gegenstand && !gegenstaende.includes(gegenstand)) gegenstaende.push(gegenstand);
+    const t = TEXT_ZU[id];
+    if (t) texte[t] = alt.texte?.[t] ?? { text: BEISPIELTEXTE[t], datum: jetzt };
+  }
+  for (const id of punkt.extra ?? []) erledigt[id] = true;
+  return {
+    ...alt,
+    held: punkt.bis ? (alt.held ?? { ...TESTHELD }) : alt.held,
+    xp,
+    gegenstaende,
+    erledigt,
+    texte,
+    ort: { karte: punkt.karte, spawn: punkt.spawn },
+    protokoll: [...(alt.protokoll ?? []), { xp: 0, grund: `Sprungcode: ${punkt.name}`, datum: jetzt }],
+    testmodus: true,
+  };
+}
