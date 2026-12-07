@@ -4,7 +4,7 @@
 // mit der rechten Maustaste, mit einem Klick auf den Gegner oder (Touch) mit dem Schwertknopf an.
 // Bei einem Treffer fliegen Comic-Wörter heraus (kurze deutsche Ausrufe zum Lesen, kein Blut).
 // Besiegte Gegner lassen manchmal ein Herz oder ein Hilfsmittel fallen. Wer alle Herzen verliert,
-// wacht auf der Station wieder auf und verliert nichts.
+// wacht auf der Station (oder am Landeplatz der Karte) wieder auf und verliert nichts.
 // Gegner und Angriffe ruhen, solange ein Fenster offen ist oder eine Zwischensequenz läuft.
 
 import * as THREE from "../../vendor/three.module.min.js";
@@ -19,25 +19,16 @@ import { ton } from "../ton.js";
 const ALLE_ENDE = ["Ich gebe auf!", "Tschüss!", "Ich komme wieder!", "Das war zu viel!", "Gute Nacht!"];
 
 export const ARTEN = {
-  hase: { name: "Hase", lp: 2, tempo: 2.6, blick: 4.5, groesse: 1, huepfen: true,
-    worte: ["Autsch!", "Hoppla!", "Au!", "Huch!", "Nicht so fest!"], ende: ["Ich hoppel nach Hause!"] },
-  ratte: { name: "Ratte", lp: 2, tempo: 3.0, blick: 6, groesse: 1,
-    worte: ["Piiiep!", "Au!", "Meine Nase!", "Lass mich!", "Autsch!"], ende: ["Ich gehe zurück in den Keller."] },
-  vogel: { name: "Vogel", lp: 2, tempo: 3.4, blick: 7, groesse: 1, fliegt: true,
-    worte: ["Kraah!", "Meine Federn!", "Au!", "Hilfe!"], ende: ["Ich fliege weg!"] },
-  schildkroete: { name: "Schildkröte", lp: 4, tempo: 1.7, blick: 5, groesse: 1,
-    worte: ["Bonk!", "Mein Panzer!", "Langsam!", "Au!"], ende: ["Ich mache eine Pause."] },
-  spinne: { name: "Spinne", lp: 3, tempo: 3.2, blick: 6.5, groesse: 1,
-    worte: ["Zisch!", "Meine Beine!", "Au, au, au!", "Autsch!"], ende: ["Ich baue ein neues Netz."] },
-  eisfuchs: { name: "Schweigefuchs", lp: 3, tempo: 3.6, blick: 7, groesse: 1,
-    worte: ["Brrr!", "Pssst!", "Au!", "Sei still!"], ende: ["Mir ist zu warm!"] },
-  goblin: { name: "Goblin", lp: 3, tempo: 3.3, blick: 7.5, groesse: 1,
-    worte: ["Uff!", "Mein Kopf!", "Das tut weh!", "Na warte!"], ende: ["Ich sage es dem Chef!"] },
+  stoersonde: { name: "Störsonde", lp: 2, tempo: 3.2, blick: 7.5, groesse: 1.45, fliegt: true,
+    worte: ["Krrrz!", "Bzzzt!", "Störung!", "Signal weg!", "Mein Sensor!"], ende: ["Akku leer …", "Ich schalte mich ab."] },
+  kommafresser: { name: "Kommafresser", lp: 3, tempo: 3.0, blick: 6.5, groesse: 1.6,
+    worte: ["Mampf!", "Gib mir Kommas!", "Au!", "Meine Beine!", "Knirsch!"], ende: ["Ich suche woanders Kommas.", "Mir ist schlecht."] },
 };
 
 /** Welche Gegner wo leben: Karte -> [Art, Anzahl] */
 export const GEGNER_PRO_KARTE = {
-  // Auf der Station gibt es keine Gegner. Spätere Planeten bekommen hier ihre Wesen, z. B. planet_x: ["spinne", 5].
+  // Auf der Station gibt es keine Gegner. Mehrere Arten: [["art1", "art2"], Anzahl] – jeder neue Gegner wird zufällig gewählt.
+  kolonios: [["stoersonde", "kommafresser"], 6],
 };
 
 const WIEDERKOMMEN = 35;      // Sekunden, bis ein besiegter Gegner neu erscheint
@@ -83,77 +74,31 @@ function modellBauen(art) {
   g.add(k);
   const beine = [];
   switch (art) {
-    case "hase": {
-      teil(k, KUGEL, "#d8c8b0", [0, 0.28, 0], [0.24, 0.22, 0.3]);
-      teil(k, KUGEL, "#e4d6c0", [0, 0.48, 0.22], [0.15, 0.14, 0.15]);
-      for (const s of [-1, 1]) teil(k, KUGEL, "#d8c8b0", [s * 0.06, 0.72, 0.18], [0.04, 0.16, 0.03], [-0.2, 0, s * 0.15]);
-      teil(k, KUGEL, "#ffffff", [0, 0.34, -0.3], [0.08, 0.08, 0.08]);
-      teil(k, KUGEL, "#e88a9a", [0, 0.48, 0.37], [0.025, 0.02, 0.02]);
-      augen(k, 0.53, 0.33, 0.07, 0.03, "#c01020");   // rote Augen: ein frecher Hase
+    case "stoersonde": {
+      // Schwebende Sonde: Kugel mit Ring, rotes Auge, Antenne und zwei Stabilisatoren
+      teil(k, KUGEL, "#8a909e", [0, 0, 0], [0.24, 0.22, 0.24], [0, 0, 0], { glanz: true });
+      teil(k, ZYL, "#2a2c34", [0, 0, 0], [0.32, 0.04, 0.32], [0, 0, 0], { glanz: true });
+      teil(k, KUGEL, "#ff3030", [0, 0.02, 0.2], [0.08, 0.08, 0.05], [0, 0, 0], { leucht: "#ff2020" });
+      teil(k, ZYL, "#8a8e9a", [0.06, 0.3, 0], [0.012, 0.22, 0.012], [0, 0, -0.2], { glanz: true });
+      teil(k, KUGEL, "#ff6a5a", [0.1, 0.42, 0], [0.03, 0.03, 0.03], [0, 0, 0], { leucht: "#ff4030" });
+      for (const s of [-1, 1]) beine.push(teil(k, KUGEL, "#6a6e7a", [s * 0.36, 0, -0.04], [0.14, 0.02, 0.08], [0, 0, 0], { glanz: true }));
+      teil(k, KEGEL, "#ff6a5a", [0, -0.27, 0], [0.06, 0.1, 0.06], [Math.PI, 0, 0], { leucht: "#ff3020" });
       break;
     }
-    case "ratte": {
-      teil(k, KUGEL, "#6a5a5a", [0, 0.17, 0], [0.16, 0.14, 0.3]);
-      teil(k, KEGEL, "#7a6a6a", [0, 0.2, 0.34], [0.1, 0.22, 0.1], [Math.PI / 2, 0, 0]);
-      teil(k, KUGEL, "#e88a9a", [0, 0.2, 0.46], [0.025, 0.025, 0.025]);
-      for (const s of [-1, 1]) teil(k, KUGEL, "#c89a9a", [s * 0.08, 0.3, 0.24], [0.06, 0.06, 0.02]);
-      teil(k, ZYL, "#c89a9a", [0, 0.12, -0.45], [0.015, 0.4, 0.015], [Math.PI / 2.3, 0, 0]);
-      augen(k, 0.25, 0.36, 0.05, 0.025, "#ff3030");
-      for (const s of [-1, 1]) for (const z of [-0.15, 0.15]) beine.push(teil(k, KUGEL, "#4a3a3a", [s * 0.1, 0.04, z], [0.04, 0.04, 0.06]));
-      break;
-    }
-    case "vogel": {
-      teil(k, KUGEL, "#3a3a48", [0, 0, 0], [0.18, 0.16, 0.26]);
-      teil(k, KUGEL, "#4a4a5a", [0, 0.12, 0.2], [0.12, 0.12, 0.12]);
-      teil(k, KEGEL, "#f0b030", [0, 0.1, 0.36], [0.04, 0.12, 0.04], [Math.PI / 2, 0, 0]);
-      augen(k, 0.16, 0.29, 0.05, 0.022, "#ffd040");
-      for (const s of [-1, 1]) beine.push(teil(k, KUGEL, "#2a2a38", [s * 0.26, 0.04, 0], [0.28, 0.03, 0.14]));   // Flügel
-      teil(k, KUGEL, "#2a2a38", [0, 0.02, -0.3], [0.1, 0.03, 0.14]);
-      break;
-    }
-    case "schildkroete": {
-      teil(k, KUGEL, "#5a7a3a", [0, 0.22, 0], [0.38, 0.22, 0.44]);
-      teil(k, KUGEL, "#7a9a4a", [0, 0.3, 0], [0.26, 0.16, 0.3]);
-      teil(k, KUGEL, "#a8c070", [0, 0.2, 0.5], [0.13, 0.12, 0.15]);
-      augen(k, 0.25, 0.6, 0.07, 0.03);
-      for (const s of [-1, 1]) for (const z of [-0.25, 0.25]) beine.push(teil(k, KUGEL, "#a8c070", [s * 0.3, 0.08, z], [0.09, 0.08, 0.1]));
-      break;
-    }
-    case "spinne": {
-      teil(k, KUGEL, "#2a1a2a", [0, 0.3, -0.12], [0.24, 0.2, 0.28]);
-      teil(k, KUGEL, "#3a2238", [0, 0.28, 0.2], [0.14, 0.12, 0.14]);
-      teil(k, KUGEL, "#9a2a4a", [0, 0.42, -0.14], [0.08, 0.04, 0.12]);
-      for (let i = 0; i < 4; i++) for (const s of [-1, 1]) teil(k, KUGEL, "#ff4060", [s * (0.03 + i * 0.012), 0.34 - i * 0.01, 0.32], [0.018, 0.018, 0.018], [0, 0, 0], { leucht: "#ff2040" });
-      for (let i = 0; i < 4; i++) for (const s of [-1, 1]) {
-        const bein = teil(k, ZYL, "#2a1a2a", [s * 0.32, 0.2, 0.18 - i * 0.14], [0.022, 0.44, 0.022], [0, 0, s * 1.0]);
-        beine.push(bein);
-      }
-      break;
-    }
-    case "eisfuchs": {
-      teil(k, KUGEL, "#eef4fa", [0, 0.34, 0], [0.18, 0.18, 0.34]);
-      teil(k, KUGEL, "#ffffff", [0, 0.5, 0.34], [0.15, 0.14, 0.15]);
-      teil(k, KEGEL, "#ffffff", [0, 0.47, 0.52], [0.07, 0.16, 0.07], [Math.PI / 2, 0, 0]);
-      teil(k, KUGEL, "#203040", [0, 0.47, 0.6], [0.025, 0.025, 0.025]);
-      for (const s of [-1, 1]) teil(k, KEGEL, "#eef4fa", [s * 0.08, 0.66, 0.3], [0.05, 0.14, 0.04]);
-      teil(k, KUGEL, "#dce8f4", [0, 0.4, -0.42], [0.1, 0.1, 0.24], [0.6, 0, 0]);
-      augen(k, 0.54, 0.46, 0.06, 0.025, "#40a0ff");
-      for (const s of [-1, 1]) for (const z of [-0.2, 0.2]) beine.push(teil(k, ZYL, "#dce8f4", [s * 0.1, 0.1, z], [0.04, 0.22, 0.04]));
-      break;
-    }
-    case "goblin": {
-      teil(k, KUGEL, "#6a8a3a", [0, 0.55, 0], [0.24, 0.26, 0.2]);
-      teil(k, KUGEL, "#7a9a4a", [0, 0.95, 0.02], [0.2, 0.19, 0.19]);
-      for (const s of [-1, 1]) teil(k, KEGEL, "#7a9a4a", [s * 0.24, 1.0, 0], [0.05, 0.2, 0.04], [0, 0, -s * 1.3]);
-      teil(k, KEGEL, "#5a7a2a", [0, 0.92, 0.22], [0.04, 0.12, 0.04], [Math.PI / 2.2, 0, 0]);
-      augen(k, 1.0, 0.17, 0.07, 0.03, "#ffd020");
-      teil(k, KUGEL, "#5a3a20", [0, 0.42, 0], [0.26, 0.12, 0.22]);                // Lendenschurz
-      teil(k, ZYL, "#7a5a30", [0.28, 0.5, 0.12], [0.04, 0.6, 0.04], [0.5, 0, 0]); // Keule
-      teil(k, KUGEL, "#7a5a30", [0.28, 0.75, 0.3], [0.08, 0.1, 0.08]);
-      for (const s of [-1, 1]) beine.push(teil(k, ZYL, "#5a7a2a", [s * 0.1, 0.16, 0], [0.06, 0.32, 0.06]));
+    case "kommafresser": {
+      // Krabbelndes Gesteinswesen in Kommaform: runder Kopf, gebogener Schwanz, leuchtende Kristallflecken
+      teil(k, KUGEL, "#8a7e92", [0, 0.3, 0.08], [0.26, 0.22, 0.26]);
+      teil(k, KUGEL, "#7a6e84", [0, 0.26, -0.22], [0.16, 0.14, 0.16]);
+      teil(k, KEGEL, "#6a6074", [0.04, 0.2, -0.42], [0.1, 0.32, 0.1], [-1.9, 0, 0.35]);
+      for (const [x, y, z] of [[0.12, 0.48, 0], [-0.1, 0.46, -0.08], [0.02, 0.4, -0.3]]) teil(k, KEGEL, "#ffb347", [x, y, z], [0.035, 0.12, 0.035], [0.3, 0, x], { leucht: "#ff9a20" });
+      teil(k, KUGEL, "#1a1018", [0, 0.24, 0.31], [0.12, 0.05, 0.04]);              // Maul
+      for (const s of [-1, 1]) teil(k, KEGEL, "#e8e0d0", [s * 0.05, 0.27, 0.33], [0.015, 0.04, 0.015], [Math.PI, 0, 0]);
+      augen(k, 0.38, 0.28, 0.08, 0.035, "#ffd040");
+      for (let i = 0; i < 3; i++) for (const s of [-1, 1]) beine.push(teil(k, ZYL, "#3a3442", [s * 0.27, 0.12, 0.16 - i * 0.16], [0.02, 0.3, 0.02], [0, 0, s * 0.9]));
       break;
     }
   }
+  k.scale.setScalar(ARTEN[art]?.groesse ?? 1);
   return { gruppe: g, koerper: k, beine };
 }
 
@@ -248,7 +193,7 @@ export class Action {
   karteDaten(karte) {
     if (karte.action) return karte.action;
     const [art, anzahl] = GEGNER_PRO_KARTE[karte.id] ?? [null, 0];
-    karte.action = { art, anzahl, gegner: [], wurf: [], beute: [], woerter: [], wellen: [] };
+    karte.action = { arten: [art].flat().filter(Boolean), anzahl, gegner: [], wurf: [], beute: [], woerter: [], wellen: [] };
     return karte.action;
   }
 
@@ -278,14 +223,15 @@ export class Action {
     const d = this.karteDaten(karte);
     const platz = this.freierPlatz(karte);
     if (!platz) return;
-    const art = ARTEN[d.art];
-    const m = modellBauen(d.art);
+    const id = d.arten[Math.floor(Math.random() * d.arten.length)];
+    const art = ARTEN[id];
+    const m = modellBauen(id);
     const y = karte.bau.boden?.(platz.x, platz.z) ?? 0;
     m.gruppe.position.set(platz.x, y, platz.z);
     m.gruppe.rotation.y = Math.random() * Math.PI * 2;
     m.gruppe.scale.setScalar(0.01);
     karte.szene.add(m.gruppe);
-    d.gegner.push({ art: d.art, def: art, ...m, lp: art.lp, ziel: null, ruhe: Math.random() * 2, betaeubt: 0, blitz: 0, erscheinen: 0, phase: Math.random() * 10, rueckstoss: new THREE.Vector3() });
+    d.gegner.push({ art: id, def: art, ...m, lp: art.lp, ziel: null, ruhe: Math.random() * 2, betaeubt: 0, blitz: 0, erscheinen: 0, phase: Math.random() * 10, rueckstoss: new THREE.Vector3() });
   }
 
   /** Gegner gibt es erst, wenn man einen Crewausweis hat (vorher erklärt Kommandantin Vega das Spiel). */
@@ -712,7 +658,7 @@ export class Action {
     h.classList.remove("schaden"); void h.offsetWidth; h.classList.add("schaden");
   }
 
-  /** Alle Herzen weg: zurück auf die Station, ohne etwas zu verlieren. */
+  /** Alle Herzen weg: zurück auf die Station (oder an den Ort aus def.aufwachen), ohne etwas zu verlieren. */
   async verloren() {
     if (this.gameOver) return;
     this.gameOver = true;
@@ -723,13 +669,15 @@ export class Action {
     s.laufZiel = null;
     ton("gameover");
     await new Promise((r) => setTimeout(r, 700));
+    // Wo man aufwacht, legt die Karte fest (def.aufwachen), sonst auf der Krankenstation
+    const aufwachen = s.karte?.def.aufwachen ?? { karte: "station", spawn: "start", knopf: "Auf der Station aufwachen ▸", text: "Du wachst auf der Krankenstation auf. Deine Herzen sind wieder voll." };
     await new Promise((weiter) => {
-      const k = knopf("Auf der Station aufwachen ▸", weiter);
+      const k = knopf(aufwachen.knopf, weiter);
       zeigen(
         el("div", { class: "titelbild" },
           el("h2", {}, "💫 Alle Herzen verloren!"),
           el("p", {}, "Keine Sorge – du verlierst nichts: Deine XP, Gegenstände und Quests bleiben."),
-          el("p", {}, "Du wachst auf der Krankenstation auf. Deine Herzen sind wieder voll."),
+          el("p", {}, aufwachen.text),
           el("p", { class: "untertitel" }, "Tipp: Besiegte Gegner lassen oft Herzen fallen. Füll deine Herzen auf, bevor du in einen Bosskampf gehst!")),
         el("div", { class: "knopfleiste" }, k));
       fokus(k);
@@ -746,7 +694,7 @@ export class Action {
     speichern();
     this.gameOver = false;
     this.unverwundbar = 2.5;
-    await this.spiel.wechseln("station", "start");
+    await this.spiel.wechseln(aufwachen.karte ?? s.karte.id, aufwachen.spawn);
   }
 
   /** Klick mit der Maus: Trifft der Strahl einen Gegner? */

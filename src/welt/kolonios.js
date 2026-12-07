@@ -201,6 +201,11 @@ export default {
   musik: null,
   raster: LAYOUT.raster,
   spawns: { landung: [31, 74], fragezeichen: [12, 49], doppelpunkt: [51, 49], ausruf: [32, 28] },
+  // Alle Herzen verloren (Störsonden, Kommafresser): Moreno holt einen zum Landeplatz zurück
+  aufwachen: {
+    spawn: "landung", knopf: "Am Landeplatz aufwachen ▸",
+    text: "Pilotin Moreno hat dich mit dem Schlepper zum Landeplatz zurückgebracht. Deine Herzen sind wieder voll.",
+  },
   objekte: [
     {
       id: "shuttle", art: "objekt", name: "Shuttle", bild: "shuttle", x: 33, y: 71, breite: 2, hoehe: 2, aktion: shuttle,
