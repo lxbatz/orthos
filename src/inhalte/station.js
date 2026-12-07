@@ -14,6 +14,7 @@ export const FUNKSPRUCH = [
     richtig: 0,
     mischen: false,
     erklaerung: "„dass“ leitet hier einen Nebensatz ein (Konjunktion). Probe: Kannst du „dieses“ oder „welches“ einsetzen? Nein – also „dass“.",
+    regel: "R1",
   },
   {
     typ: "luecke",
@@ -22,6 +23,7 @@ export const FUNKSPRUCH = [
     auswahl: true,
     ablenker: [],
     erklaerung: "„das“ kann man durch „welches“ (das Signal, welches …) oder „dies“ (denn dies wäre …) ersetzen. „dass“ lässt sich nicht ersetzen: Es verbindet einen Nebensatz mit dem Hauptsatz (wir hoffen, dass …).",
+    regel: "R1",
   },
 ];
 
@@ -37,6 +39,7 @@ export const LOGBUCH = [
     ],
     richtig: 0,
     erklaerung: "Der Nebensatz beginnt mit „sobald“ und endet mit dem konjugierten Verb („ist“). Das Komma steht vor dem Einleitewort, also zwischen Hauptsatz und Nebensatz.",
+    regel: "Z4",
   },
   {
     typ: "richtigfalsch",
@@ -47,5 +50,13 @@ export const LOGBUCH = [
       ["Ich glaube, dass wir den Fehler gefunden haben.", true],
     ],
     erklaerung: "Ein Nebensatz wird vom Hauptsatz durch Komma getrennt. Steht er mitten im Satz (eingeschoben), braucht er zwei Kommas: „Die Crew, die auf dem Mond arbeitet, meldet sich …“",
+    regel: ["Z4", "Z5"],
+  },
+  {
+    typ: "satzzeichen",
+    frage: "Der letzte Eintrag hat alle Kommas verloren. Setze sie wieder ein.",
+    text: "Der Techniker{,#Z5} der die Antenne zuletzt gewartet hatte{,#Z5} meldete{,#Z4} dass ein Kabel beschädigt war. Wir tauschten es aus{#Z2} und starteten das System neu{,#Z4} sobald die Kommandantin zugestimmt hatte.",
+    regel: "Z4",
+    erklaerung: "Drei Nebensätze, drei Mal die Probe mit dem gebeugten Verb: „der … gewartet hatte“ ist eingeschoben (zwei Kommas), „dass … beschädigt war“ und „sobald … zugestimmt hatte“ hängen hinten an. Vor „und starteten“ steht kein Komma: Es ist dasselbe Subjekt („wir“), also kein neuer Satz.",
   },
 ];

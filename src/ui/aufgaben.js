@@ -12,11 +12,17 @@
 //   richtigfalsch { frage, aussagen: [[satz, true|false], ..], erklaerung? }
 //   block         { frage, aufgaben: [..], nummer?: 1 } – mehrere Aufgaben (auswahl, richtigfalsch, luecke …) auf
 //                   einem Blatt, z. B. zu einem Hörtext wie in DSD Hören Teil 3/4: erst lesen, dann hören, dann alles prüfen
+//   satzzeichen   { frage, text: "Die Sonde{,#Z5} die … ist{,#Z5} sendet Bilder{.}", zeichen?: [",", "."], ende? }
+//                   Satzzeichen zwischen Wörter setzen (Kommas, Satzende, Anführungszeichen, Abkürzungspunkte),
+//                   Einzelheiten in ui/satzzeichen.js
 //   sprechen      { frage, dauer, hilfen?, checkliste, partner? } – Sprechaufgabe mit Sprechuhr oder Stimmkristall (ui/sprechen.js)
 //   freitext      { id, frage, minWoerter, checkliste: [..], muster: [{ such, ok, fehlt }], stichpunkte?, vorlage? }
 //                   vorlage: Text (oder Funktion des Spielstands), der beim ersten Schreiben schon im Feld steht
 //                   vergleich: weitere Texte (wie lesetext), aus denen nicht abgeschrieben werden soll.
 //                   Der Lesetext wird immer verglichen (Abschriftprüfung, siehe abschriftFinden).
+//
+// Alle Typen können eine Regel nennen (regel: "Z4" oder ["Z4", "Z5"], siehe inhalte/regeln.js).
+// Nach einem Fehler erscheint sie als Regelkarte unter der Rückmeldung.
 //
 // Alle Typen können zusätzlich einen Lesetext haben:
 //   lesetext: "<id aus texte.js>"  oder  { titel, text, quelle }
@@ -36,6 +42,17 @@ import { sprechen, sprechenStoppen } from "./sprechen.js";
 import { ton } from "../ton.js";
 import { hilfsmittelKnopf } from "./hilfsmittel.js";
 import { bezugHinweis } from "../inhalte/quests.js";
+import { regelnZu } from "../inhalte/regeln.js";
+import { satzzeichen } from "./satzzeichen.js";
+
+/** Regelkarten zu einer Liste von Regel-Kennungen (höchstens zwei, damit es übersichtlich bleibt). */
+export function regelkarten(ids) {
+  return regelnZu(ids).slice(0, 2).map((r) => el("div", { class: "regelkarte" },
+    el("div", { class: "regel-kopf" }, el("span", { class: "regel-id" }, r.id), " ", r.titel),
+    el("p", {}, r.regel),
+    el("p", { class: "regel-probe" }, el("b", {}, "Probe: "), r.probe),
+    el("p", { class: "regel-beispiel" }, el("b", {}, "Beispiel: "), r.beispiel)));
+}
 
 /** Kurzer Hinweis, welche Fehlerart (Korrekturzeichen) eine Quest übt (oder null). */
 export function bezugElement(id) {
@@ -589,7 +606,7 @@ function block(a) {
   };
 }
 
-const TYPEN = { auswahl, luecke, ordnen, zuordnen, richtigfalsch, freitext, block, sprechen };
+const TYPEN = { auswahl, luecke, ordnen, zuordnen, richtigfalsch, freitext, block, sprechen, satzzeichen };
 
 export function aufgabeErstellen(aufgabe) {
   const fn = TYPEN[aufgabe.typ];
@@ -637,6 +654,7 @@ export async function aufgabenFolge({ id, titel, untertitel, aufgaben: roh, lese
       const r = aufgabeErstellen(a);
       const abbruch = knopf("Quest abbrechen", () => fertig(ABBRUCH), "knopf zweitrangig abbrechen");
       const feedback = el("div", { class: "feedback", hidden: true });
+      const regelBox = el("div", { class: "regelkarten" });
       const leiste = el("div", { class: "knopfleiste" });
       const mitte = el("div", { class: "knopfmitte" });
       let versuche = 0;
@@ -668,6 +686,7 @@ export async function aufgabenFolge({ id, titel, untertitel, aufgaben: roh, lese
       const pruefKnopf = knopf("Prüfen", () => {
         const e = r.pruefen();
         if (e.leer) { melden("info", e.meldung); return; }
+        regelBox.replaceChildren(...(e.ok ? [] : regelkarten(e.regeln?.length ? e.regeln : a.regel)));
         if (e.ok) {
           r.sperren();
           melden("gut", [a.typ === "freitext" ? "Geschafft! ✍️" : "Richtig! 🎉", e.meldung, a.erklaerung].filter(Boolean).join("\n"));
@@ -696,6 +715,7 @@ export async function aufgabenFolge({ id, titel, untertitel, aufgaben: roh, lese
         el("div", { class: "frage" }, a.frage),
         r.element,
         feedback,
+        regelBox,
         el("div", { class: "knopfzeile" }, abbruch, mitte, leiste),
       );
       fokus(r.erstesFeld);

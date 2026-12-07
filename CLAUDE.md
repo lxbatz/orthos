@@ -24,6 +24,8 @@ Korrekturzeichen am Rand, die Lernende aus ihren Klausuren kennen:
 Für jede Aufgabe gilt:
 - Jede Quest hat einen Bereich (`fertigkeit` in `src/inhalte/quests.js`: `r`, `gr`, `z`, `sb`) und einen Hinweis in `BEZUG`.
 - Jede Aufgabe hat eine **`erklaerung`**: die Regel in einem Satz plus eine Probe (Ersatzprobe, Umstellprobe …).
+- Jede Aufgabe nennt ihre **`regel`** (Kennung aus dem Katalog, z. B. `"Z5"`). Nach einem Fehler erscheint dazu die Regelkarte aus `src/inhalte/regeln.js`.
+  Im Typ `satzzeichen` kann jede Lücke eine eigene Regel haben: `{,#Z5}`.
 - Sätze in Fachabitur-Niveau: echte Satzgefüge, Fachwörter aus Ausbildung und Beruf, keine Kinderbuchsätze.
 - Ablenker sind die **typischen Fehler** aus dem Katalog, keine Zufallsfehler.
 

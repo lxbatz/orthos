@@ -98,6 +98,24 @@ muss irgendwo dazwischen ein Komma stehen – außer, die Teile sind mit *und* /
 - **Typische Fehler:** Belegstelle fehlt; Zitat verändert ohne Klammer; Punkt vor statt nach der Klammer.
 - **Hinweis:** Gehört inhaltlich auch zu Sb (Zitat grammatisch in den eigenen Satz einbauen).
 
+### Z13 Satzschlusszeichen
+- **Regel:** Aussage → Punkt, direkte Frage → Fragezeichen, Aufforderung/Ausruf → Ausrufezeichen. Eine **indirekte Frage** (*…, ob …* / *…, wann …*) ist ein Aussagesatz → Punkt.
+- **Probe:** Wird wirklich gefragt (Verb oder Fragewort vorn)? Oder wird eine Frage nur berichtet?
+- **Typische Fehler:** Fragezeichen nach indirekter Frage; Punkt nach Aufforderung in wörtlicher Rede.
+- **Beispiel:** Tarek will wissen, ob das Signal stabil ist. · Ist das Signal stabil?
+
+### Z14 Punkt bei Abkürzungen
+- **Regel:** Abkürzungen, die man wie das volle Wort ausspricht (*z. B., usw., d. h., bzw., Nr., Dr.*), bekommen einen Punkt. Buchstabenwörter und Maßeinheiten (*EU, LKW, km, kg*) nicht. Am Satzende steht nur **ein** Punkt.
+- **Probe:** Spreche ich „zum Beispiel“? → Punkt. Spreche ich die Buchstaben (*E-U*)? → kein Punkt.
+- **Typische Fehler:** *z.B* ohne zweiten Punkt; *usw..* mit doppeltem Punkt am Satzende; *km.*
+- **Beispiel:** Die Crew braucht Ersatzteile, z. B. Filter, Dichtungen usw.
+
+### Z15 Doppelpunkt
+- **Regel:** Der Doppelpunkt kündigt an: Aufzählung, Erklärung, Zusammenfassung, wörtliche Rede. Folgt ein ganzer Satz, schreibt man groß weiter.
+- **Beispiel:** Für den Außeneinsatz braucht ihr drei Dinge: Helm, Sauerstoff und Funkgerät.
+
+**Im Spiel:** Alle Z-Regeln stehen als Regelkarten in `src/inhalte/regeln.js`. Sie erscheinen nach einem Fehler.
+
 ---
 
 ## R – Rechtschreibung
@@ -239,7 +257,7 @@ muss irgendwo dazwischen ein Komma stehen – außer, die Teile sind mit *und* /
 | Zuordnen | ✔ `zuordnen` | Bedeutung von *blaumachen*; Komma ↔ Regel | R8, Z (Regel begründen), Sb4 |
 | Ordnen | ✔ `ordnen` | – | Sb1, Sb2 (Satzglieder in die richtige Reihenfolge) |
 | **Umschalten im Text** | neu | „Streichen Sie die falsche Schreibung durch“ | Wort antippen wechselt *das ↔ dass*, *groß ↔ klein*, *getrennt ↔ zusammen* |
-| **Kommas setzen** | neu | „Setzen Sie die fehlenden Kommas“ (Text ohne Kommas) | Lücke zwischen Wörtern antippen → Komma erscheint |
+| **Satzzeichen setzen** | ✔ `satzzeichen` | „Setzen Sie die fehlenden Kommas“ (Text ohne Kommas) | Stelle zwischen Wörtern antippen → Komma erscheint; mit `zeichen` auch Punkt, Doppelpunkt, Anführungszeichen, Fragezeichen |
 | **Fehler finden** | neu | „Der Text enthält 14 richtige und 9 falsche Schreibweisen“, Randkorrektur | Falsches Wort antippen, Zähler zeigt, wie viele noch fehlen |
 | **Datenstrom entschlüsseln** | neu | „Satzschlangen“ ohne Leerzeichen und alles klein | Wortgrenzen setzen und Großbuchstaben antippen – passt zur Geschichte (verrauschte Funksprüche) |
 | **Verbessern** | neu | „Schreiben Sie die Sätze richtig auf“ | Satz neu schreiben, Prüfung gegen mehrere richtige Lösungen |
