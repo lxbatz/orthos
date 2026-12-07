@@ -8,13 +8,20 @@
 export const FERTIGKEITEN = {
   r: { name: "Rechtschreibung (R)", reich: "Station Orthos" },
   gr: { name: "Grammatik (Gr)", reich: "Station Orthos" },
-  z: { name: "Zeichensetzung (Z)", reich: "Station Orthos" },
+  z: { name: "Zeichensetzung (Z)", reich: "Kolonios-Gürtel" },
   sb: { name: "Satzbau (Sb)", reich: "Station Orthos" },
 };
 
 export const QUESTS = [
   { id: "station_funkspruch", titel: "Der erste Funkspruch", ort: "Station: Kommandodeck", fertigkeit: "r", thema: "das oder dass" },
   { id: "station_logbuch", titel: "Das Logbuch", ort: "Station: Kommandodeck", fertigkeit: "z", thema: "Komma beim Nebensatz" },
+  { id: "kolonios_landung", titel: "Die Landefreigabe", ort: "Kolonios-Gürtel: Landeplatz", fertigkeit: "z", thema: "Satzschlusszeichen, Abkürzungspunkt" },
+  { id: "kolonios_schicht", titel: "Der Schichtbericht", ort: "Kolonios-Gürtel: Komma", fertigkeit: "z", thema: "Aufzählung, Satzreihe, Gegensatz, Nebensatz" },
+  { id: "kolonios_diktat1", titel: "Diktat: Das Sprachprotokoll", ort: "Kolonios-Gürtel: Fragezeichen", fertigkeit: "z", thema: "Diktat – mehrere Nebensätze" },
+  { id: "kolonios_labor", titel: "Das Messprotokoll", ort: "Kolonios-Gürtel: Fragezeichen", fertigkeit: "z", thema: "Infinitivgruppe, Einschub, Vergleich" },
+  { id: "kolonios_funk", titel: "Der Funkmitschnitt", ort: "Kolonios-Gürtel: Doppelpunkt", fertigkeit: "z", thema: "wörtliche Rede, Doppelpunkt, Anrede" },
+  { id: "kolonios_diktat2", titel: "Diktat: Die Warnung", ort: "Kolonios-Gürtel: Doppelpunkt", fertigkeit: "z", thema: "Diktat – wörtliche Rede" },
+  { id: "kolonios_boss", titel: "Der Rauschkern", ort: "Kolonios-Gürtel: Ausrufezeichen", fertigkeit: "z", thema: "Endgegner: alle Kommaregeln gemischt" },
 ];
 
 /** Namen der Texte, die Lernende im Spiel schreiben (zustand.texte). */
@@ -24,6 +31,13 @@ export const TEXT_NAMEN = {};
 export const BEZUG = {
   station_funkspruch: "Rechtschreibung R1: das oder dass",
   station_logbuch: "Zeichensetzung Z4/Z5: Komma zwischen Hauptsatz und Nebensatz",
+  kolonios_landung: "Zeichensetzung Z13/Z14: Punkt, Frage- oder Ausrufezeichen? Punkt bei Abkürzungen",
+  kolonios_schicht: "Zeichensetzung Z1–Z4: Aufzählung, Hauptsätze, aber/sondern, Nebensatz",
+  kolonios_diktat1: "Zeichensetzung Z5/Z6 im Diktat: eingeschobene und mehrere Nebensätze",
+  kolonios_labor: "Zeichensetzung Z7/Z9/Z10: Infinitivgruppe, Einschub, Vergleich mit als/wie",
+  kolonios_funk: "Zeichensetzung Z8/Z11/Z15: Anrede, wörtliche Rede, Doppelpunkt",
+  kolonios_diktat2: "Zeichensetzung Z11/Z15 im Diktat: wörtliche Rede",
+  kolonios_boss: "Zeichensetzung Z1–Z14 gemischt",
 };
 
 /** Kurzer Hinweistext, was eine Quest übt, oder null. */

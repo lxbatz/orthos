@@ -116,6 +116,18 @@ muss irgendwo dazwischen ein Komma stehen – außer, die Teile sind mit *und* /
 
 **Im Spiel:** Alle Z-Regeln stehen als Regelkarten in `src/inhalte/regeln.js`. Sie erscheinen nach einem Fehler.
 
+**Kolonios-Gürtel** (`src/inhalte/kolonios.js`, Welt der Zeichensetzung):
+
+| Ort | Quest | Regeln | Typen |
+|---|---|---|---|
+| Landeplatz (Punkt) | Pilotin Moreno: Die Landefreigabe | Z13, Z14, Z8 | satzzeichen, auswahl |
+| Komma | Vorarbeiter Okafor: Der Schichtbericht | Z1–Z4 | zuordnen, richtigfalsch, satzzeichen |
+| Fragezeichen, Punkt | Datenterminal: Das Sprachprotokoll | Z5, Z6 | diktat |
+| Fragezeichen, Haken | Dr. Sorell: Das Messprotokoll | Z7, Z9, Z10 | auswahl, richtigfalsch, satzzeichen |
+| Doppelpunkt, unten | Funkerin Kade: Der Funkmitschnitt | Z8, Z11, Z15 | satzzeichen, auswahl, richtigfalsch |
+| Doppelpunkt, oben | Funkarchiv: Die Warnung | Z11, Z15 | diktat |
+| Ausrufezeichen | Endgegner: Der Rauschkern | gemischt | Bosskampf |
+
 ---
 
 ## R – Rechtschreibung

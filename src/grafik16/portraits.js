@@ -16,6 +16,11 @@ export const PORTRAITS = {
   held_kommunikation: { hintergrund: "#1a3a34", augen: "#2e1e12", ausdruck: "froh", szene: "weltall", himmel: "#10282a", planet: "#6ac08a", licht: { farbe: "#ffe080", seite: -1 } },
   npc_vega: { hintergrund: "#1a2440", augen: "#3a5a4a", ausdruck: "weise", szene: "weltall", ohrringe: true, licht: { farbe: "#7ae8ff", seite: -1 } },
   npc_tarek: { hintergrund: "#2a3044", augen: "#4a3a2a", ausdruck: "froh", szene: "lochblech", licht: { farbe: "#ffc070", seite: 1 } },
+  npc_moreno: { hintergrund: "#2a2a34", augen: "#3a5a8a", ausdruck: "mutig", szene: "weltall", himmel: "#141420", planet: "#c8915a", licht: { farbe: "#ffb070", seite: 1 } },
+  npc_okafor: { hintergrund: "#3a2c1e", augen: "#2a1a10", ausdruck: "ruhig", szene: "lochblech", licht: { farbe: "#ffb347", seite: -1 } },
+  npc_sorell: { hintergrund: "#22183a", augen: "#6a3a9a", ausdruck: "weise", szene: "weltall", himmel: "#160f28", planet: "#b48aff", licht: { farbe: "#c8a8ff", seite: -1 } },
+  npc_kade: { hintergrund: "#14302a", augen: "#2a4a1a", ausdruck: "froh", szene: "weltall", himmel: "#0c2420", planet: "#7aff9a", licht: { farbe: "#a0ffb0", seite: 1 } },
+  boss_rauschkern: { hintergrund: "#100810", kern: true },
   boss_torwaechter: { hintergrund: "#1e1a30", szene: "runen", waechter: {} },
   // Wächter der Inseln der Stimmen (gleiche Gestalt, andere Farben)
   boss_kopist: { hintergrund: "#14222c", szene: "runen", waechter: { stein: "#5a6c7e", dunkel: "#34424e", glut: "#d0fbff", rune: "#58d8f0" } },
@@ -616,6 +621,37 @@ function torwaechter(b, p) {
   b.ueber(f);
 }
 
+/** Der Rauschkern: eine schwebende Maschine mit glühendem Kern, Ringen und Störstreifen. */
+function rauschkern(b, p) {
+  b.verlauf(0, 0, G, G, R5(p.hintergrund), { dither: 0.9 });
+  for (let i = 0; i < 30; i++) b.set(Math.floor(hash(i, 1, 13) * G), Math.floor(hash(i, 2, 13) * G), i % 4 ? "#5a3a4a" : "#c8c8d8");
+  const f = new Bild(G, G);
+  const metall = R5("#4a4652"), dunkel = R5("#2a2630");
+  // Gehäuse: oben und unten eine Schale, dazwischen der Kern
+  form(f, (x, y) => ((x - 32) / 26) ** 2 + ((y - 32) / 26) ** 2 <= 1 && Math.abs(y - 32) > 9, (x, y) => kugelTon(y < 32 ? metall : dunkel, 26, 22, 26, 26, x, y));
+  const kern = R5("#ff4a3a");
+  form(f, (x, y) => ((x - 32) / 15) ** 2 + ((y - 32) / 12) ** 2 <= 1, (x, y) => {
+    const t = 1 - Math.hypot(x - 32, (y - 32) * 1.25) / 15;
+    return t > 0.75 ? "#fff0e0" : t > 0.5 ? "#ffb070" : tonAus(kern, 0.35 + t, x, y, 0.6);
+  });
+  // Ring um den Kern
+  for (let a = 0; a < 360; a += 2) {
+    const w = (a * Math.PI) / 180, x = Math.round(32 + Math.cos(w) * 30), y = Math.round(32 + Math.sin(w) * 8);
+    if (Math.sin(w) < 0 && Math.abs(x - 32) < 15) continue;
+    f.set(x, y, a % 20 < 10 ? "#7ae4f4" : "#3a8a9a");
+  }
+  // Nieten und Lüftungsschlitze
+  for (const [x, y] of [[14, 14], [50, 14], [14, 50], [50, 50], [32, 8], [32, 56]]) f.set(x, y, metall[0]);
+  for (let i = 0; i < 4; i++) f.rect(24 + i * 5, 12, 3, 5, dunkel[0]);
+  f.umriss(null, { staerke: 0.3 });
+  b.ueber(f);
+  // Störstreifen (das Rauschen)
+  for (let i = 0; i < 7; i++) {
+    const y = Math.floor(hash(i, 3, 17) * G), x = Math.floor(hash(i, 4, 17) * 40), w = 8 + Math.floor(hash(i, 5, 17) * 24);
+    for (let k = 0; k < w; k++) if (b.get(x + k, y)) b.set(x + k, y, i % 2 ? "#ff6a5a" : "#e6edf2");
+  }
+}
+
 /** Der Drachenrichter: Kopf im Dreiviertelprofil nach rechts, wie in der Konzeptzeichnung. */
 function drachenrichter(b, p) {
   // Hintergrund: dunkle Glut mit Funken
@@ -793,6 +829,7 @@ export function portraitBild(schluessel, eigen = null) {
   const p = eigen?.portrait ?? PORTRAITS[schluessel];
   const b = new Bild(G, G);
   if (p?.waechter) { torwaechter(b, p); return b; }
+  if (p?.kern) { rauschkern(b, p); return b; }
   if (p?.drache) { drachenrichter(b, p); return b; }
   if (p?.werwolf) { werwolf(b, p); return b; }
   if (p?.troll) { schweigekoenig(b, p); return b; }

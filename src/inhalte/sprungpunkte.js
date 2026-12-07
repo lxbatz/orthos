@@ -10,6 +10,13 @@ const SCHRITTE = [
   ["station_logbuch", 40],
   ["station_ende", 0],
   ["kolonios_start", 0],
+  ["kolonios_landung", 50],
+  ["kolonios_schicht", 50],
+  ["kolonios_diktat1", 40],
+  ["kolonios_labor", 50],
+  ["kolonios_funk", 50],
+  ["kolonios_diktat2", 40],
+  ["kolonios_boss", 150],
 ];
 
 /** Beispieltexte für Schreibaufgaben, die beim Springen übersprungen werden (id -> Text). */
@@ -21,6 +28,9 @@ export const SPRUNGPUNKTE = [
   { id: "station_quests", name: "Station: Ausweis fertig, Funkkonsole und Logbuch offen", bis: "station_ausweis", karte: "station", spawn: "start" },
   { id: "station_ende", name: "Station: beide Quests gelöst, zurück zu Vega", bis: "station_logbuch", karte: "station", spawn: "start" },
   { id: "kolonios", name: "Kolonios-Gürtel: Landeplatz", bis: "kolonios_start", karte: "kolonios", spawn: "landung" },
+  { id: "kolonios_frage", name: "Kolonios-Gürtel: Fragezeichen (Diktat und Sorell offen)", bis: "kolonios_schicht", karte: "kolonios", spawn: "fragezeichen" },
+  { id: "kolonios_doppel", name: "Kolonios-Gürtel: Doppelpunkt (Kade und Funkarchiv offen)", bis: "kolonios_labor", karte: "kolonios", spawn: "doppelpunkt" },
+  { id: "kolonios_boss", name: "Kolonios-Gürtel: vor dem Rauschkern", bis: "kolonios_diktat2", karte: "kolonios", spawn: "ausruf" },
 ];
 
 const TESTHELD = {

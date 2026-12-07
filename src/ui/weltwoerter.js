@@ -10,7 +10,7 @@ export const WELTWOERTER = [
   "Orthos-System", "Station Orthos", "Orthos",
   "Kolonios-Gürtel", "Kolonios", "Punkt-Asteroid", "Komma-Asteroid", "Fragezeichen-Asteroid", "Doppelpunkt-Asteroiden", "Ausrufezeichen-Asteroid",
   // Figuren
-  "Vega", "Tarek",
+  "Vega", "Tarek", "Moreno", "Ilka Moreno", "Okafor", "Bram Okafor", "Sorell", "Kade", "Rauschkern",
   // Besondere Dinge
   "Medipack", "Medipacks", "Störfilter", "Crewausweis",
 ];

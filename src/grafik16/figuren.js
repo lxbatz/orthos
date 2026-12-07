@@ -40,6 +40,23 @@ export const AUSSEHEN = {
     haut: "#e2b48c", haare: "#3a2a1e", frisur: "kurz", bart: "kurz", bartfarbe: "#3a2a1e", uniform: true, extra: "funk",
     kleid: "#3a4458", akzent: "#f0a030", hose: "#262c3a", stiefel: "#14161c",
   },
+  // Kolonios-Gürtel: Bergbaukolonie und Forschungsposten (Overall-Farben der Kolonie: Ocker und Grau)
+  npc_moreno: {
+    haut: "#e8bc96", haare: "#d8dce4", frisur: "irokese", uniform: true,
+    kleid: "#4a5262", akzent: "#f07030", hose: "#2a2e38", stiefel: "#16181e",
+  },
+  npc_okafor: {
+    haut: "#5a3a26", haare: "#1a1614", frisur: "glatze", bart: "kurz", bartfarbe: "#2a2420", uniform: true, extra: "ingenieur",
+    kleid: "#b0782a", akzent: "#3a3a48", hose: "#3a3a40", stiefel: "#1c1c22",
+  },
+  npc_sorell: {
+    haut: "#9ab8d8", haare: "#2a2440", frisur: "lang", merkmal: "stirnmal", uniform: true, extra: "skalpell",
+    kleid: "#5a3a7a", akzent: "#b48aff", hose: "#24203a", stiefel: "#16141e",
+  },
+  npc_kade: {
+    haut: "#7ac0a0", haare: "#e0c040", frisur: "zopf", merkmal: "fuehler", uniform: true, extra: "funk",
+    kleid: "#2a6a5a", akzent: "#7aff9a", hose: "#1e2a28", stiefel: "#141618",
+  },
 };
 
 const R = (hex) => rampe(hex, -2, 1);

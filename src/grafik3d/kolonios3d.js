@@ -4,7 +4,8 @@
 // und schwebende Felsformationen, die ebenfalls wie Satzzeichen aussehen.
 //
 // Rasterzeichen siehe welt/kolonios_layout.js.
-// Objekte mit eigenem Modell (objektModell): art "bruecke" (Laserbrücke), bild "shuttle", bild "terminal".
+// Objekte mit eigenem Modell (objektModell): art "bruecke" (Laserbrücke), bild "shuttle", bild "terminal",
+// bild "boss_rauschkern" (Endgegner).
 
 import * as THREE from "../../vendor/three.module.min.js";
 import { Teile, KUGEL, KUGEL_K, ZYL, KASTEN, KEGEL, KAPSEL } from "./figuren.js";
@@ -333,7 +334,7 @@ function formationenBauen(szene, mitte, animationen, B, T) {
     const r = 1 + hash(i, 2, 71) * 0.6;
     const gr = 4 + hash(i, 3, 71) * 7;
     const f = zeichenFelsBauen(z, gr, 700 + i * 13, material, kristalle[i % kristalle.length]);
-    f.position.set(mitte.x + Math.cos(w) * (B / 2 + 40) * r, -6 + hash(i, 4, 71) * 34, mitte.z + Math.sin(w) * (T / 2 + 40) * r);
+    f.position.set(mitte.x + Math.cos(w) * (B / 2 + 75) * r, -8 + hash(i, 4, 71) * 40, mitte.z + Math.sin(w) * (T / 2 + 75) * r);
     f.lookAt(mitte.x, f.position.y, mitte.z);
     f.rotateZ((hash(i, 5, 71) - 0.5) * 0.8);
     f.userData = { y: f.position.y, p: hash(i, 6, 71) * 6, rz: f.rotation.z };
@@ -464,6 +465,7 @@ const geoCache = new Map();
 function geo(name) {
   if (!geoCache.has(name)) {
     if (name === "schuessel") geoCache.set(name, new THREE.SphereGeometry(1, 16, 8, 0, Math.PI * 2, 0, Math.PI * 0.35));
+    if (name === "schale") geoCache.set(name, new THREE.SphereGeometry(1, 28, 12, 0, Math.PI * 2, 0, Math.PI * 0.5));
   }
   return geoCache.get(name);
 }
@@ -578,6 +580,84 @@ function terminalBauen(o, animationen) {
   return g;
 }
 
+/**
+ * Der Rauschkern: schwebende Maschine mit zwei Schalen, glühendem Kern, gegenläufigen Ringen
+ * und Splittern, die wie zerbrochene Satzzeichen um ihn kreisen.
+ */
+function rauschkernBauen(animationen) {
+  const g = new THREE.Group();
+  const koerper = new THREE.Group();
+  koerper.position.y = 2.6;
+  koerper.scale.setScalar(1.3);
+  g.add(koerper);
+  const t = new Teile();
+  const metall = "#4a4652", dunkel = "#26222c";
+  t.add(geo("schale"), metall, [0, 0.32, 0], [0, 0, 0], [1.25, 1.0, 1.25], { art: "glanz" });
+  t.add(geo("schale"), dunkel, [0, -0.32, 0], [Math.PI, 0, 0], [1.25, 1.0, 1.25], { art: "glanz" });
+  for (let i = 0; i < 6; i++) {
+    const w = (i / 6) * Math.PI * 2;
+    t.add(KASTEN(), "#6a6474", [Math.cos(w) * 1.1, 0.55, Math.sin(w) * 1.1], [0, -w, 0.5], [0.12, 0.5, 0.3], { art: "glanz" });
+    t.add(KEGEL(6), "#3a3640", [Math.cos(w) * 0.6, -1.25, Math.sin(w) * 0.6], [Math.PI, 0, 0], [0.12, 0.6, 0.12], { art: "glanz" });
+  }
+  t.add(KUGEL_K(), "#ff4a3a", [0, 1.4, 0], [0, 0, 0], 0.12, { art: "leucht" });
+  t.in(koerper);
+  // Glühender Kern im Spalt
+  const kernMat = new THREE.MeshBasicMaterial({ color: "#ff5a40", toneMapped: false });
+  const kern = new THREE.Mesh(new THREE.SphereGeometry(0.85, 24, 16), kernMat);
+  koerper.add(kern);
+  const schein = new THREE.Sprite(new THREE.SpriteMaterial({ map: textur(lichtTextur("rgba(255,90,60,1)")), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  schein.scale.setScalar(5.5);
+  koerper.add(schein);
+  const licht = new THREE.PointLight("#ff5a40", 18, 14, 2);
+  koerper.add(licht);
+  // Zwei Ringe, gegenläufig gekippt
+  const ringMat = new THREE.MeshStandardMaterial({ color: "#5a6070", metalness: 0.8, roughness: 0.3, emissive: "#38c8e0", emissiveIntensity: 0.25 });
+  const ringe = [[1.9, 0.5], [2.3, -0.7]].map(([r, kipp]) => {
+    const halter = new THREE.Group();
+    halter.rotation.x = kipp;
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.09, 8, 64), ringMat);
+    ring.rotation.x = Math.PI / 2;
+    halter.add(ring);
+    for (let k = 0; k < 4; k++) {
+      const lampe = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), new THREE.MeshBasicMaterial({ color: "#7ae4f4", toneMapped: false }));
+      const w = (k / 4) * Math.PI * 2;
+      lampe.position.set(Math.cos(w) * r, 0, Math.sin(w) * r);
+      halter.add(lampe);
+    }
+    koerper.add(halter);
+    return halter;
+  });
+  // Splitter: zerbrochene Satzzeichen, die um den Kern kreisen
+  const splitterMat = new THREE.MeshStandardMaterial({ color: "#6a6474", flatShading: true, roughness: 0.9 });
+  const splitter = [",", ".", "?", "!", "“", ";"].map((z, i) => {
+    const f = zeichenFelsBauen(z, 0.16, 900 + i, splitterMat, "#ff6a5a");
+    f.userData = { w: (i / 6) * Math.PI * 2, r: 3.1 + (i % 2) * 0.5, h: (i % 3 - 1) * 0.7 };
+    koerper.add(f);
+    return f;
+  });
+  // Schatten auf dem Boden
+  const fleck = new THREE.Mesh(new THREE.CircleGeometry(1.6, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#000000", transparent: true, opacity: 0.35, depthWrite: false }));
+  fleck.position.y = 0.03;
+  g.add(fleck);
+  animationen.push((zeit) => {
+    koerper.position.y = 2.9 + Math.sin(zeit * 1.3) * 0.18;
+    ringe[0].rotation.y = zeit * 0.9;
+    ringe[1].rotation.y = -zeit * 0.6;
+    const flackern = Math.sin(zeit * 23) > 0.6 ? 0.6 : 1;
+    const puls = 0.9 + Math.sin(zeit * 4) * 0.1;
+    kern.scale.setScalar(puls);
+    kernMat.color.setRGB(1 * flackern, 0.35 * flackern, 0.25 * flackern);
+    schein.material.opacity = 0.7 * flackern;
+    licht.intensity = 18 * flackern * puls;
+    for (const f of splitter) {
+      const w = f.userData.w + zeit * 0.5;
+      f.position.set(Math.cos(w) * f.userData.r, f.userData.h + Math.sin(zeit * 2 + f.userData.w) * 0.2, Math.sin(w) * f.userData.r);
+      f.rotation.set(zeit * 0.7 + f.userData.w, zeit * 0.4, 0);
+    }
+  });
+  return g;
+}
+
 // ---------- Aufbau ----------
 
 export function koloniosBauen(szene, raster, kontext) {
@@ -627,6 +707,7 @@ export function koloniosBauen(szene, raster, kontext) {
       if (o.art === "bruecke") return laserBrueckeBauen(o, animationen);
       if (o.bild === "shuttle") return { modell: shuttleBauen(animationen) };
       if (o.bild === "terminal") return { modell: terminalBauen(o, animationen) };
+      if (o.bild === "boss_rauschkern") return { modell: rauschkernBauen(animationen), boss: true };
       return null;
     },
     zusatz: [],

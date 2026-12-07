@@ -64,6 +64,25 @@ async function vega(welt) {
     ], B);
     return;
   }
+  if (istErledigt("kolonios_boss")) {
+    if (!istErledigt("kolonios_bericht")) {
+      await dialog(VEGA, [
+        "Ich habe Kades Meldung gelesen. Ein Rauschkern – mitten im Gürtel, und gebaut von niemandem, den wir kennen.",
+        "Sie haben die Kolonie wieder auf Sendung gebracht. Okafors Schichtberichte kommen fehlerfrei an, Sorells Daten auch. Gute Arbeit.",
+        "Aber wenn jemand diese Maschine absichtlich dort abgestellt hat, dann war sie nicht die einzige. Ruhen Sie sich aus. Der nächste Einsatz kommt bestimmt.",
+      ], B);
+      erledigen("kolonios_bericht");
+      welt.aktualisieren();
+      await belohnung({ xp: 30, grund: "Bericht erstattet: Der Kolonios-Gürtel" });
+      return;
+    }
+    await dialog(VEGA, "Wir werten die Daten des Rauschkerns noch aus. Sobald wir wissen, woher er kam, melde ich mich.", B);
+    return;
+  }
+  if (istErledigt("station_ende")) {
+    await dialog(VEGA, "Das Shuttle wartet im Hangar – die Luftschleuse ist an der Südwand. Der Kolonios-Gürtel braucht Sie.", B);
+    return;
+  }
   if (istErledigt("station_funkspruch") && istErledigt("station_logbuch")) {
     await dialog(VEGA, [
       "Saubere Arbeit. Die ersten Nachrichten kommen wieder klar herein – zum ersten Mal seit Tagen.",
@@ -136,7 +155,7 @@ export default {
     {
       id: "vega", art: "npc", name: VEGA, bild: "npc_vega", x: 15, y: 8, aktion: vega,
       hinweis: "Mit Kommandantin Vega sprechen",
-      marker: (z) => !z.erledigt.station_ausweis || (z.erledigt.station_funkspruch && z.erledigt.station_logbuch && !z.erledigt.station_ende),
+      marker: (z) => !z.erledigt.station_ausweis || (z.erledigt.station_funkspruch && z.erledigt.station_logbuch && !z.erledigt.station_ende) || (z.erledigt.kolonios_boss && !z.erledigt.kolonios_bericht),
     },
     {
       id: "tarek", art: "npc", name: TAREK, bild: "npc_tarek", x: 22, y: 5, aktion: tarek,
