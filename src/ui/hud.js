@@ -149,7 +149,7 @@ export function codeAnzeigen({ zurueck } = {}) {
     meldung.hidden = false;
     if (!eintrag) {
       meldung.className = "feedback schlecht";
-      meldung.textContent = "Diesen Code kennt der Rat nicht. Prüfe die Schreibweise.";
+      meldung.textContent = "Dieser Code ist unbekannt. Prüfe die Schreibweise.";
       return;
     }
     if (eintrag.sprung) {

@@ -18,5 +18,13 @@
 // Repository – die Lehrkraft hat die Liste.
 
 export const CODES = {
-  // Noch keine Codes. Sprungcodes kommen hinzu, sobald es mehr Stationen gibt.
+  // Sprungcodes (Klartext nur bei der Lehrkraft)
+  "d4446226ff484b359558d516401d6a5688a2d986abbae973599abb1a6e26d17b": { sprung: "menue", grund: "Sprungmenü (alle Stellen)" },
+  "474088f87d1a188145b091dbb57951731c8b204acd6c0275d13256f58bffd08e": { sprung: "station", grund: "Sprungcode" },
+  "1ba1766acd2a3970404a6217f7a8da2cf2e915f0e746e9b10bafd59347829a05": { sprung: "station_quests", grund: "Sprungcode" },
+  "89f83c82252dc00664ccea0b174fd2b080050bd1cda8e4433c0f53e4038f5ed3": { sprung: "station_ende", grund: "Sprungcode" },
+  "fcabd034bd9a12ad10dbe7365002dfa8d8d873ce262aa502032a3f10da237263": { sprung: "kolonios", grund: "Sprungcode" },
+  "fe830c42d87798bf7e295855bcbe0461bf9e7dc78b6c00ae51d96d6d6404b7c3": { sprung: "kolonios_frage", grund: "Sprungcode" },
+  "4d47035c40fa3a43defa7a3a103c2b6a56fecbf93ab2b199bc15a91af0378f10": { sprung: "kolonios_doppel", grund: "Sprungcode" },
+  "93a36bd67f2951e2287ae0dcddf460628b6291a6725276363eb2f71d095594ab": { sprung: "kolonios_boss", grund: "Sprungcode" },
 };
