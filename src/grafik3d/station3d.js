@@ -7,7 +7,7 @@
 //   K  Konsole (Deko)    C  Kistenstapel     L  Lichtsäule
 //   .  Boden             (Leerzeichen) außerhalb der Station
 //
-// Objekte mit eigenem Modell (objektModell): bild "funkkonsole".
+// Objekte mit eigenem Modell (objektModell): bild "funkkonsole", bild "schleuse" (Luftschleuse zum Shuttle).
 
 import * as THREE from "../../vendor/three.module.min.js";
 import { mat } from "./figuren.js";
@@ -200,7 +200,7 @@ export function stationBauen(szene, raster, kontext) {
       const c = raster[ty]?.[tx];
       return c === "#" || c === "F" || c === "L" || c === undefined ? WAND_H : c === "C" ? 2.0 : c === "K" ? 1.8 : 0;
     },
-    objektModell: (o) => (o.bild === "funkkonsole" ? { modell: funkkonsoleBauen(animationen) } : null),
+    objektModell: (o) => (o.bild === "funkkonsole" ? { modell: funkkonsoleBauen(animationen) } : o.bild === "schleuse" ? { modell: schleuseBauen(animationen) } : null),
     zusatz: [],
     licht: () => {},
     kamera: { hoehe: 3.2, abstand: 6.6, maxHoehe: 7 },
@@ -223,6 +223,60 @@ function funkkonsoleBauen(animationen) {
   schein.position.copy(lampe.position); schein.scale.setScalar(0.9); g.add(schein);
   animationen.push((t) => { const an = Math.sin(t * 3) > 0.2; lampe.visible = an; schein.visible = an; });
   return g;
+}
+
+/** Warnstreifen (gelb-schwarz) für Schleusentore. */
+function warnTextur() {
+  const [c, x] = leinwand(128, 128);
+  x.fillStyle = "#e8b820"; x.fillRect(0, 0, 128, 128);
+  x.fillStyle = "#1c1e24";
+  for (let i = -128; i < 256; i += 32) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 16, 0); x.lineTo(i + 16 + 128, 128); x.lineTo(i + 128, 128); x.fill(); }
+  return c;
+}
+
+/**
+ * Luftschleuse zum Shuttle-Hangar an der Südwand: Rahmen, zwei Torhälften mit Warnstreifen, Statuslampe.
+ * setzeLeuchten(an): grün und halb geöffnet, sobald das Shuttle freigegeben ist, sonst rot und zu.
+ */
+function schleuseBauen(animationen) {
+  const g = new THREE.Group();
+  const metall = mat("#465060", { metalness: 0.55, roughness: 0.4 });
+  const dunkel = mat("#6a7484", { metalness: 0.45, roughness: 0.45 });
+  const z0 = 0.85;
+  for (const s of [-1, 1]) {
+    const pfosten = netz(new THREE.BoxGeometry(0.45, 3.4, 0.5), metall); pfosten.position.set(s * 1.95, 1.7, z0); g.add(pfosten);
+  }
+  const sturz = netz(new THREE.BoxGeometry(4.35, 0.5, 0.5), metall); sturz.position.set(0, 3.45, z0); g.add(sturz);
+  const schacht = netz(new THREE.BoxGeometry(3.45, 3.2, 0.1), mat("#0c1018")); schacht.position.set(0, 1.6, z0 + 0.2); g.add(schacht);
+  const warn = new THREE.MeshStandardMaterial({ map: textur(warnTextur()), roughness: 0.6, metalness: 0.2 });
+  const haelften = [-1, 1].map((s) => {
+    const h = new THREE.Group();
+    const platte = netz(new THREE.BoxGeometry(1.72, 3.2, 0.16), dunkel); platte.position.y = 1.6; h.add(platte);
+    const streifen = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.35, 0.18), warn); streifen.position.y = 0.5; h.add(streifen);
+    const fenster = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.9, 0.18), new THREE.MeshBasicMaterial({ color: "#3a7a9a", toneMapped: false })); fenster.position.set(-s * 0.4, 2.2, 0); h.add(fenster);
+    h.position.set(s * 0.86, 0, z0 + 0.05);
+    g.add(h);
+    return { h, s };
+  });
+  const lampeMat = new THREE.MeshBasicMaterial({ color: "#ff4040", toneMapped: false });
+  const lampe = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 8), lampeMat); lampe.position.set(0, 3.85, z0); g.add(lampe);
+  const schild = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.4), new THREE.MeshBasicMaterial({ map: textur(schildTextur()), toneMapped: false }));
+  schild.position.set(0, 3.45, z0 - 0.26); schild.rotation.y = Math.PI; g.add(schild);
+  let offen = 0, ziel = 0;
+  g.userData.setzeLeuchten = (an, sofort) => { ziel = an ? 1 : 0; if (sofort) offen = ziel; lampeMat.color.set(an ? "#40ff80" : "#ff4040"); };
+  animationen.push((t, dt = 0.016) => {
+    offen += Math.sign(ziel - offen) * Math.min(Math.abs(ziel - offen), dt * 0.8);
+    for (const { h, s } of haelften) h.position.x = s * (0.86 + offen * 0.55);
+    lampe.visible = ziel ? true : Math.sin(t * 3) > -0.2;
+  });
+  return g;
+}
+
+function schildTextur() {
+  const [c, x] = leinwand(256, 56);
+  x.fillStyle = "#0a1620"; x.fillRect(0, 0, 256, 56);
+  x.fillStyle = "#7ae4f4"; x.font = "bold 26px sans-serif"; x.textAlign = "center"; x.fillText("HANGAR · SHUTTLE", 128, 37);
+  return c;
 }
 
 /** Ersatzmodell für Objekte ohne eigenes Modell: ein leuchtender Datenwürfel auf einem Sockel. */

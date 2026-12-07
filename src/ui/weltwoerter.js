@@ -8,6 +8,7 @@
 export const WELTWOERTER = [
   // Orte
   "Orthos-System", "Station Orthos", "Orthos",
+  "Kolonios-Gürtel", "Kolonios", "Punkt-Asteroid", "Komma-Asteroid", "Fragezeichen-Asteroid", "Doppelpunkt-Asteroiden", "Ausrufezeichen-Asteroid",
   // Figuren
   "Vega", "Tarek",
   // Besondere Dinge

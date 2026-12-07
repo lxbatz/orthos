@@ -2,7 +2,7 @@
 // Kommandantin Vega begrüßt die neue Crew und stellt den Crewausweis aus (Heldenpass).
 // An der Funkkonsole und bei Funkoffizier Tarek gibt es je eine Beispiel-Quest.
 
-import { dialog } from "../ui/fenster.js";
+import { dialog, frage } from "../ui/fenster.js";
 import { questStarten } from "./quest.js";
 import { belohnung } from "../ui/belohnung.js";
 import { bild } from "../ui/bilder.js";
@@ -67,12 +67,25 @@ async function vega(welt) {
   if (istErledigt("station_funkspruch") && istErledigt("station_logbuch")) {
     await dialog(VEGA, [
       "Saubere Arbeit. Die ersten Nachrichten kommen wieder klar herein – zum ersten Mal seit Tagen.",
-      "Aber das Rauschen kommt von draußen, nicht von uns. Wir werden die Station verlassen müssen, um seine Quelle zu finden. Halten Sie sich bereit.",
+      "Aber das Rauschen kommt von draußen, nicht von uns. Die Peilung zeigt in den Kolonios-Gürtel – den Asteroidenring um den Gasriesen Kolonios.",
+      "Dort arbeitet eine kleine Bergbaukolonie. Seit Tagen schickt sie nur noch Satzfetzen: Kommas fehlen, Anführungszeichen hängen in der Luft, aus Fragen werden Befehle.",
+      "Das Shuttle steht im Hangar bereit, die Schleuse ist an der Südwand. Finden Sie heraus, was dort draußen sendet.",
     ], B);
     if (!istErledigt("station_ende")) { erledigen("station_ende"); welt.aktualisieren(); }
     return;
   }
   await dialog(VEGA, "Die Funkkonsole im Nordwesten und Tareks Logbuch warten noch. Je schneller die Verbindung steht, desto besser.", B);
+}
+
+async function schleuse(welt) {
+  if (!istErledigt("station_ende")) {
+    await dialog("Luftschleuse", "Zugang gesperrt. Für einen Shuttleflug ist eine Freigabe der Kommandantin nötig.");
+    return;
+  }
+  const wahl = await frage("Luftschleuse", "Shuttle startbereit. Kurs: Kolonios-Gürtel, Landeplatz auf dem Punkt-Asteroiden. Starten?", ["Starten", "Noch nicht"]);
+  if (wahl !== 0) return;
+  if (!istErledigt("kolonios_start")) erledigen("kolonios_start");
+  welt.reisen("kolonios", "landung");
 }
 
 async function funkkonsole(welt) {
@@ -118,7 +131,7 @@ export default {
   name: "Station Orthos – Kommandodeck",
   musik: null,
   raster: RASTER,
-  spawns: { start: [15, 16] },
+  spawns: { start: [15, 16], schleuse: [15, 16] },
   objekte: [
     {
       id: "vega", art: "npc", name: VEGA, bild: "npc_vega", x: 15, y: 8, aktion: vega,
@@ -134,6 +147,12 @@ export default {
       id: "funkkonsole", art: "objekt", name: "Funkkonsole", bild: "funkkonsole", x: 4, y: 3, breite: 2, aktion: funkkonsole,
       hinweis: "Funkkonsole benutzen",
       marker: (z) => z.erledigt.station_ausweis && !z.erledigt.station_funkspruch,
+    },
+    {
+      id: "schleuse", art: "objekt", name: "Luftschleuse", bild: "schleuse", x: 14, y: 18, breite: 2, aktion: schleuse,
+      hinweis: "Zum Shuttle-Hangar",
+      leuchtet: (z) => Boolean(z.erledigt.station_ende),
+      marker: (z) => z.erledigt.station_ende && !z.erledigt.kolonios_start,
     },
   ],
 };

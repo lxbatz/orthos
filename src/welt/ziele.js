@@ -11,5 +11,7 @@ export function ziele(z) {
     { text: "Hilf Funkoffizier Tarek mit dem Logbuch (Nordosten).", erledigt: e("station_logbuch") },
   );
   if (e("station_funkspruch") && e("station_logbuch")) liste.push({ text: "Melde dich wieder bei Kommandantin Vega.", erledigt: e("station_ende") });
+  if (!e("station_ende")) return liste;
+  liste.push({ text: "Flieg mit dem Shuttle in den Kolonios-Gürtel (Luftschleuse an der Südwand).", erledigt: e("kolonios_start") });
   return liste;
 }

@@ -8,6 +8,8 @@ const SCHRITTE = [
   ["station_ausweis", 20, "heldenpass"],
   ["station_funkspruch", 40],
   ["station_logbuch", 40],
+  ["station_ende", 0],
+  ["kolonios_start", 0],
 ];
 
 /** Beispieltexte für Schreibaufgaben, die beim Springen übersprungen werden (id -> Text). */
@@ -18,6 +20,7 @@ export const SPRUNGPUNKTE = [
   { id: "station", name: "Station: Anfang (Crewausweis bei Kommandantin Vega)", bis: null, karte: "station", spawn: "start" },
   { id: "station_quests", name: "Station: Ausweis fertig, Funkkonsole und Logbuch offen", bis: "station_ausweis", karte: "station", spawn: "start" },
   { id: "station_ende", name: "Station: beide Quests gelöst, zurück zu Vega", bis: "station_logbuch", karte: "station", spawn: "start" },
+  { id: "kolonios", name: "Kolonios-Gürtel: Landeplatz", bis: "kolonios_start", karte: "kolonios", spawn: "landung" },
 ];
 
 const TESTHELD = {

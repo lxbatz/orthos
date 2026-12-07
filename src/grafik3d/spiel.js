@@ -19,6 +19,7 @@ import { figurBauen } from "./figuren.js";
 import { heldSchluessel, heldAussehen, heldPortraitAngaben, klassenTextur } from "../held.js";
 import { E, welt } from "./raster.js";
 import { stationBauen, objektBauen } from "./station3d.js";
+import { koloniosBauen } from "./kolonios3d.js";
 import { Effekte, punktSkalaSetzen } from "./effekte.js";
 import { textur, lichtTextur } from "./texturen.js";
 import { Touchsteuerung } from "./steuerung.js";
@@ -28,7 +29,7 @@ import { Schattenwerfer } from "./schatten.js";
 import { Zusammenfassung } from "./zusammenfassen.js";
 import { STUFEN, startStufe, gewaehlteStufe, stufeSpeichern, Messung, istTouch, geraetInfo, Leistung, bildrateAn, bildrateSetzen } from "./qualitaet.js";
 
-const BAUER = { station: stationBauen };
+const BAUER = { station: stationBauen, kolonios: koloniosBauen };
 const TEMPO = 5.2;
 const RADIUS = 0.38;
 const REICHWEITE = 1.5;
