@@ -10,33 +10,34 @@ export const BILDER_PRO_RICHTUNG = 4;
 
 // Aussehen aller Figuren. Schlüssel wie in klassen.js (textur) und welt/*.js (bild).
 export const AUSSEHEN = {
+  // Crew-Uniformen (uniform: true): Stehkragen, Reißverschluss, Abzeichen; extra = Klassenausrüstung
   held_neu: {
-    haut: "#f0c49a", haare: "#6b4a2e", frisur: "kapuze", kapuze: "#8a8070",
-    kleid: "#7a6e5c", akzent: "#5a4630", hose: "#4f4a58", stiefel: "#5a3a24",
+    haut: "#f0c49a", haare: "#6b4a2e", frisur: "kurz", uniform: true,
+    kleid: "#5a6070", akzent: "#9aa0b0", hose: "#3a3e4a", stiefel: "#1c1e24",
   },
-  held_kriegerin: {
-    haut: "#f0c49a", haare: "#c4472a", frisur: "zopf",
-    kleid: "#b83838", akzent: "#c9c9d6", hose: "#4a3a34", stiefel: "#6a4024", extra: "schwert",
+  held_wissenschaft: {
+    haut: "#e8b890", haare: "#2a2a3a", frisur: "lang", uniform: true,
+    kleid: "#2a4a7a", akzent: "#38d0e0", hose: "#1e2638", stiefel: "#16181e", extra: "skalpell",
   },
-  held_magier: {
-    haut: "#e8b890", haare: "#3a2a48", frisur: "spitzhut", hut: "#3654b8", hutband: "#e0b040",
-    kleid: "#3654b8", akzent: "#e0b040", hose: "#2a3470", stiefel: "#3a2a2a", robe: true, extra: "stab",
+  held_ingenieur: {
+    haut: "#c98b5e", haare: "#3a2214", frisur: "kurz", uniform: true,
+    kleid: "#c07028", akzent: "#3a3a48", hose: "#2e2e38", stiefel: "#1c1c22", extra: "ingenieur",
   },
-  held_waldlaeufer: {
-    haut: "#f2cca4", haare: "#e6be5a", frisur: "kapuze", kapuze: "#3e7e44",
-    kleid: "#4f9a4a", akzent: "#7a5230", hose: "#5a4a32", stiefel: "#5a3a20", extra: "koecher",
+  held_taktik: {
+    haut: "#f0c49a", haare: "#c4472a", frisur: "zopf", uniform: true,
+    kleid: "#8a2a2a", akzent: "#c8ccd8", hose: "#2a2228", stiefel: "#141418", extra: "taktik",
   },
-  held_barde: {
-    haut: "#c98b5e", haare: "#5a2a14", frisur: "lockig",
-    kleid: "#e0a030", akzent: "#b03030", hose: "#6a3a8a", stiefel: "#4a2a1a", extra: "laute",
+  held_kommunikation: {
+    haut: "#7a4e34", haare: "#1e1a1e", frisur: "lockig", uniform: true,
+    kleid: "#2a6a5a", akzent: "#e0c040", hose: "#1e2a28", stiefel: "#141618", extra: "funk",
   },
   // Platzhalter-Crew der Raumstation Orthos (Uniform: dunkelblau mit Signalfarbe)
   npc_vega: {
-    haut: "#c98b5e", haare: "#1e1a22", frisur: "dutt",
+    haut: "#c98b5e", haare: "#1e1a22", frisur: "dutt", uniform: true,
     kleid: "#26324e", akzent: "#38d0e0", hose: "#1c2438", stiefel: "#14161c",
   },
   npc_tarek: {
-    haut: "#e2b48c", haare: "#3a2a1e", frisur: "kurz", bart: "kurz", bartfarbe: "#3a2a1e",
+    haut: "#e2b48c", haare: "#3a2a1e", frisur: "kurz", bart: "kurz", bartfarbe: "#3a2a1e", uniform: true, extra: "funk",
     kleid: "#3a4458", akzent: "#f0a030", hose: "#262c3a", stiefel: "#14161c",
   },
 };

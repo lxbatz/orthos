@@ -1,41 +1,50 @@
 // Aussehen der eigenen Heldenfigur. Jede Klasse hat ein Grundaussehen (AUSSEHEN in grafik16/figuren.js).
-// Im Heldenpass kann man es ändern: Heldin oder Held, Haut, Haare, Frisur, Bart, Augen, Kleidung.
+// Im Crewausweis kann man es ändern: Form, Haut, Haare, Frisur, Bart, Augen, Uniform, Abzeichenfarbe, Alien-Merkmale.
 // Gespeichert werden nur die geänderten Werte in zustand.held.aussehen, z. B. { form: "m", frisur: "kurz" }.
 // 3D-Figur, 16-Bit-Figur und Porträt entstehen daraus (heldAussehen, heldPortraitAngaben, heldBild).
 
 import { AUSSEHEN } from "./grafik16/figuren.js";
 import { PORTRAITS, portraitBild } from "./grafik16/portraits.js";
-import { mische } from "./grafik16/pinsel.js";
 import { KLASSEN } from "./inhalte/klassen.js";
 import { bild } from "./ui/bilder.js";
 
-export const HAUTFARBEN = ["#f6d4b4", "#f0c49a", "#e2b48c", "#c98b5e", "#a87050", "#7a4e34"];
+// Haut und Haare: Menschen und Aliens. Mit „Eigene Farbe“ im Editor ist jede Farbe möglich.
+export const HAUTFARBEN = [
+  ["#f6d4b4", "hell"], ["#f0c49a", "hellbeige"], ["#e2b48c", "beige"], ["#c98b5e", "hellbraun"], ["#a87050", "braun"], ["#7a4e34", "dunkelbraun"],
+  ["#7ab87a", "grün (Alien)"], ["#6a9ad0", "blau (Alien)"], ["#9a7ac8", "violett (Alien)"], ["#a8aab4", "grau (Alien)"], ["#d0806a", "rötlich (Alien)"],
+];
 export const HAARFARBEN = [
   ["#1e1a1e", "schwarz"], ["#3a2214", "dunkelbraun"], ["#6b4a2e", "braun"], ["#9a4a1e", "rotbraun"],
   ["#c4472a", "rot"], ["#e6be5a", "blond"], ["#f0e4b0", "hellblond"], ["#e6e2d8", "weiß"],
-  ["#3a5aa8", "blau"], ["#7a4aa8", "lila"],
+  ["#3a5aa8", "blau"], ["#7a4aa8", "lila"], ["#38d0c8", "türkis"], ["#e04aa0", "pink"], ["#9ae050", "neongrün"], ["#b8c0d0", "silber"],
 ];
 export const AUGENFARBEN = [
   ["#5a3a1a", "braun"], ["#2e1e12", "dunkelbraun"], ["#3a7a5a", "grün"], ["#3a6a9a", "blau"], ["#6a7a8a", "grau"], ["#6a3a9a", "violett"],
+  ["#d0a020", "gold"], ["#c83040", "rot"], ["#40d0e0", "leuchtend türkis"],
 ];
 export const KLEIDFARBEN = [
-  ["#b83838", "rot"], ["#3654b8", "blau"], ["#4f9a4a", "grün"], ["#e0a030", "gelb"], ["#7a3a9a", "lila"],
-  ["#2a8a8a", "türkis"], ["#d06a8a", "rosa"], ["#7a5230", "braun"], ["#3a3a48", "schwarz"], ["#e8e2d4", "weiß"],
+  ["#8a2a2a", "rot"], ["#2a4a7a", "blau"], ["#2a6a5a", "grün"], ["#c07028", "orange"], ["#c0a030", "gold"], ["#5a3a7a", "lila"],
+  ["#2a7a8a", "türkis"], ["#5a6070", "grau"], ["#26283a", "schwarz"], ["#d8dce4", "weiß"],
+];
+export const AKZENTFARBEN = [
+  ["#38d0e0", "türkis"], ["#e0c040", "gold"], ["#c8ccd8", "silber"], ["#f07030", "orange"], ["#e04060", "rot"], ["#80e060", "grün"], ["#3a3a48", "dunkel"],
 ];
 export const FRISUREN = [
-  ["kurz", "kurze Haare"], ["lockig", "Locken"], ["lang", "lange Haare"], ["zopf", "Zopf"], ["dutt", "Dutt"],
-  ["glatze", "Glatze"], ["kapuze", "Kapuze"], ["spitzhut", "Zauberhut"],
+  ["kurz", "kurz"], ["lockig", "Locken"], ["lang", "lang"], ["zopf", "Zopf"], ["dutt", "Dutt"],
+  ["irokese", "Irokese"], ["glatze", "Glatze"],
 ];
 export const BAERTE = [["", "kein Bart"], ["kurz", "kurzer Bart"], ["lang", "langer Bart"]];
+/** Merkmale für Aliens (oder einfach zum Spaß). */
+export const MERKMALE = [["", "keine"], ["spitzohren", "spitze Ohren"], ["fuehler", "Fühler"], ["stirnmal", "Leuchtzeichen"], ["hoerner", "kleine Hörner"]];
 
 // Frisur, die zur Form passt, wenn man sie nicht selbst gewählt hat (nur die Kriegerin hat einen Zopf)
-const FORM_FRISUR = { kriegerin: { w: "zopf", m: "kurz" } };
+const FORM_FRISUR = { taktik: { w: "zopf", m: "kurz" }, wissenschaft: { w: "lang", m: "kurz" } };
 
 export function klassenTextur(klasse) {
   return KLASSEN[klasse]?.textur ?? "held_neu";
 }
 
-/** Name der Klasse passend zur gewählten Form: „Krieger“, „Kriegerin“ oder „Kriegerin / Krieger“. */
+/** Name der Klasse passend zur gewählten Form: „Ingenieur“, „Ingenieurin“ oder „Ingenieurin / Ingenieur“. */
 export function klassenName(held) {
   const k = KLASSEN[held?.klasse];
   if (!k) return "";
@@ -55,11 +64,10 @@ export function aussehenFuer(klasse, w) {
   if (w.bart !== undefined) d.bart = w.bart || undefined;
   if (d.bart) d.bartfarbe = d.haare;
   if (w.kleid) d.kleid = w.kleid;
-  if (d.frisur === "kapuze") d.kapuze = w.kleid || !basis.kapuze ? mische(d.kleid, "#000000", 0.22) : basis.kapuze;
-  if (d.frisur === "spitzhut") {
-    d.hut = w.kleid || !basis.hut ? d.kleid : basis.hut;
-    d.hutband = basis.hutband ?? "#e0b040";
-  }
+  if (w.akzent) d.akzent = w.akzent;
+  if (w.merkmal) d.merkmal = w.merkmal;
+  // Alte Frisuren aus dem Grundgerüst gibt es nicht mehr
+  if (d.frisur === "kapuze" || d.frisur === "spitzhut") d.frisur = "kurz";
   return d;
 }
 

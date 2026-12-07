@@ -21,8 +21,8 @@ export const SPRUNGPUNKTE = [
 ];
 
 const TESTHELD = {
-  name: "Testheld", alter: "17", land: "Deutschland", wohnort: "Köln", sprachen: "Deutsch, Englisch",
-  hobbys: "Lesen", beruf: "Lehrer", klasse: "magier", kennung: "TEST",
+  name: "Testheld", alter: "19", land: "Erde, Köln", wohnort: "Deck 1", sprachen: "Deutsch, Englisch",
+  hobbys: "Lesen", beruf: "Lehrer", klasse: "ingenieur", kennung: "TEST",
 };
 
 /**

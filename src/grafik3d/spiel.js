@@ -486,7 +486,7 @@ export class Spiel3D {
     // Klick auf einen Gegner: angreifen (Nahkämpfer laufen erst hin, wenn er zu weit weg ist)
     const gegner = this.action.gegnerUnterZeiger(this.raycaster);
     if (gegner) {
-      const nah = ["kriegerin", "barde"].includes(zustand.held?.klasse ?? "kriegerin");
+      const nah = ["wissenschaft", "kommunikation"].includes(zustand.held?.klasse ?? "wissenschaft");
       const ab = gegner.gruppe.position.distanceTo(this.held.gruppe.position);
       if (nah && ab > 3.2) this.laufZiel = { punkt: gegner.gruppe.position.clone(), festSeit: 0 };
       else this.action.angreifen(gegner);

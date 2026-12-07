@@ -46,10 +46,10 @@ const UNVERWUNDBAR = 1.5;     // Sekunden nach einem Treffer
 
 /** Angriffe der Klassen: Reichweite, Wartezeit, Art */
 const ANGRIFFE = {
-  kriegerin: { art: "schwert", reichweite: 2.6, warten: 0.42, ton: "schwert" },
-  magier: { art: "zauber", reichweite: 14, warten: 0.6, ton: "zauber" },
-  waldlaeufer: { art: "pfeil", reichweite: 17, warten: 0.55, ton: "pfeil" },
-  barde: { art: "leier", reichweite: 3.8, warten: 0.85, ton: "leier" },
+  wissenschaft: { art: "skalpell", reichweite: 2.6, warten: 0.42, ton: "skalpell" },
+  ingenieur: { art: "blitz", reichweite: 14, warten: 0.6, ton: "blitz" },
+  taktik: { art: "laser", reichweite: 17, warten: 0.5, ton: "laser" },
+  kommunikation: { art: "welle", reichweite: 3.8, warten: 0.85, ton: "welle" },
 };
 
 // ---------- Modelle ----------
@@ -397,7 +397,7 @@ export class Action {
       if (abstand < 0.75 && this.unverwundbar <= 0 && g.betaeubt <= 0 && Math.abs(gp.y - p.y) < 1.6) this.getroffen(g);
     }
 
-    // Würfe (Zauber, Pfeile)
+    // Würfe (Energiebälle, Laserschüsse)
     for (const w of [...d.wurf]) {
       w.zeit -= dt;
       if (w.ziel && w.ziel.stirbt == null && w.lenkbar) {
@@ -406,24 +406,38 @@ export class Action {
         w.v.lerp(soll, Math.min(1, dt * 6));
       }
       w.obj.position.addScaledVector(w.v, dt);
-      if (w.art === "pfeil") w.obj.lookAt(w.obj.position.clone().add(w.v));
-      else karte.effekte.funken.aussenden(w.obj.position, new THREE.Vector3(0, 0.3, 0), { farbe: [0.6, 1.2, 1.6], groesse: 0.12, dauer: 0.35 });
+      if (w.art === "laser") w.obj.lookAt(w.obj.position.clone().add(w.v));
+      else {
+        karte.effekte.funken.aussenden(w.obj.position, new THREE.Vector3(0, 0.3, 0), { farbe: [0.6, 1.2, 1.6], groesse: 0.12, dauer: 0.35 });
+        for (const linie of w.blitze ?? []) {
+          // Zickzack vom Ballzentrum nach außen in eine zufällige Richtung
+          const pos = linie.geometry.attributes.position;
+          const r = new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize();
+          for (let i = 0; i < 6; i++) {
+            const k = (i / 5) * (0.5 + Math.random() * 0.4);
+            pos.setXYZ(i, r.x * k + (Math.random() - 0.5) * 0.14 * (i > 0), r.y * k + (Math.random() - 0.5) * 0.14 * (i > 0), r.z * k + (Math.random() - 0.5) * 0.14 * (i > 0));
+          }
+          pos.needsUpdate = true;
+        }
+      }
       const treffer = d.gegner.find((g) => g.stirbt == null && Math.hypot(g.gruppe.position.x - w.obj.position.x, g.gruppe.position.z - w.obj.position.z) < 0.85 && Math.abs(g.gruppe.position.y + 0.3 - w.obj.position.y) < 1.1);
       const tx = Math.floor(w.obj.position.x / E), tz = Math.floor(w.obj.position.z / E);
       const wand = (karte.bau.hindernis?.(tx, tz) ?? 0) > w.obj.position.y;
       if (treffer || w.zeit <= 0 || wand) {
         if (treffer) this.treffen(treffer, w.v);
-        if (w.art === "zauber") karte.effekte.explosion(w.obj.position, "#9af4ff", 26, 2.2);
+        if (w.art === "blitz") karte.effekte.explosion(w.obj.position, "#9af4ff", 30, 2.4);
+        if (w.art === "laser") karte.effekte.explosion(w.obj.position, "#ff7050", 12, 1.2);
         w.obj.removeFromParent();
         d.wurf.splice(d.wurf.indexOf(w), 1);
       }
     }
 
-    // Schallwellen der Leier und Schwerthiebe
+    // Schockwellen und Laserschnitte
     for (const s of [...d.wellen]) {
       s.zeit += dt;
+      if (s.zeit < 0) continue;
       const k = Math.min(1, s.zeit / s.dauer);
-      if (s.art === "leier") {
+      if (s.art === "welle") {
         s.obj.scale.setScalar(0.3 + k * s.radius);
         s.obj.material.opacity = 0.85 * (1 - k);
         s.obj.position.copy(this.spiel.held.gruppe.position).setY(this.spiel.held.gruppe.position.y + 0.15);
@@ -514,26 +528,26 @@ export class Action {
 
   angreifen(ziel = null) {
     if (!this.aktiv || this.warten > 0 || !this.spiel.held) return false;
-    const klasse = zustand.held?.klasse ?? "kriegerin";
-    const a = ANGRIFFE[klasse] ?? ANGRIFFE.kriegerin;
+    const klasse = zustand.held?.klasse ?? "wissenschaft";
+    const a = ANGRIFFE[klasse] ?? ANGRIFFE.wissenschaft;
     const karte = this.spiel.karte, d = this.karteDaten(karte);
     const g0 = this.spiel.held.gruppe;
-    ziel = ziel && ziel.stirbt == null ? ziel : this.zielSuchen(a.art === "schwert" || a.art === "leier" ? a.reichweite + 1.5 : a.reichweite);
+    ziel = ziel && ziel.stirbt == null ? ziel : this.zielSuchen(a.art === "skalpell" || a.art === "welle" ? a.reichweite + 1.5 : a.reichweite);
     if (ziel) {
       const zp = ziel.gruppe.position;
       g0.rotation.y = Math.atan2(zp.x - g0.position.x, zp.z - g0.position.z);
       this.spiel.heldBlick = null;
     }
     this.warten = a.warten;
-    this.spiel.held.angreifen?.(a.art === "leier" ? 0.5 : 0.32);
+    this.spiel.held.angreifen?.(a.art === "welle" ? 0.5 : 0.32);
     ton(a.ton);
     const vorn = new THREE.Vector3(Math.sin(g0.rotation.y), 0, Math.cos(g0.rotation.y));
     const brust = g0.position.clone().add(new THREE.Vector3(0, 1.1, 0));
 
-    if (a.art === "schwert") {
-      // Hieb im Halbkreis vor der Figur
+    if (a.art === "skalpell") {
+      // Laserschnitt im Halbkreis vor der Figur
       const bogen = new THREE.Mesh(new THREE.RingGeometry(1.2, 1.9, 24, 1, -0.9, 1.8),
-        new THREE.MeshBasicMaterial({ color: "#fff4c0", transparent: true, opacity: 0.9, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+        new THREE.MeshBasicMaterial({ color: "#8af4ff", transparent: true, opacity: 0.9, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
       bogen.position.copy(brust).addScaledVector(vorn, 0.2);
       bogen.rotation.set(-Math.PI / 2, 0, 0);
       const halter = new THREE.Group();
@@ -541,22 +555,24 @@ export class Action {
       halter.rotation.y = g0.rotation.y - Math.PI / 2;
       halter.add(bogen);
       karte.szene.add(halter);
-      d.wellen.push({ art: "schwert", obj: bogen, halter, zeit: 0, dauer: 0.22, start: -1.1 });
+      d.wellen.push({ art: "skalpell", obj: bogen, halter, zeit: 0, dauer: 0.22, start: -1.1 });
       setTimeout(() => halter.removeFromParent(), 300);
       for (const g of d.gegner) {
         if (g.stirbt != null) continue;
         const v = new THREE.Vector3().subVectors(g.gruppe.position, g0.position).setY(0);
         if (v.length() < a.reichweite && v.normalize().dot(vorn) > -0.1) this.treffen(g, vorn);
       }
-    } else if (a.art === "leier") {
-      // Klangwelle rund um die Figur, Noten fliegen heraus
-      const ring = new THREE.Mesh(new THREE.RingGeometry(0.85, 1, 40).rotateX(-Math.PI / 2),
-        new THREE.MeshBasicMaterial({ color: "#ffb0f0", transparent: true, opacity: 0.85, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
-      karte.szene.add(ring);
-      d.wellen.push({ art: "leier", obj: ring, zeit: 0, dauer: 0.45, radius: a.reichweite });
-      for (let i = 0; i < 6; i++) {
-        const w = Math.random() * Math.PI * 2;
-        this.wortZeigen(zufall(["♪", "♫", "♬"]), new THREE.Vector3(g0.position.x + Math.cos(w) * 1.2, g0.position.y + 1.2 + Math.random() * 0.6, g0.position.z + Math.sin(w) * 1.2), { symbol: true });
+    } else if (a.art === "welle") {
+      // Schockwelle: zwei Ringe laufen kurz nacheinander von der Figur nach außen
+      for (const [farbe, verzug, innen] of [["#7af0ff", 0, 0.85], ["#b0ffd8", 0.1, 0.92]]) {
+        const ring = new THREE.Mesh(new THREE.RingGeometry(innen, 1, 48).rotateX(-Math.PI / 2),
+          new THREE.MeshBasicMaterial({ color: farbe, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+        karte.szene.add(ring);
+        d.wellen.push({ art: "welle", obj: ring, zeit: -verzug, dauer: 0.42, radius: a.reichweite });
+      }
+      for (let i = 0; i < 10; i++) {
+        const w = (i / 10) * Math.PI * 2;
+        karte.effekte.funken.aussenden(g0.position.clone().setY(g0.position.y + 0.3), new THREE.Vector3(Math.cos(w) * 7, 0.6, Math.sin(w) * 7), { farbe: [0.5, 1.4, 1.6], groesse: 0.16, dauer: 0.4 });
       }
       for (const g of d.gegner) {
         if (g.stirbt != null) continue;
@@ -564,26 +580,39 @@ export class Action {
         if (v.length() < a.reichweite) this.treffen(g, v.normalize());
       }
     } else {
-      // Zauber oder Pfeil fliegt los
-      let obj;
-      if (a.art === "zauber") {
-        obj = sprite(symbolTextur("✦"), 0.8, 0.8);
-        obj.material.color = new THREE.Color("#a8f4ff");
-        obj.material.blending = THREE.AdditiveBlending;
+      // Energieball oder Laserschuss fliegt los
+      let obj, blitze = null;
+      if (a.art === "blitz") {
+        obj = new THREE.Group();
+        const kugel = sprite(symbolTextur("●"), 0.55, 0.55);
+        kugel.material.color = new THREE.Color("#a8f4ff");
+        kugel.material.blending = THREE.AdditiveBlending;
+        const hof = sprite(symbolTextur("✦"), 1.0, 1.0);
+        hof.material.color = new THREE.Color("#5ad8ff");
+        hof.material.blending = THREE.AdditiveBlending;
+        obj.add(hof, kugel);
+        // Blitzbögen um den Ball, die in jedem Bild neu zucken
+        blitze = [];
+        for (let i = 0; i < 4; i++) {
+          const linie = new THREE.Line(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(6 * 3), 3)),
+            new THREE.LineBasicMaterial({ color: i % 2 ? "#ffffff" : "#9af4ff", transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+          linie.frustumCulled = false;
+          obj.add(linie);
+          blitze.push(linie);
+        }
       } else {
         obj = new THREE.Group();
-        const schaft = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.9, 6).rotateX(Math.PI / 2), M("#8a6a40"));
-        const spitze = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.18, 6).rotateX(Math.PI / 2), M("#d0d8e0", { glanz: true }));
-        spitze.position.z = 0.5;
-        const feder = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.01, 0.18), M("#e04040"));
-        feder.position.z = -0.4;
-        obj.add(schaft, spitze, feder);
+        const kern = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.9, 6).rotateX(Math.PI / 2),
+          new THREE.MeshBasicMaterial({ color: "#fff0e0", toneMapped: false }));
+        const glut = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.1, 8).rotateX(Math.PI / 2),
+          new THREE.MeshBasicMaterial({ color: "#ff4030", transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+        obj.add(glut, kern);
       }
       obj.position.copy(brust).addScaledVector(vorn, 0.5);
       const richtung = ziel ? new THREE.Vector3().subVectors(ziel.gruppe.position.clone().setY(ziel.gruppe.position.y + 0.35), obj.position).normalize() : vorn.clone();
-      const v = richtung.multiplyScalar(a.art === "pfeil" ? 22 : 13);
+      const v = richtung.multiplyScalar(a.art === "laser" ? 26 : 13);
       karte.szene.add(obj);
-      d.wurf.push({ art: a.art, obj, v, ziel, lenkbar: a.art === "zauber", zeit: a.reichweite / v.length() + 0.2 });
+      d.wurf.push({ art: a.art, obj, v, ziel, blitze, lenkbar: a.art === "blitz", zeit: a.reichweite / v.length() + 0.2 });
     }
     return true;
   }

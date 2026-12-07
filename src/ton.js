@@ -3,8 +3,9 @@
 //
 //   klick      Knöpfe in Fenstern und Menüs
 //   richtig    Aufgabe richtig gelöst          falsch   Aufgabe falsch
-//   schwert    Angriff Krieger                  zauber   Angriff Magier
-//   pfeil      Angriff Waldläufer               leier    Angriff Barde
+//   skalpell   Laser-Skalpell (Wissenschaft)    blitz    Energieball (Ingenieurwesen)
+//   laser      Laserpistole (Taktik)            welle    Schockwelle (Kommunikation)
+//   zauber     Funkeln (Hilfsmittel benutzt)
 //   treffer    ein Gegner wird getroffen        besiegt  ein Gegner ist besiegt
 //   schaden    man wird selbst getroffen        herz     Herz oder Gegenstand aufgesammelt
 //   portal     magisches Klingeln beim Reisen   katze    Miau (Mimi streicheln)
@@ -122,6 +123,30 @@ const EFFEKTE = {
   zauber(c) {
     [79, 84, 88, 91].forEach((n, i) => ton1(c, { typ: "sine", frequenz: NOTE(n), start: i * 0.045, dauer: 0.4, laut: 0.22 }));
     rauschen(c, { dauer: 0.45, laut: 0.12, typ: "highpass", frequenz: 6000 });
+  },
+  skalpell(c) {
+    // Summen der Laserklinge, die schnell durch die Luft gezogen wird
+    ton1(c, { typ: "sawtooth", frequenz: [140, 260], dauer: 0.24, laut: 0.18, filter: { typ: "lowpass", frequenz: 1400 } });
+    ton1(c, { typ: "sawtooth", frequenz: [146, 270], dauer: 0.24, laut: 0.12, filter: { typ: "lowpass", frequenz: 1400 } });
+    rauschen(c, { dauer: 0.22, laut: 0.6, frequenz: [900, 3600], q: 2, angriff: 0.03 });
+  },
+  blitz(c) {
+    // Aufladen, dann knisternde Entladung
+    ton1(c, { typ: "sine", frequenz: [300, 1400], dauer: 0.18, laut: 0.22 });
+    for (let i = 0; i < 5; i++) rauschen(c, { start: 0.08 + i * 0.045 + Math.random() * 0.02, dauer: 0.04, laut: 0.7, typ: "highpass", frequenz: 2500 + Math.random() * 3000 });
+    ton1(c, { typ: "square", frequenz: [900, 120], start: 0.06, dauer: 0.3, laut: 0.06, filter: { typ: "bandpass", frequenz: 1800, q: 3 } });
+  },
+  laser(c) {
+    // Klassisches „Piu“: fallender Ton mit etwas Rauschen
+    ton1(c, { typ: "square", frequenz: [1800, 220], dauer: 0.16, laut: 0.12, filter: { typ: "lowpass", frequenz: 3500 } });
+    ton1(c, { typ: "sine", frequenz: [2400, 300], dauer: 0.14, laut: 0.25 });
+    rauschen(c, { dauer: 0.06, laut: 0.25, typ: "highpass", frequenz: 4000 });
+  },
+  welle(c) {
+    // Tiefer Druckstoß mit aufsteigendem Rauschen, dazu ein kurzer Funkpieps
+    ton1(c, { typ: "sine", frequenz: [90, 40], dauer: 0.45, laut: 0.9 });
+    rauschen(c, { dauer: 0.5, laut: 0.5, typ: "lowpass", frequenz: [300, 2400], angriff: 0.02 });
+    ton1(c, { typ: "triangle", frequenz: NOTE(93), start: 0.02, dauer: 0.08, laut: 0.15 });
   },
   pfeil(c) {
     ton1(c, { typ: "triangle", frequenz: [180, 90], dauer: 0.12, laut: 0.4 });            // Sehne

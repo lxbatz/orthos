@@ -9,12 +9,12 @@ const R5 = (hex) => rampe(hex, -3, 1);
 
 // Zusätzliche Angaben nur für Porträts
 export const PORTRAITS = {
-  held_neu: { hintergrund: "#5a6a8a", augen: "#4a7a3a", ausdruck: "neugierig", szene: "land", schal: "#b85a3a" },
-  held_kriegerin: { hintergrund: "#8a3a3a", augen: "#3a6a9a", ausdruck: "mutig", szene: "land", narbe: true },
-  held_magier: { hintergrund: "#2a3a7a", augen: "#6a3a9a", ausdruck: "ruhig", szene: "nacht" },
-  held_waldlaeufer: { hintergrund: "#3a6a4a", augen: "#3a7a5a", ausdruck: "ruhig", szene: "wald", spange: true },
-  held_barde: { hintergrund: "#8a5a2a", augen: "#5a3a1a", ausdruck: "froh", szene: "land", feder: true },
-  npc_vega: { hintergrund: "#1a2440", augen: "#3a5a4a", ausdruck: "weise", szene: "nacht", ohrringe: true, licht: { farbe: "#7ae8ff", seite: -1 } },
+  held_neu: { hintergrund: "#2a3044", augen: "#4a7a3a", ausdruck: "neugierig", szene: "lochblech", licht: { farbe: "#9ad8ff", seite: -1 } },
+  held_wissenschaft: { hintergrund: "#1a2a44", augen: "#3a6a9a", ausdruck: "ruhig", szene: "weltall", licht: { farbe: "#7ae8ff", seite: -1 } },
+  held_ingenieur: { hintergrund: "#3a2a1e", augen: "#5a3a1a", ausdruck: "froh", szene: "lochblech", licht: { farbe: "#ffb060", seite: 1 } },
+  held_taktik: { hintergrund: "#3a1a22", augen: "#3a7a5a", ausdruck: "mutig", szene: "weltall", himmel: "#2a1420", planet: "#c86a3a", narbe: true, licht: { farbe: "#ff8a7a", seite: 1 } },
+  held_kommunikation: { hintergrund: "#1a3a34", augen: "#2e1e12", ausdruck: "froh", szene: "weltall", himmel: "#10282a", planet: "#6ac08a", licht: { farbe: "#ffe080", seite: -1 } },
+  npc_vega: { hintergrund: "#1a2440", augen: "#3a5a4a", ausdruck: "weise", szene: "weltall", ohrringe: true, licht: { farbe: "#7ae8ff", seite: -1 } },
   npc_tarek: { hintergrund: "#2a3044", augen: "#4a3a2a", ausdruck: "froh", szene: "lochblech", licht: { farbe: "#ffc070", seite: 1 } },
   boss_torwaechter: { hintergrund: "#1e1a30", szene: "runen", waechter: {} },
   // Wächter der Inseln der Stimmen (gleiche Gestalt, andere Farben)
@@ -146,6 +146,20 @@ const SZENEN = {
     b.kugel(55, 10, 5, 5, R5("#2a3a7a").slice(2, 4), { dither: 0 });
     huegel(b, 48, 3, 0.11, 2, "#1e2a5a");
   },
+  weltall(b, p) {
+    // Tiefes All mit Sternen und einem Ringplaneten (Farbe: p.planet)
+    b.verlauf(0, 0, G, G, R5(p.himmel ?? "#141a34"), { dither: 0.9 });
+    for (let i = 0; i < 40; i++) {
+      const x = Math.floor(hash(i, 1, 9) * G), y = Math.floor(hash(i, 2, 9) * G);
+      b.set(x, y, hash(i, 3, 9) > 0.75 ? "#ffffff" : "#9aa8d8");
+    }
+    const pl = R5(p.planet ?? "#3a9ac0");
+    b.kugel(50, 14, 10, 10, pl, { dither: 0.4, hell: 0.3 });
+    for (let x = 34; x < G; x++) {
+      const y = Math.round(16 + (x - 50) * 0.28);
+      if (Math.abs(x - 50) > 7 || y > 15) { b.set(x, y, "#c8d0e0"); if (x % 2) b.set(x, y + 1, "#8890a8"); }
+    }
+  },
   dorf(b) {
     b.verlauf(0, 0, G, 44, R5("#7ab0e8").reverse(), { dither: 0.9, umkehren: true });
     wolke(b, 36, 7, 14);
@@ -266,6 +280,16 @@ function koerper(b, d, p, f) {
   // Falten
   for (const [x0, y0, x1, y1] of [[18, 56, 14, 63], [46, 56, 50, 63], [26, 58, 24, 63], [40, 58, 41, 63]]) b.linie(x0, y0, x1, y1, k[1]);
 
+  if (d.uniform) {
+    // Crew-Uniform: Stehkragen, Reißverschluss, Schulternähte und Abzeichen in der Akzentfarbe
+    b.rect(25, 47, 14, 3, a[2]); b.rect(25, 49, 14, 1, a[1]);
+    b.linie(33, 50, 33, 63, a[1]); b.linie(32, 50, 32, 63, mische(d.kleid, "#000000", 0.3));
+    b.linie(12, 56, 22, 50, a[2]); b.linie(52, 56, 42, 50, a[1]);
+    const gold = R("#e0c060");
+    b.kugel(24, 57, 2.6, 2.6, gold, { dither: 0.1 });
+    b.set(24, 57, d.akzent); b.set(23, 56, "#ffffff");
+    return;
+  }
   if (d.hemd) {
     // Offenes Hemd über einem T-Shirt: breiter V-Ausschnitt in der Farbe des T-Shirts, Kragenkanten im Hemdstoff
     const t = R(d.hemd);
@@ -309,6 +333,11 @@ function kopf(b, d, p) {
   for (const ox of [18.6, 45.4]) {
     form(b, (x, y) => ((x - ox) / 2.6) ** 2 + ((y - 32) / 4.2) ** 2 <= 1, (x, y) => kugelTon(h, ox, 31, 3, 5, x, y));
     b.set(Math.round(ox), 32, h[1]); b.set(Math.round(ox), 33, h[1]);
+    if (d.merkmal === "spitzohren") {
+      const aus = ox < 32 ? -1 : 1;
+      b.poly([[ox - 2, 31], [ox + 2, 31], [ox + aus * 5, 21]], (x, y) => kugelTon(h, ox, 26, 4, 8, x, y));
+      b.linie(Math.round(ox), 29, Math.round(ox + aus * 3), 24, h[1]);
+    }
   }
   form(b, kopfInnen, (x, y) => kugelTon(h, 30, 28, 15, 18, x, y, { dither: 0.35, hell: 0.3 }));
   // Wangen
@@ -394,6 +423,13 @@ function haare(b, d, p, teil) {
     return;
   }
 
+  if (f === "irokese") {
+    // Seiten kurz rasiert (leichter Schatten), oben ein Kamm
+    form(b, (x, y) => kopfInnen(x, y) && y < 26 && hash(x, y, 41) < 0.35, (x, y) => mische(b.get(x, y) ?? r[2], r[1], 0.35));
+    form(b, (x, y) => Math.abs(x - 32) <= 3.5 - Math.max(0, (y - 14) / 6) && y >= 5 && y <= 24 && (y > 8 || Math.abs(x - 32) < 2.5),
+      (x, y) => straehne(r, x, y, 31, 10, 4, 10, { welle: 1.6, hell: 0.2 }));
+    return;
+  }
   if (f === "kapuze") {
     const k = R5(d.kapuze);
     // Strähnen unter der Kapuze
@@ -502,6 +538,19 @@ function ausruestung(b, d, p, teil) {
     if (e === "laute") { b.rect(10, 18, 4, 40, holz[2]); b.rect(10, 18, 1, 40, holz[3]); for (let i = 0; i < 3; i++) b.rect(8, 20 + i * 4, 8, 1, holz[0]); }
     if (e === "stab") { b.rect(53, 14, 3, 50, holz[2]); b.rect(53, 14, 1, 50, holz[3]); b.kugel(54.5, 10, 5, 5, R5("#40c8f0"), { dither: 0.3 }); b.set(53, 8, "#ffffff"); b.set(52, 9, "#e0fbff"); }
     if (e === "wanderstab") { b.rect(8, 6, 4, 58, holz[2]); b.rect(8, 6, 1, 58, holz[3]); b.kugel(10, 6, 4, 4, holz); }
+    if (e === "skalpell") {
+      // Laser-Skalpell im Rückenhalter: Griff und leuchtende Klinge über der Schulter
+      b.rect(49, 34, 3, 12, metall[2]); b.rect(49, 34, 1, 12, metall[3]);
+      b.rect(49, 14, 3, 20, "#9af4ff"); b.rect(50, 14, 1, 20, "#ffffff"); b.set(50, 13, "#c8fbff");
+    }
+    if (e === "funk") {
+      // Antenne des Funkgeräts
+      b.linie(12, 8, 13, 46, metall[1]); b.linie(13, 8, 14, 46, metall[2]);
+      b.kugel(12.5, 7, 1.6, 1.6, R("#ff4040"), { dither: 0 }); b.set(12, 6, "#ffd0d0");
+    }
+    if (e === "ingenieur") {
+      b.zylinder(46, 36, 8, 22, R5("#5a5a62")); b.rect(48, 40, 4, 14, "#7ae8ff"); b.rect(49, 40, 1, 14, "#e8ffff");
+    }
     return;
   }
   if (e === "schwert") {
@@ -512,6 +561,33 @@ function ausruestung(b, d, p, teil) {
       b.linie(cx - 6, 60, cx + 6, 60, metall[3]);
       b.set(cx - 3, 57, "#ffffff"); b.set(cx + 3, 57, metall[1]);
     }
+  }
+  if (e === "taktik") {
+    // Schulterpanzer in Metallgrau mit Akzentstreifen
+    const panzer = R5("#5a5e6a");
+    for (const [cx, hell] of [[11, 0.25], [53, -0.25]]) {
+      b.kugel(cx, 58, 8, 5, panzer, { hell, dither: 0.3 });
+      b.linie(cx - 6, 57, cx + 6, 57, R(d.akzent)[2]);
+      b.set(cx - 3, 55, "#ffffff");
+    }
+  }
+  if (e === "ingenieur") {
+    // Schutzbrille auf der Stirn
+    const rahmen = R("#4a4a52");
+    b.rect(18, 20, 28, 2, rahmen[1]);
+    for (const cx of [26, 38]) { b.kugel(cx, 21, 4, 3, rahmen, { dither: 0 }); b.kugel(cx, 21, 2.6, 1.8, R("#ffb040"), { dither: 0.2 }); b.set(cx - 1, 20, "#fff0c0"); }
+  }
+  if (e === "skalpell") {
+    // Datenvisier über dem linken Auge
+    b.rect(21, 29, 10, 5, "#38d0e0"); b.rect(21, 29, 10, 1, "#c8fbff"); b.rect(22, 31, 6, 1, "#1a8090");
+    b.linie(18, 30, 21, 31, R("#c8ccd8")[1]);
+  }
+  if (e === "funk") {
+    // Headset: Hörer am rechten Ohr, Mikrofon vor dem Mund
+    const hs = R("#2a2c34");
+    b.kugel(45.5, 32, 3, 3.6, hs, { dither: 0 });
+    b.linie(44, 35, 37, 41, hs[1]); b.linie(44, 36, 37, 42, hs[0]);
+    b.set(36, 41, d.akzent); b.set(36, 42, d.akzent);
   }
   if (e === "koecher" || e === "laute") b.linie(e === "laute" ? 16 : 20, 48, e === "laute" ? 44 : 42, 63, R(d.akzent)[0]);
   if (e === "buch") { b.rect(42, 54, 16, 10, "#8a2a2a"); b.rect(43, 54, 14, 2, "#f0e0b0"); b.rect(42, 54, 1, 10, "#e6c45a"); }
@@ -730,6 +806,7 @@ export function portraitBild(schluessel, eigen = null) {
   hals(f, d);
   kopf(f, d, p);
   haare(f, d, p, "vorne");
+  merkmale(f, d);
   bart(f, d);
   ausruestung(f, d, p, "vorne");
   glanzlichter(f, d);
@@ -740,9 +817,30 @@ export function portraitBild(schluessel, eigen = null) {
   return b;
 }
 
+/** Alien-Merkmale (Fühler, Leuchtzeichen, Hörner; spitze Ohren stehen in kopf()). */
+function merkmale(f, d) {
+  const m = d.merkmal;
+  if (m === "fuehler") {
+    const h = R5(d.haut);
+    for (const [x0, x1] of [[27, 21], [37, 43]]) {
+      f.linie(x0, 15, x1, 3, h[1]); f.linie(x0 + (x1 > x0 ? 1 : -1), 15, x1 + (x1 > x0 ? 1 : -1), 3, h[2]);
+      f.kugel(x1, 3, 2.2, 2.2, R(d.akzent), { dither: 0 }); f.set(x1 - 1, 2, "#ffffff");
+    }
+  }
+  if (m === "stirnmal") {
+    const a = R(d.akzent);
+    for (const [x, y] of [[21, 34], [20, 30], [43, 34], [44, 30], [32, 22]]) { f.set(x, y, a[3]); f.set(x, y + 1, a[2]); }
+  }
+  if (m === "hoerner") {
+    const horn = R("#e8dcc8");
+    f.poly([[23, 19], [28, 17], [22, 9]], (x, y) => horn[y < 13 ? 3 : 2]);
+    f.poly([[36, 17], [41, 19], [42, 9]], (x, y) => horn[y < 13 ? 2 : 1]);
+  }
+}
+
 /** Glanzlicht auf den Haaren (heller Bogen oben links). */
 function glanzlichter(f, d) {
-  if (["glatze", "kapuze"].includes(d.frisur)) return;
+  if (["glatze", "kapuze", "irokese"].includes(d.frisur)) return;
   const r = R5(d.haare);
   const ziel = d.frisur === "spitzhut" ? 23 : 19;
   for (let a = 0; a < 1; a += 0.02) {

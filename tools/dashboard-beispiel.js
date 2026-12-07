@@ -4,10 +4,10 @@
 import { FUNKSPRUCH, LOGBUCH } from "../src/inhalte/station.js";
 
 const PERSONEN = [
-  ["Mira", "kriegerin", 0.82, 22], ["Ahmad", "magier", 0.9, 32], ["Oksana", "waldlaeufer", 0.7, 15],
-  ["Luca", "barde", 0.55, 9], ["Yaren", "magier", 0.76, 18], ["Tomasz", "kriegerin", 0.6, 6],
-  ["Amina", "barde", 0.88, 27], ["Diego", "waldlaeufer", 0.48, 4], ["Sara", "magier", 0.68, 13],
-  ["Nikola", "kriegerin", 0.72, 11], ["Fatima", "waldlaeufer", 0.84, 24], ["Jonas", "barde", 0.5, 1],
+  ["Mira", "wissenschaft", 0.82, 22], ["Ahmad", "ingenieur", 0.9, 32], ["Oksana", "taktik", 0.7, 15],
+  ["Luca", "kommunikation", 0.55, 9], ["Yaren", "ingenieur", 0.76, 18], ["Tomasz", "wissenschaft", 0.6, 6],
+  ["Amina", "kommunikation", 0.88, 27], ["Diego", "taktik", 0.48, 4], ["Sara", "ingenieur", 0.68, 13],
+  ["Nikola", "wissenschaft", 0.72, 11], ["Fatima", "taktik", 0.84, 24], ["Jonas", "kommunikation", 0.5, 1],
 ];
 
 // Wie schwer ist eine Aufgabe? (für die Beispieldaten: manche Aufgaben sind schwerer)
@@ -23,7 +23,7 @@ export function beispielKlasse() {
   const tag = 864e5;
   return PERSONEN.map(([name, klasse, koennen, questZahl], p) => {
     const r = zufallsquelle(1000 + p * 77);
-    const held = { name, klasse, alter: "18", land: "Deutschland", wohnort: "Dortmund", sprachen: "Deutsch, Englisch", hobbys: "Fußball", beruf: "Mechatronikerin", kennung: `IFK11-${String(p + 1).padStart(2, "0")}` };
+    const held = { name, klasse, alter: "19", land: "Erde, Dortmund", wohnort: "Deck 4", sprachen: "Deutsch, Englisch", hobbys: "Basketball", beruf: "Mechatronikerin", kennung: `FOS13-${String(p + 1).padStart(2, "0")}` };
     const z = { version: 1, held, xp: 0, gegenstaende: ["heldenpass"], erledigt: {}, texte: {}, codes: [], ort: { karte: "station", spawn: "start" }, protokoll: [], spielerId: `beispiel-${p}`, statistik: { quests: {}, kaempfe: [], spielzeit: 0, tage: {} } };
     const start = jetzt - (24 + Math.floor(r() * 4)) * tag;
     const schritt = (22 * tag) / 3;

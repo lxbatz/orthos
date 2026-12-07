@@ -1,11 +1,11 @@
-// Editor für das Aussehen der eigenen Figur (im Heldenpass-Formular und später über „Aussehen ändern“).
+// Editor für das Aussehen der eigenen Figur (im Crewausweis-Formular und später über „Aussehen ändern“).
 // Gespeichert werden nur die Werte, die man selbst gewählt hat (siehe src/held.js).
 
 import { el, zeigen, knopf, schliessen } from "./fenster.js";
 import { zustand, speichern } from "../zustand.js";
 import { vorschauElement, vorschauSetzen } from "../grafik3d/vorschau.js";
 import {
-  HAUTFARBEN, HAARFARBEN, AUGENFARBEN, KLEIDFARBEN, FRISUREN, BAERTE,
+  HAUTFARBEN, HAARFARBEN, AUGENFARBEN, KLEIDFARBEN, AKZENTFARBEN, FRISUREN, BAERTE, MERKMALE,
   aussehenFuer, portraitFuer, portraitUrl, klassenName, klassenTextur,
 } from "../held.js";
 
@@ -39,10 +39,24 @@ export function aussehenEditor({ klasse, wahl = {} }) {
       b.addEventListener("click", () => { w[feld] = wert; neuZeichnen(); });
       return b;
     });
-    const z = el("div", { class: "aussehen-zeile" }, el("span", { class: "aussehen-titel" }, titel), el("div", { class: "aussehen-knoepfe" }, knoepfe));
+    // Farbzeilen: zusätzlich ein Feld für eine ganz eigene Farbe
+    let eigen = null;
+    if (farbe) {
+      const eingabe = el("input", { type: "color", "aria-label": `${titel}: eigene Farbe` });
+      eingabe.addEventListener("input", () => { w[feld] = eingabe.value; neuZeichnen(); });
+      eigen = el("label", { class: "farbfeld eigen", title: "Eigene Farbe" }, "🎨", eingabe);
+      eigen.eingabe = eingabe;
+    }
+    const z = el("div", { class: "aussehen-zeile" }, el("span", { class: "aussehen-titel" }, titel), el("div", { class: "aussehen-knoepfe" }, knoepfe, eigen));
     z.markieren = (d) => {
       const jetzt = aktuell ? aktuell(d) : w[feld];
-      for (const b of knoepfe) b.classList.toggle("gewaehlt", b.dataset.wert === String(jetzt ?? ""));
+      let gefunden = false;
+      for (const b of knoepfe) { const an = b.dataset.wert === String(jetzt ?? ""); b.classList.toggle("gewaehlt", an); gefunden ||= an; }
+      if (eigen) {
+        eigen.classList.toggle("gewaehlt", Boolean(jetzt) && !gefunden);
+        if (jetzt && /^#[0-9a-f]{6}$/i.test(jetzt)) eigen.eingabe.value = jetzt;
+        eigen.style.background = !gefunden && jetzt ? jetzt : "";
+      }
     };
     zeilen.push(z);
     return z;
@@ -51,13 +65,15 @@ export function aussehenEditor({ klasse, wahl = {} }) {
   const element = el("div", { class: "aussehen" },
     el("div", { class: "aussehen-vorschau" }, portrait, figur, name),
     el("div", { class: "aussehen-auswahl" },
-      zeile("Ich spiele", "form", [["w", "eine Heldin"], ["m", "einen Helden"]]),
-      zeile("Haut", "haut", HAUTFARBEN.map((f, i) => [f, `Hautfarbe ${i + 1}`]), { farbe: true, aktuell: (d) => d.haut }),
+      zeile("Ich spiele", "form", [["w", "eine Offizierin"], ["m", "einen Offizier"]]),
+      zeile("Haut", "haut", HAUTFARBEN, { farbe: true, aktuell: (d) => d.haut }),
+      zeile("Merkmal", "merkmal", MERKMALE, { aktuell: (d) => d.merkmal ?? "" }),
       zeile("Haare", "haare", HAARFARBEN, { farbe: true, aktuell: (d) => d.haare }),
       zeile("Frisur", "frisur", FRISUREN, { aktuell: (d) => d.frisur }),
       zeile("Bart", "bart", BAERTE, { aktuell: (d) => d.bart ?? "" }),
       zeile("Augen", "augen", AUGENFARBEN, { farbe: true }),
-      zeile("Kleidung", "kleid", KLEIDFARBEN, { farbe: true, aktuell: (d) => d.kleid }),
+      zeile("Uniform", "kleid", KLEIDFARBEN, { farbe: true, aktuell: (d) => d.kleid }),
+      zeile("Abzeichen", "akzent", AKZENTFARBEN, { farbe: true, aktuell: (d) => d.akzent }),
       el("div", { class: "aussehen-zeile" }, el("span", { class: "aussehen-titel" }),
         knopf("↺ Wie am Anfang", () => { for (const f of Object.keys(w)) delete w[f]; neuZeichnen(); }, "knopf zweitrangig klein")),
     ),
@@ -70,7 +86,7 @@ export function aussehenEditor({ klasse, wahl = {} }) {
   };
 }
 
-/** Eigenes Fenster: Aussehen nachträglich ändern (aus dem Heldenpass). */
+/** Eigenes Fenster: Aussehen nachträglich ändern (aus dem Crewausweis). */
 export function aussehenAendern({ zurueck } = {}) {
   const h = zustand.held;
   if (!h) return;

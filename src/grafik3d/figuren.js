@@ -144,6 +144,17 @@ function glied(t, farbe, laenge, rOben, rUnten, opt = {}) {
   t.add(KUGEL_K(), farbe, [0, -laenge, 0], [0, 0, 0], rUnten, opt);
 }
 
+const _von = new THREE.Vector3(), _hin = new THREE.Vector3(), _hoch = new THREE.Vector3(0, 1, 0), _qz = new THREE.Quaternion(), _ez = new THREE.Euler();
+/** Zylinder (oder andere Einheitsform) von Punkt a nach Punkt b, z. B. für Kabel, Antennen und Mikrofonbügel. */
+function zwischen(t, form, farbe, a, b, dicke, opt = {}) {
+  _von.set(a[0], a[1], a[2]);
+  _hin.set(b[0], b[1], b[2]).sub(_von);
+  const laenge = _hin.length();
+  _qz.setFromUnitVectors(_hoch, _hin.normalize());
+  _ez.setFromQuaternion(_qz, "XYZ");
+  t.add(form, farbe, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], [_ez.x, _ez.y, _ez.z], [dicke, laenge, dicke], opt);
+}
+
 // ---------- Maße ----------
 
 const HUEFTE = 0.86;      // Höhe der Hüftgelenke
@@ -186,6 +197,7 @@ export function figurBauen(d, schluessel = null, portrait = null) {
   const koerperGanz = gruppe(wurzel);      // federt beim Gehen
   const t = new Teile();
   const robe = Boolean(d.robe);
+  const uniform = Boolean(d.uniform) && !robe;
   const akzentArt = /^#(e0b040|e6c45a|c9c9d6|d0a030)$/i.test(d.akzent) ? "glanz" : "stoff";
 
   // ----- Beine -----
@@ -215,6 +227,15 @@ export function figurBauen(d, schluessel = null, portrait = null) {
     t.add(RING(0.07), d.akzent, [0, 0.065, 0], [Math.PI / 2, 0, 0], [0.368, 0.318, 0.6], { art: akzentArt });
     // Füße schauen unter der Robe hervor
     for (const seite of [-1, 1]) t.add(KUGEL(), d.stiefel, [seite * 0.11, 0.045, 0.25], [0, 0, 0], [0.075, 0.05, 0.1]);
+  } else if (uniform && d.extra === "skalpell") {
+    // Langer Laborkittel, vorne offen
+    t.add(DREH([V(0.2, 1.0), V(0.218, 0.86), V(0.25, 0.7), V(0.28, 0.54), V(0.265, 0.52)], 26, "kittel", 0.22, Math.PI * 2 - 0.44),
+      d.kleid, [0, 0, 0], [0, 0, 0], [1, 1, 0.84], { art: "stoff", verlauf: 0.2 });
+    for (const s of [-1, 1]) t.add(KASTEN(), d.akzent, [s * 0.05, 0.76, 0.205], [0.12, s * 0.22, 0], [0.012, 0.46, 0.012], { art: "stoff" });
+  } else if (uniform) {
+    // Kurze Uniformjacke bis zur Hüfte
+    t.add(DREH([V(0.2, 1.0), V(0.212, 0.92), V(0.22, 0.86), V(0.2, 0.845), V(0, 0.845)], 24, "jacke"),
+      d.kleid, [0, 0, 0], [0, 0, 0], [1, 1, 0.82], { art: "stoff", verlauf: 0.15 });
   } else {
     // Tunika-Rock bis über die Knie
     t.add(DREH([V(0.2, 1.0), V(0.215, 0.88), V(0.245, 0.74), V(0.27, 0.64), V(0.255, 0.62), V(0, 0.62)], 24),
@@ -225,10 +246,11 @@ export function figurBauen(d, schluessel = null, portrait = null) {
     t.add(DREH([V(0.235, 1.0), V(0.25, 1.0 - lang * 0.5), V(0.3, 1.0 - lang), V(0.29, 0.99 - lang)], 12, `schuerze${robe}`, -Math.PI * 0.3, Math.PI * 0.6),
       d.schuerze, [0, 0.02, 0], [0, 0, 0], [1, 1, 0.9], { art: "stoff" });
   }
-  // Gürtel mit Schnalle
-  t.add(RING(0.16), d.akzent, [0, 0.995, 0], [Math.PI / 2, 0, 0], [0.212, 0.168, 0.35], { art: akzentArt });
-  t.add(KASTEN(), "#e0c070", [0, 0.995, 0.17], [0, 0, 0], [0.07, 0.055, 0.025], { art: "glanz" });
-  t.add(KASTEN(), dunkler(d.akzent, 0.6), [0, 0.995, 0.182], [0, 0, 0], [0.035, 0.025, 0.01]);
+  // Gürtel mit Schnalle (Uniform: dunkler Gürtel, silberne Schnalle)
+  const guertel = uniform ? "#22242c" : d.akzent;
+  t.add(RING(0.16), guertel, [0, 0.995, 0], [Math.PI / 2, 0, 0], [0.212, 0.168, 0.35], { art: uniform ? "matt" : akzentArt });
+  t.add(KASTEN(), uniform ? "#c8ccd8" : "#e0c070", [0, 0.995, 0.17], [0, 0, 0], [0.07, 0.055, 0.025], { art: "glanz" });
+  t.add(KASTEN(), uniform ? d.akzent : dunkler(d.akzent, 0.6), [0, 0.995, 0.182], [0, 0, 0], [0.035, 0.025, 0.01], uniform ? { art: "leucht" } : {});
   if (d.schuerze && !robe) t.add(KASTEN(), d.schuerze, [0, 1.12, 0.16], [0.08, 0, 0], [0.26, 0.26, 0.02], { art: "stoff" });
   t.in(becken);
 
@@ -241,11 +263,24 @@ export function figurBauen(d, schluessel = null, portrait = null) {
   if (robe) {
     for (const s of [-1, 1]) t.add(KAPSEL(), d.akzent, [s * 0.058, 0.43, 0.15], [-0.35, 0, -s * 0.62], [0.02, 0.09, 0.02], { art: akzentArt });
     t.add(KUGEL_K(), d.haut, [0, 0.47, 0.12], [0, 0, 0], [0.07, 0.06, 0.03]);
+  } else if (uniform) {
+    // Stehkragen, Reißverschluss mit Akzentstreifen, Abzeichen auf der Brust
+    t.add(ZYL(0.92, 1, 20), d.akzent, [0, 0.545, 0], [0.12, 0, 0], [0.105, 0.07, 0.095], { art: "stoff" });
+    const vorn = [[0.03, 0.142], [0.12, 0.142], [0.22, 0.153], [0.32, 0.166], [0.42, 0.164], [0.5, 0.125]];
+    for (let i = 0; i < vorn.length - 1; i++) {
+      const [y0, z0] = vorn[i], [y1, z1] = vorn[i + 1];
+      zwischen(t, KASTEN(), d.akzent, [0, y0, z0 + 0.004], [0, y1, z1 + 0.004], 0.016, { art: "stoff" });
+      zwischen(t, KASTEN(), "#b8bcc8", [0, y0, z0 + 0.008], [0, y1, z1 + 0.008], 0.005, { art: "glanz" });
+    }
+    t.add(ZYL(1, 1, 6), "#e0c060", [-0.105, 0.36, 0.152], [Math.PI / 2, 0, 0.5], [0.032, 0.012, 0.032], { art: "glanz" });
+    t.add(KUGEL_K(), d.akzent, [-0.105, 0.36, 0.159], [0, 0, 0], [0.014, 0.014, 0.006], { art: "leucht" });
+    // Schulternähte in der Akzentfarbe
+    for (const s of [-1, 1]) zwischen(t, KAPSEL(), d.akzent, [s * 0.1, 0.515, 0.01], [s * 0.245, 0.455, 0.01], 0.012, { art: "stoff" });
   } else {
     t.add(RING(0.38), d.akzent, [0, 0.52, 0], [Math.PI / 2 + 0.15, 0, 0], [0.12, 0.1, 0.12], { art: akzentArt });
   }
   // Knöpfe oder Schnürung
-  if (!robe && !d.schuerze) for (let i = 0; i < 3; i++) t.add(KUGEL_K(), d.akzent, [0, 0.12 + i * 0.1, 0.168 + Math.sin(i) * 0.003], [0, 0, 0], 0.017, { art: akzentArt });
+  if (!robe && !uniform && !d.schuerze) for (let i = 0; i < 3; i++) t.add(KUGEL_K(), d.akzent, [0, 0.12 + i * 0.1, 0.168 + Math.sin(i) * 0.003], [0, 0, 0], 0.017, { art: akzentArt });
   // Hals
   t.add(ZYL(0.9, 1), d.haut, [0, 0.58, 0], [0, 0, 0], [0.075, 0.14, 0.075]);
   t.in(rumpf);
@@ -259,6 +294,7 @@ export function figurBauen(d, schluessel = null, portrait = null) {
     t.add(KUGEL(), d.kleid, [0, -0.01, 0], [0, 0, 0], [0.09, 0.085, 0.085], { art: "stoff" });
     glied(t, aermel, 0.27, 0.07, 0.058, { art: d.armeHaut ? "matt" : "stoff" });
     if (d.armeHaut) t.add(RING(0.4), d.kleid, [0, -0.06, 0], [Math.PI / 2, 0, 0], [0.085, 0.085, 0.12], { art: "stoff" });
+    if (uniform) t.add(KASTEN(), d.akzent, [seite * 0.066, -0.13, 0], [0, 0, seite * 0.04], [0.012, 0.2, 0.03], { art: "stoff" });
     t.in(arm);
     const e = gruppe(arm, 0, -0.27, 0);
     e.rotation.x = -0.18;
@@ -327,7 +363,9 @@ export function figurBauen(d, schluessel = null, portrait = null) {
   }
   t.in(augen, { schatten: false });
 
-  // ----- Haare, Bart, Ausrüstung -----
+  // ----- Merkmale, Haare, Bart, Ausrüstung -----
+  kopfExtras(t, d);
+  t.in(kopf);
   frisur(t, kopf, d);
   t.in(kopf, { schatten: false });
   bart(t, d);
@@ -454,6 +492,18 @@ function frisur(t, kopf, d) {
     t.add(RING(0.25), d.akzent, [0, KOPF_MITTE + 0.18, -0.07], [Math.PI / 2 - 0.4, 0, 0], [0.105, 0.105, 0.15]);
     t.add(RING(0.08), d.akzent, [0, KOPF_MITTE + 0.1, 0], [Math.PI / 2 - 0.32, 0, 0], [0.292, 0.292, 0.3]);
   }
+  if (f === "irokese") {
+    // Seiten kurz rasiert (Haarfarbe mit Haut gemischt), Kamm von der Stirn bis in den Nacken
+    const stoppel = `#${new THREE.Color(h).lerp(new THREE.Color(d.haut), 0.55).getHexString()}`;
+    haarKappe(t, stoppel, { r: 0.276, theta: 0.5 });
+    for (let i = 0; i < 9; i++) {
+      const phi = 0.75 - i * 0.27;
+      const hoch = 0.1 - Math.abs(i - 3) * 0.008;
+      const r = 0.27;
+      t.add(KAPSEL(), i % 2 ? h : glanz, [0, KOPF_MITTE + Math.cos(phi) * r, Math.sin(phi) * r - 0.01], [phi, 0, 0], [0.032, hoch, 0.05]);
+    }
+    return;
+  }
   if (f === "glatze") {
     t.add(RING(0.2, Math.PI * 1.05), h, [0, KOPF_MITTE - 0.01, -0.01], [Math.PI / 2 - 0.12, 0, Math.PI * 0.975], [0.262, 0.262, 0.32]);
     t.add(KUGEL_K(), heller(d.haut, 0.25), [-0.08, KOPF_MITTE + 0.22, 0.08], [0, 0, 0], [0.06, 0.03, 0.05], { art: "matt" });
@@ -486,6 +536,51 @@ function frisur(t, kopf, d) {
       const r = 0.25 - hy * 0.33;
       t.add(geo("stern", () => new THREE.OctahedronGeometry(1, 0)), "#ffe680", [Math.sin(a) * r, KOPF_MITTE + 0.18 + hy, Math.cos(a) * r - 0.03 - hy * 0.08], [0, a, 0], [0.025, 0.035, 0.01], { art: "leucht" });
     }
+  }
+}
+
+// ---------- Merkmale und Kopfausrüstung ----------
+
+/** Alien-Merkmale (spitze Ohren, Fühler, Leuchtzeichen, Hörner) und was die Klassen am Kopf tragen. */
+function kopfExtras(t, d) {
+  const m = d.merkmal, haut = d.haut, akzent = d.akzent ?? "#38d0e0";
+  if (m === "spitzohren") for (const s of [-1, 1]) t.add(KEGEL(10), haut, [s * 0.285, KOPF_MITTE + 0.075, -0.025], [0, 0, -s * 0.42], [0.03, 0.13, 0.04]);
+  if (m === "fuehler") for (const s of [-1, 1]) {
+    const a = [s * 0.07, KOPF_MITTE + 0.24, 0.04], b = [s * 0.17, KOPF_MITTE + 0.48, 0.07];
+    zwischen(t, ZYL(0.6, 1, 8), haut, a, b, 0.016);
+    t.add(KUGEL_K(), akzent, b, [0, 0, 0], 0.034, { art: "leucht" });
+  }
+  if (m === "stirnmal") {
+    for (const s of [-1, 1]) for (const [x, y] of [[0.2, 0.3], [0.21, 0.22], [0.2, 0.14]]) t.add(KUGEL_K(), akzent, aufGesicht(s * x, y, -0.006), [0, 0, 0], 0.012, { art: "leucht" });
+    t.add(geo("stern", () => new THREE.OctahedronGeometry(1, 0)), akzent, aufGesicht(0, 0.4, 0.0), [0, 0, 0], [0.018, 0.026, 0.008], { art: "leucht" });
+  }
+  if (m === "hoerner") for (const s of [-1, 1]) t.add(KEGEL(12), "#e8dcc8", [s * 0.12, KOPF_MITTE + 0.26, 0.07], [-0.25, 0, -s * 0.38], [0.035, 0.13, 0.035], { art: "glanz" });
+
+  const e = d.extra;
+  if (e === "skalpell") {
+    // Datenvisier vor einem Auge mit Bügel zum Ohr
+    const [x, y, z] = aufGesicht(-0.092, 0.27, 0.03);
+    t.add(KASTEN(), "#38d0e0", [x, y, z], [0, -0.33, 0], [0.11, 0.055, 0.008], { art: "leucht" });
+    zwischen(t, KASTEN(), "#c8ccd8", [x - 0.05, y + 0.01, z - 0.02], [-0.27, KOPF_MITTE + 0.02, 0.02], 0.012, { art: "glanz" });
+  }
+  if (e === "ingenieur") {
+    // Schutzbrille auf der Stirn
+    const dy = 0.15, r = kopfRadius(dy) + 0.035;
+    t.add(RING(0.1), "#2a2a32", [0, KOPF_MITTE + dy, -0.01], [Math.PI / 2 + 0.08, 0, 0], [r, r, 0.3]);
+    for (const s of [-1, 1]) {
+      const [x, y, z] = aufGesicht(s * 0.085, KOPF_MITTE + dy + 0.01, 0.06);
+      t.add(ZYL(1, 1, 14), "#3a3a44", [x, y, z], [Math.PI / 2 - 0.25, s * 0.3, 0], [0.058, 0.05, 0.058], { art: "glanz" });
+      t.add(ZYL(1, 1, 14), "#ffb040", [x + s * 0.008, y + 0.006, z + 0.026], [Math.PI / 2 - 0.25, s * 0.3, 0], [0.044, 0.01, 0.044], { art: "leucht" });
+    }
+  }
+  if (e === "funk") {
+    // Headset: Bügel über dem Kopf, Hörer am rechten Ohr, Mikrofon vor dem Mund
+    t.add(RING(0.06, Math.PI), "#2a2c34", [0, KOPF_MITTE + 0.01, -0.02], [0, 0, 0], [0.305, 0.31, 0.4]);
+    t.add(ZYL(1, 1, 16), "#2a2c34", [-0.29, KOPF_MITTE, -0.01], [0, 0, Math.PI / 2], [0.06, 0.04, 0.06]);
+    t.add(ZYL(1, 1, 16), akzent, [-0.312, KOPF_MITTE, -0.01], [0, 0, Math.PI / 2], [0.035, 0.008, 0.035], { art: "leucht" });
+    const mund = aufGesicht(-0.07, 0.11, 0.04);
+    zwischen(t, ZYL(1, 1, 6), "#2a2c34", [-0.29, KOPF_MITTE - 0.03, 0.03], mund, 0.009);
+    t.add(KUGEL_K(), "#1a1a20", mund, [0, 0, 0], 0.02);
   }
 }
 
@@ -578,6 +673,78 @@ function ausruestung(t, rumpf, arme, ellbogen, d) {
     t.in(l);
     t.add(RING(0.1), d.akzent, [0, 0.28, 0], [Math.PI / 2 - 0.1, 0.6, 0], [0.235, 0.17, 0.2]);
     t.in(rumpf);
+  }
+  if (e === "skalpell") {
+    // Laser-Skalpell im Rückenhalter: Griff, Emitter und leuchtende Klinge über der Schulter
+    const s = gruppe(rumpf, 0.04, 0.22, -0.19);
+    s.rotation.z = -0.6;
+    t.add(ZYL(1, 1, 10), "#2a2e3a", [0, -0.02, 0], [0, 0, 0], [0.04, 0.24, 0.03]);
+    t.add(ZYL(1, 1, 12), "#c8ccd8", [0, 0.16, 0], [0, 0, 0], [0.028, 0.14, 0.028], { art: "glanz" });
+    t.add(ZYL(1, 1, 12), "#38d0e0", [0, 0.24, 0], [0, 0, 0], [0.034, 0.02, 0.034], { art: "leucht" });
+    t.in(s);
+    const klinge = gruppe(s, 0, 0.25, 0);
+    t.add(ZYL(0.4, 1, 8), "#9af4ff", [0, 0.2, 0], [0, 0, 0], [0.022, 0.4, 0.008], { art: "leucht" });
+    t.in(klinge, { schatten: false });
+    t.add(RING(0.1), "#2a2e3a", [0, 0.28, 0], [Math.PI / 2 - 0.1, 0.6, 0], [0.235, 0.17, 0.2]);
+    t.in(rumpf);
+    anim = (zeit) => { klinge.scale.x = 1 + Math.sin(zeit * 31) * 0.12; };
+  }
+  if (e === "ingenieur") {
+    // Werkzeugtaschen, Energiekern auf dem Rücken, Energiehandschuh rechts
+    for (const s of [-1, 1]) t.add(KASTEN(), "#3a3a44", [s * 0.17, 0.02, 0.1], [0, s * 0.5, 0], [0.07, 0.08, 0.05]);
+    const kern = gruppe(rumpf, 0, 0.26, -0.2);
+    // offener Käfig aus Streben, damit das Leuchten von allen Seiten zu sehen ist
+    for (const y of [-0.15, 0.15]) t.add(ZYL(1, 1, 14), "#5a5a64", [0, y, 0], [0, 0, 0], [0.095, 0.04, 0.095]);
+    for (let i = 0; i < 4; i++) { const w = (i / 4) * Math.PI * 2 + 0.4; t.add(KASTEN(), "#5a5a64", [Math.sin(w) * 0.08, 0, Math.cos(w) * 0.08], [0, w, 0], [0.018, 0.28, 0.018]); }
+    t.in(kern);
+    const glut = gruppe(kern, 0, 0, 0);
+    t.add(ZYL(1, 1, 14), "#7ae8ff", [0, 0, 0], [0, 0, 0], [0.06, 0.24, 0.06], { art: "leucht" });
+    t.in(glut, { schatten: false });
+    for (const s of [-1, 1]) zwischen(t, KASTEN(), "#2a2a32", [s * 0.13, 0.5, 0.05], [s * 0.16, 0.06, 0.12], 0.025);
+    t.in(rumpf);
+    const hand = ellbogen[1];
+    t.add(KUGEL(), "#3a3a44", [0, -0.29, 0.005], [0, 0, 0], [0.064, 0.078, 0.058], { art: "glanz" });
+    t.add(ZYL(1, 1, 14), "#3a3a44", [0, -0.2, 0], [0, 0, 0], [0.066, 0.09, 0.066], { art: "glanz" });
+    t.in(hand);
+    const spule = gruppe(hand, 0, -0.2, 0);
+    for (const y of [-0.03, 0, 0.03]) t.add(RING(0.18), "#7ae8ff", [0, y, 0], [Math.PI / 2, 0, 0], [0.07, 0.07, 0.1], { art: "leucht" });
+    t.in(spule, { schatten: false });
+    anim = (zeit) => {
+      const puls = 0.85 + Math.sin(zeit * 6) * 0.15;
+      glut.scale.set(puls, 1, puls);
+      spule.rotation.y = zeit * 4;
+    };
+  }
+  if (e === "taktik") {
+    // Schulterpanzer, Brustplatte und Laserpistole in der rechten Hand
+    for (const seite of [-1, 1]) {
+      t.add(geo("panzer", () => new THREE.SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2)), "#6a6e7c", [seite * 0.29, SCHULTER_Y + 0.025, 0], [0, 0, seite * -0.5], [0.13, 0.09, 0.12]);
+      t.add(RING(0.2), d.akzent, [seite * 0.29, SCHULTER_Y + 0.0, 0], [Math.PI / 2, 0, seite * -0.5], [0.118, 0.108, 0.1], { art: "stoff" });
+    }
+    t.add(geo("brustplatte", () => new THREE.SphereGeometry(1, 18, 10, -0.8, 1.6, 0.9, 1.0)), "#6a6e7c", [0, 0.27, 0.0], [0, 0, 0], [0.24, 0.32, 0.185]);
+    t.add(KASTEN(), "#2a2c34", [0.13, -0.0, 0.1], [0, 0.5, 0], [0.06, 0.1, 0.07]);
+    t.in(rumpf);
+    const pistole = gruppe(ellbogen[1], 0, -0.3, 0.02);
+    t.add(KASTEN(), "#2a2c34", [0, -0.01, 0], [0.25, 0, 0], [0.032, 0.09, 0.045]);
+    t.add(KASTEN(), "#4a4e5a", [0, 0.035, 0.06], [0, 0, 0], [0.042, 0.05, 0.17], { art: "glanz" });
+    t.add(KASTEN(), d.akzent, [0, 0.062, 0.06], [0, 0, 0], [0.02, 0.008, 0.12], { art: "stoff" });
+    t.add(ZYL(1, 1, 10), "#ff4040", [0, 0.035, 0.15], [Math.PI / 2, 0, 0], [0.014, 0.02, 0.014], { art: "leucht" });
+    t.in(pistole);
+  }
+  if (e === "funk") {
+    // Funkgerät auf dem Rücken mit Antenne und blinkender Lampe
+    const geraet = gruppe(rumpf, 0, 0.27, -0.2);
+    t.add(KASTEN(), "#3a3e48", [0, 0, 0], [0, 0, 0], [0.24, 0.28, 0.1]);
+    t.add(KASTEN(), d.akzent, [0, 0.06, -0.052], [0, 0, 0], [0.18, 0.02, 0.006], { art: "stoff" });
+    for (let i = 0; i < 3; i++) t.add(KASTEN(), "#1a1c22", [-0.06 + i * 0.06, -0.06, -0.052], [0, 0, 0], [0.035, 0.06, 0.008]);
+    zwischen(t, ZYL(0.5, 1, 6), "#9aa0b0", [0.08, 0.12, -0.01], [0.13, 0.62, -0.04], 0.012, { art: "glanz" });
+    t.in(geraet);
+    const lampe = gruppe(geraet, 0.13, 0.64, -0.04);
+    t.add(KUGEL_K(), "#ff4040", [0, 0, 0], [0, 0, 0], 0.025, { art: "leucht" });
+    t.in(lampe, { schatten: false });
+    for (const s of [-1, 1]) zwischen(t, KASTEN(), "#2a2c34", [s * 0.1, 0.5, 0.02], [s * 0.12, 0.12, -0.15], 0.025);
+    t.in(rumpf);
+    anim = (zeit) => { lampe.visible = zeit % 1.4 < 0.7; };
   }
   if (e === "buch") {
     const b = gruppe(ellbogen[0], 0, -0.25, 0.08);

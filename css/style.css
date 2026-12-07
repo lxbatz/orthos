@@ -232,7 +232,7 @@ textarea.freitext {
   font: inherit; font-weight: normal; padding: 6px 8px; border: 1px solid var(--tinte-2); border-radius: 6px; background: #fffaf0;
 }
 .formular .breit { grid-column: 1 / -1; }
-.klassen { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.klassen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .klasse { background: #fffaf0; border: 2px solid var(--pergament-2); border-radius: 8px; padding: 8px; text-align: center; color: var(--tinte); }
 .klasse img { width: 48px; height: 48px; image-rendering: pixelated; display: block; margin: 0 auto 4px; }
 .klasse.gewaehlt { border-color: var(--blau); background: #e9f0fb; }
@@ -260,7 +260,7 @@ input.code-eingabe { font: inherit; font-size: 20px; letter-spacing: 2px; text-t
 }
 @media (max-width: 640px) {
   .formular, .pass-ansicht { grid-template-columns: 1fr; }
-  .klassen { grid-template-columns: repeat(2, 1fr); }
+  .klassen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #fenster { padding: 14px; }
   .hud-knoepfe button { padding: 4px 7px; font-size: 12px; }
 }
@@ -437,6 +437,8 @@ body.kino #angriff-knopf { opacity: 0; pointer-events: none; }
 .aussehen-knoepfe { display: flex; flex-wrap: wrap; gap: 5px; }
 .aussehen .farbfeld { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #0004; padding: 0; cursor: pointer; }
 .aussehen .farbfeld.gewaehlt { outline: 3px solid var(--blau); outline-offset: 1px; }
+.aussehen .farbfeld.eigen { position: relative; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; background: conic-gradient(#e04040, #e0c040, #40e080, #40a0e0, #a040e0, #e04040); overflow: hidden; }
+.aussehen .farbfeld.eigen input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; border: 0; padding: 0; }
 .aussehen .wahl { font: inherit; font-size: 13px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--pergament-2); background: #fffaf0; color: var(--tinte); cursor: pointer; }
 .aussehen .wahl.gewaehlt { border-color: var(--blau); background: #e9f0fb; font-weight: bold; }
 .knopf.klein { font-size: 13px; padding: 4px 10px; }

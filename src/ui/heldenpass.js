@@ -7,21 +7,21 @@ import { heldBild, klassenName } from "../held.js";
 import { aussehenEditor, aussehenAendern } from "./aussehen.js";
 
 const FELDER = [
-  ["name", "Vorname (Heldenname)", "z. B. Mira", true],
-  ["alter", "Alter", "z. B. 16"],
-  ["land", "Herkunftsland", "z. B. Polen"],
-  ["wohnort", "Wohnort", "z. B. Köln"],
-  ["sprachen", "Sprachen", "z. B. Polnisch, Englisch, Deutsch"],
-  ["hobbys", "Hobbys", "z. B. Fußball, Musik"],
-  ["beruf", "Traumberuf", "z. B. Mechatronikerin"],
-  ["kennung", "Klasse und Nummer (für deine Lehrkraft)", "z. B. IFK11-07"],
+  ["name", "Rufname an Bord", "z. B. Mira", true],
+  ["alter", "Alter", "z. B. 19"],
+  ["land", "Herkunft (Planet, Land, Stadt – wie du willst)", "z. B. Erde, Dortmund"],
+  ["wohnort", "Quartier auf der Station", "z. B. Deck 4"],
+  ["sprachen", "Sprachen", "z. B. Deutsch, Englisch, Türkisch"],
+  ["hobbys", "Interessen", "z. B. Basketball, Gaming"],
+  ["beruf", "Berufsziel", "z. B. Elektronikerin, Studium Maschinenbau"],
+  ["kennung", "Klasse und Nummer (für deine Lehrkraft)", "z. B. FOS13-07"],
 ];
 
 /** Fragt nach der Kennung für die Lehrkraft (Klasse und Nummer), falls sie fehlt. Liefert true, wenn vorhanden. */
 export function kennungErfragen() {
   if (!zustand.held || zustand.held.kennung) return Promise.resolve(true);
   return new Promise((fertig) => {
-    const eingabe = el("input", { type: "text", class: "code-eingabe", placeholder: "z. B. IFK11-07", maxlength: 30, autocomplete: "off" });
+    const eingabe = el("input", { type: "text", class: "code-eingabe", placeholder: "z. B. FOS13-07", maxlength: 30, autocomplete: "off" });
     const ok = () => {
       const wert = eingabe.value.trim();
       if (!wert) { eingabe.focus(); return; }
@@ -40,17 +40,17 @@ export function kennungErfragen() {
   });
 }
 
-/** Formular zum Ausfüllen des Heldenpasses. Liefert das Held-Objekt oder null („Später“). */
+/** Formular zum Ausfüllen des Crewausweises (intern: Heldenpass). Liefert das Held-Objekt oder null („Später“). */
 export function heldenpassFormular() {
   return new Promise((fertig) => {
-    let klasse = "barde";
+    let klasse = "kommunikation";
     const eingaben = {};
     const meldung = el("div", { class: "feedback schlecht", hidden: true });
     const editor = aussehenEditor({ klasse });
 
     const klassenKnoepfe = Object.entries(KLASSEN).map(([id, k]) => {
       const b = el("button", { type: "button", class: "klasse" + (id === klasse ? " gewaehlt" : "") },
-        el("img", { src: bild(k.textur), alt: "" }), el("b", {}, k.name), el("br"), el("small", {}, k.text));
+        el("img", { src: bild(k.textur), alt: "" }), el("b", {}, k.kurz ?? k.name), el("br"), el("small", {}, k.text), el("br"), el("small", { class: "klasse-waffe" }, `⚡ ${k.waffe}`));
       b.addEventListener("click", () => {
         klasse = id;
         klassenKnoepfe.forEach((x) => x.classList.remove("gewaehlt"));
@@ -84,7 +84,7 @@ export function heldenpassFormular() {
       el("h2", {}, "🪪 Crewausweis"),
       el("div", { class: "untertitel" }, "Fülle deinen Crewausweis aus. Nur der Vorname ist Pflicht. Klasse und Nummer sieht nur deine Lehrkraft."),
       el("div", { class: "formular" }, felder),
-      el("h3", {}, "Wähle deine Heldenklasse"),
+      el("h3", {}, "Wähle deine Laufbahn"),
       el("div", { class: "klassen" }, klassenKnoepfe),
       el("h3", {}, "Gestalte deine Figur"),
       editor.element,
@@ -112,7 +112,7 @@ function probepruefung() {
   ];
 }
 
-/** Zeigt den Heldenpass und die eigenen Texte. */
+/** Zeigt den Crewausweis und die eigenen Texte. */
 export function heldenpassAnzeigen() {
   const h = zustand.held;
   if (!h) {
