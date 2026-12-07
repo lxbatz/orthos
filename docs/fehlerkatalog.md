@@ -1,49 +1,264 @@
 # Fehlerkatalog
 
 Grundlage für alle Aufgaben in Orthos. Die Bereiche folgen den Korrekturzeichen am Rand:
-**R** Rechtschreibung · **Gr** Grammatik · **Z** Zeichensetzung · **Sb** Satzbau.
+**R** Rechtschreibung · **Z** Zeichensetzung · **Gr** Grammatik · **Sb** Satzbau.
 
-Für jeden Fehlertyp wird hier festgehalten:
-- **Regel** in einem Satz, so wie sie im Spiel als Erklärung erscheint,
-- **Probe**, mit der man die richtige Form selbst prüfen kann,
-- **typische Fehler**, die als Ablenker dienen,
-- **passende Aufgabentypen** (siehe unten),
-- **Quelle** nur als Stichwort (z. B. „Arbeitsblatt Kommas, Klasse 11“). Keine Originalsätze, keine Scans.
+Jeder Fehlertyp hat eine Kennung (z. B. `Z4`). Quests nennen sie in `src/inhalte/quests.js` (`BEZUG`),
+damit Statistik, Wiederholung und Lehrerzimmer wissen, was geübt wurde.
 
-> Der Katalog wird aus den Übungsmaterialien der Lehrkraft erstellt. Alle Beispielsätze sind selbst geschrieben.
+Für jeden Fehlertyp steht hier:
+- **Regel** – ein bis zwei Sätze, so wie sie im Spiel nach einem Fehler als Regelkarte erscheint,
+- **Probe** – womit man die richtige Form selbst prüfen kann,
+- **Typische Fehler** – daraus werden die Ablenker gebaut,
+- **Beispiel** – selbst geschrieben, möglichst aus der Spielwelt oder aus Ausbildung und Beruf.
 
-## Aufgabentypen
+> **Urheberrecht:** Die Quellen stehen unten nur als Stichwort. Aus Verlagsmaterial werden nur Regeln,
+> Fehlertypen und Aufgabenformate übernommen, nie Sätze oder Texte. Auch bei eigenem Material
+> werden die Beispiele neu geschrieben, damit sie zur Spielwelt passen.
 
-| Typ | Vorhanden | Idee |
-|---|---|---|
-| Auswahl (A/B/C) | ✔ `auswahl` | Welche Schreibung ist richtig? |
-| Lückentext | ✔ `luecke` | das/dass, Endungen, Präpositionen |
-| Richtig/Falsch | ✔ `richtigfalsch` | Stimmt das Komma? |
-| Ordnen | ✔ `ordnen` | Satzglieder in die richtige Reihenfolge |
-| Fehler finden | geplant | Ins falsche Wort tippen |
-| Kommas setzen | geplant | Zwischen die Wörter tippen, wo ein Komma fehlt |
-| Verbessern | geplant | Den Satz fehlerfrei neu schreiben |
+---
+
+## Z – Zeichensetzung
+
+Der Bereich mit dem meisten Material (eigene Folien und beide Verlagskapitel). Darum wird er zuerst gebaut.
+
+**Leitsatz für alle Kommaregeln (aus den eigenen Folien):**
+In einem Satz gibt es nur ein gebeugtes Verb (Prädikat). Stehen zwei gebeugte Verben in einem Satz,
+muss irgendwo dazwischen ein Komma stehen – außer, die Teile sind mit *und* / *oder* verbunden.
+
+### Z1 Aufzählung von Wörtern und Wortgruppen
+- **Regel:** Gleichrangige Wörter oder Wortgruppen werden durch Komma getrennt, wenn kein *und*, *oder*, *sowie*, *bzw.*, *sowohl … als auch*, *weder … noch*, *entweder … oder* dazwischensteht.
+- **Probe:** Kann ich *und* einsetzen? Dann ist es eine Aufzählung → Komma.
+- **Typische Fehler:** Komma vor *und*/*sowie*; Komma zwischen Adjektiven, die nicht gleichrangig sind (*die erste große Mission*).
+- **Beispiel:** An Bord sind Wasser, Treibstoff, Ersatzteile und zwei Medipacks.
+
+### Z2 Aufzählung von Sätzen (Satzreihe)
+- **Regel:** Hauptsätze werden durch Komma getrennt. Vor *und*/*oder* ist das Komma freigestellt.
+- **Probe:** Subjekt und Prädikat suchen. Zwei Paare = zwei Sätze.
+- **Typische Fehler:** zwei Prädikate mit nur einem Subjekt für zwei Sätze halten (*Sie prüft die Daten und schickt sie ab.* – kein Komma nötig).
+- **Beispiel:** Der Motor brummt, die Lichter flackern, die Crew wartet.
+
+### Z3 Entgegensetzende Konjunktionen
+- **Regel:** Vor *aber*, *sondern*, *doch*, *jedoch* steht ein Komma.
+- **Probe:** Wird ein Gegensatz ausgedrückt? → Komma.
+- **Typische Fehler:** Komma bei *nicht nur …, sondern auch* vergessen.
+- **Beispiel:** Das Signal ist schwach, aber lesbar.
+
+### Z4 Haupt- und Nebensatz
+- **Regel:** Ein Nebensatz wird vom Hauptsatz durch Komma getrennt – egal, ob er vorn, hinten oder in der Mitte steht.
+- **Probe:** Nebensätze beginnen mit einem Einleitewort (*weil, dass, ob, wenn, nachdem, obwohl, damit* … oder einem Relativpronomen) und enden mit dem gebeugten Verb.
+- **Typische Fehler:** Komma hinter statt vor dem Einleitewort; Komma vergessen, wenn der Nebensatz vorn steht.
+- **Beispiel:** Nachdem die Antenne repariert war, kam die erste Nachricht an.
+
+### Z5 Eingeschobener Nebensatz (Relativsatz)
+- **Regel:** Steht ein Nebensatz mitten im Hauptsatz, braucht er zwei Kommas: eins davor, eins danach.
+- **Probe:** Den Nebensatz weglassen – der Rest muss ein vollständiger Satz sein.
+- **Im Spiel:** Quest „Das Logbuch“ (Tarek), zusammen mit Z4.
+- **Typische Fehler:** **das zweite Komma fehlt** (häufigster Fehler laut beiden Verlagskapiteln).
+- **Beispiel:** Die Sonde, die gestern gestartet ist, sendet schon Bilder.
+
+### Z6 Mehrere Nebensätze
+- **Regel:** Nebensätze werden auch untereinander durch Kommas getrennt, wenn sie nicht mit *und*/*oder* verbunden sind.
+- **Probe:** Jedes gebeugte Verb gehört zu einem eigenen Satz; zwischen zwei Sätzen steht ein Komma.
+- **Beispiel:** Weil der Funkspruch, den Tarek empfangen hatte, verrauscht war, schickte Vega einen Scanner los.
+
+### Z7 Infinitivgruppen
+- **Regel:** Eine Infinitivgruppe (*zu* + Infinitiv + mindestens ein weiteres Wort) **muss** mit Komma abgetrennt werden, wenn sie
+  mit *um, ohne, statt, anstatt, außer, als* beginnt, von einem Nomen abhängt (*die Idee, … zu*) oder ein Hinweiswort hat (*daran, darum, es, das*).
+  In allen anderen Fällen **darf** man ein Komma setzen – im Zweifel also immer setzen.
+- **Probe:** Steht *um / ohne / anstatt* davor oder ein Hinweiswort wie *daran*? → Komma Pflicht.
+- **Typische Fehler:** Komma nach *um* statt davor; Komma vergessen bei Hinweiswort.
+- **Beispiel:** Die Crew trainiert jeden Tag, um für den Notfall bereit zu sein.
+- **Mehrdeutigkeit (gute Rätselaufgabe):** *Ich empfehle ihm(,) die Daten zu prüfen.* – das Komma ändert, wer prüft.
+
+### Z8 Anreden, Ausrufe, Stellungnahmen
+- **Regel:** Anreden und Ausrufe werden durch Komma abgetrennt (*Tarek, hörst du mich?* · *Ja, das Signal ist da.*).
+- **Freigestellt:** Ausrufe ohne Betonung (*Bitte(,) bleib hier.*).
+- **Typische Fehler:** Komma nach der Anrede vergessen; Komma nach *Ja*/*Nein* vergessen.
+- **Beispiel:** Kommandantin, der Kontakt ist wiederhergestellt.
+
+### Z9 Einschübe und nachgestellte Erläuterungen
+- **Regel:** Einschübe und Nachträge werden mit Komma (oder Gedankenstrich) abgetrennt. Typische Einleitewörter: *und zwar, d. h., vor allem, besonders, insbesondere, nämlich, z. B., also, genauer*.
+- **Kein Komma:** bei Beifügungen zwischen Artikel und Nomen (*die das Signal störenden Wellen*).
+- **Freigestellt:** Name nach einer Berufsbezeichnung (*Die Ingenieurin(,) Dr. Sorell(,) prüft das Gerät.*).
+- **Beispiel:** Wir landen morgen, und zwar auf dem Nordkontinent.
+
+### Z10 Vergleiche mit *wie* und *als*
+- **Regel:** Vor *wie*/*als* steht nur dann ein Komma, wenn ein ganzer Satz folgt.
+- **Probe:** Folgt ein gebeugtes Verb? → Komma. Sonst nicht.
+- **Beispiel:** Das Schiff ist schneller als die Sonde. · Das Schiff ist schneller, als wir gedacht hatten.
+
+### Z11 Wörtliche Rede
+- **Regel:** Redebegleitsatz vorn → Doppelpunkt. Hinten oder eingeschoben → Komma(s) nach dem Anführungszeichen.
+- **Typische Fehler:** Komma vergessen nach dem schließenden Anführungszeichen; Punkt statt Komma vor dem Begleitsatz.
+- **Beispiel:** „Wir haben Kontakt“, meldet Tarek. · Vega fragt: „Wie stark ist das Signal?“
+
+### Z12 Zitieren (Abitur-Sonderfall)
+- **Regel:** Zitate stehen in Anführungszeichen, danach die Belegstelle in Klammern. Auslassungen mit […], eigene Änderungen in eckigen Klammern. Ein Zitat im Zitat bekommt halbe Anführungszeichen.
+- **Typische Fehler:** Belegstelle fehlt; Zitat verändert ohne Klammer; Punkt vor statt nach der Klammer.
+- **Hinweis:** Gehört inhaltlich auch zu Sb (Zitat grammatisch in den eigenen Satz einbauen).
+
+---
 
 ## R – Rechtschreibung
 
 ### R1 das oder dass
-- **Regel:** „das“ ist Artikel oder Pronomen, „dass“ leitet einen Nebensatz ein.
-- **Probe:** Lässt sich „dieses“, „welches“ oder „dies“ einsetzen, schreibt man „das“.
-- **Typische Fehler:** „dass“ als Relativpronomen nach Komma; „das“ nach Verben des Sagens und Meinens.
+- **Regel:** *das* ist Artikel oder Pronomen und lässt sich ersetzen. *dass* leitet einen Nebensatz ein und lässt sich nicht ersetzen.
+- **Probe:** Artikel → *dieses*/*ein*; Demonstrativpronomen → *dies*; Relativpronomen → *welches*. Klappt nichts → *dass*.
+- **Typische Fehler:** *dass* als Relativpronomen nach Nomen; *das* nach Verben des Sagens, Denkens, Hoffens.
+- **Beispiel:** Das Signal, das wir empfangen, zeigt, dass die Station noch lebt.
 - **Im Spiel:** Quest „Der erste Funkspruch“ (Funkkonsole).
+
+### R2 Großschreibung von Nomen und Nominalisierungen
+- **Regel:** Nomen und als Nomen gebrauchte Wörter schreibt man groß (*das Gute, beim Funken, etwas Neues, im Allgemeinen*).
+- **Probe:** Kann ein Artikel, eine Präposition mit Artikel (*beim, zum*) oder ein Adjektiv davorstehen? → groß.
+- **Typische Fehler:** Nominalisierung nach *etwas, nichts, viel, alles* klein; Verben nach *beim/zum* klein.
+- **Beispiel:** Beim Reparieren hat sie etwas Seltsames entdeckt.
+
+### R3 Kleinschreibung trotz Nomen-Form
+- **Regel:** Wörter, die wie Nomen aussehen, aber keine mehr sind, schreibt man klein: *dank, kraft, angst sein, schuld sein, leid sein*.
+- **Typische Fehler:** *Er ist Schuld.* (richtig: *schuld*) · *Mir ist Angst.* (richtig: *angst*).
+
+### R4 Tageszeiten und Wochentage
+- **Regel:** Als Nomen groß (*am Morgen, dieser Mittwoch, heute Abend*), als Adverb klein (*morgens, dienstags, abends*). Zusammengesetzt groß als Nomen (*am Montagmorgen*), klein als Adverb (*montagmorgens*).
+- **Probe:** Endet es auf *-s*? → meist Adverb → klein.
+- **Beispiel:** Heute Abend startet die Fähre, sonst fliegt sie nur samstags.
+
+### R5 Eigennamen und Ableitungen
+- **Regel:** In mehrteiligen Namen wird alles außer Artikeln, Präpositionen und Konjunktionen großgeschrieben. Ableitungen auf *-er* sind groß (*Kölner Dom*), auf *-isch* klein, außer sie gehören zum Namen.
+- **Spielwelt:** Namen von Schiffen und Stationen (*die Station Orthos*, *das Orthos-System*) sind gute Übungsfälle.
+
+### R6 Anredepronomen
+- **Regel:** *Sie, Ihnen, Ihr* als höfliche Anrede immer groß. *du, dein, euch* in Briefen frei wählbar, aber einheitlich.
+- **Typische Fehler:** *ihnen* klein in Bewerbungen und E-Mails – im Berufsleben besonders peinlich.
+- **Beispiel:** Sehr geehrte Frau Vega, vielen Dank für Ihre Nachricht.
+
+### R7 Getrennt- und Zusammenschreibung: Verb + Verb, Nomen + Verb
+- **Regel:** Meist getrennt (*laufen lernen, Auto fahren, Daumen drücken*). Zusammen, wenn das Nomen verblasst ist (*teilnehmen, stattfinden, eislaufen, standhalten*). Als Nomen gebraucht immer zusammen und groß (*das Autofahren*).
+- **Bei *bleiben/lassen*:** zusammen möglich, wenn eine neue Bedeutung entsteht (*liegen bleiben/liegenbleiben* = unerledigt bleiben).
+- **Typische Fehler:** *Statt finden*, *Teil nehmen*; *beim Auto fahren* statt *beim Autofahren*.
+
+### R8 Getrennt- und Zusammenschreibung: Adjektiv + Verb
+- **Regel:** Wörtlich gemeint → getrennt (*den Tisch richtig stellen*). Übertragene, neue Bedeutung → zusammen (*eine Aussage richtigstellen* = berichtigen). Mit *sein* immer getrennt (*fertig sein, dabei sein*).
+- **Probe:** Kann ich das Adjektiv steigern oder erfragen (*wie?*)? → getrennt.
+- **Beispiele für Paare:** *schwer fallen / schwerfallen*, *nahe liegen / naheliegen*, *fertig werden / fertigwerden*, *schief gehen / schiefgehen*, *blau machen / blaumachen*.
+- **Gute Aufgabe:** Bedeutungen zuordnen (*blaumachen* → unentschuldigt fehlen).
+
+### R9 Partikel + Verb, *zu* + Verb, *so viel / soviel*
+- **Regel:** Liegt die Betonung auf der Partikel, schreibt man zusammen (*zumachen, fortgehen*). Tragen beide Teile Betonung, getrennt (*zusammen essen* = gemeinsam).
+  *zu viel, wie viel, so viel* immer getrennt; Konjunktionen *soviel, sobald, solange, sofern, soweit* zusammen.
+- **Probe:** Laut lesen und auf die Betonung achten.
+- **Beispiel:** Mach bitte die Luke zu. · Da ist nichts mehr zu machen. · Sobald das Signal kommt, starten wir.
+
+### R10 s-Laute: s, ss, ß
+- **Regel:** Stimmloses *s* nach kurzem Vokal → *ss* (*Wasser, musste*). Nach langem Vokal oder Doppellaut → *ß* (*Straße, heißen*). Wird das *s* beim Verlängern stimmhaft → *s* (*Gras – Gräser*).
+- **Probe:** Vokal kurz oder lang? Wort verlängern.
+- **Typische Fehler:** *muste, heisst, fleissig, draussen, gross, Strasse* (Schweizer Schreibung oder Tippen ohne ß).
+
+---
 
 ## Gr – Grammatik
 
-*(folgt aus dem Material)*
+### Gr1 Präpositionen und Kasus
+- **Regel:** Jede Präposition verlangt einen bestimmten Fall. Mit Genitiv: *wegen, trotz, während, aufgrund, bezüglich, infolge, mithilfe, anlässlich, angesichts, innerhalb, außerhalb*. Mit Dativ: *gegenüber, mit, nach, seit, von, zu, aus, bei*.
+- **Typische Fehler:** *wegen dem*, *trotz den*, *bezüglich den*, *aufgrund diesem*, *gegenüber des*. (Umgangssprachlich verbreitet, in Klausuren ein Fehler.)
+- **Beispiel:** Wegen des Sturms bleibt die Fähre im Dock. · Gegenüber dem Hangar liegt die Werkstatt.
 
-## Z – Zeichensetzung
+### Gr2 Feste Präpositionen nach Verben, Adjektiven und Nomen
+- **Regel:** Viele Wörter haben eine feste Präposition: *Interesse an, Kritik an, Respekt vor, gewöhnt an, geeignet für, sich freuen über/auf, Vergleich mit/zwischen*.
+- **Typische Fehler:** *Kritik gegen*, *Vergleich von … zu*, *Unzufriedenheit über*, *sich erfreuen über*.
+- **Stil:** *durch* sparsam benutzen; oft passt *wegen, infolge, mithilfe, aufgrund* besser.
 
-### Z1 Komma zwischen Hauptsatz und Nebensatz
-- **Regel:** Nebensätze werden durch Komma abgetrennt; eingeschobene Nebensätze durch zwei Kommas.
-- **Probe:** Der Nebensatz beginnt mit einem Einleitewort (weil, dass, sobald, der/die/das …) und endet mit dem gebeugten Verb.
-- **Typische Fehler:** Komma hinter dem Einleitewort statt davor; das zweite Komma nach einem Einschub fehlt.
-- **Im Spiel:** Quest „Das Logbuch“ (Funkoffizier Tarek).
+### Gr3 Starke und schwache Verben, transitiv und intransitiv
+- **Regel:** Manche Verben haben zwei Bedeutungen mit verschiedenen Formen: *Er bewog sie zum Bleiben* (überreden) / *Er bewegte den Hebel*; *Sie schliff das Messer* / *Das Rad schleifte*; *Er erschrak* / *Er erschreckte die Crew*.
+- **Typische Fehler:** falsche Präteritum- und Partizipformen (*gebackt*, *er frägt*, *geschwört*).
+
+### Gr4 Konjunktiv I und II
+- **Regel:** Indirekte Rede steht im Konjunktiv I (*Tarek sagt, das Signal sei schwach*). Ist der Konjunktiv I gleich dem Indikativ, nimmt man Konjunktiv II (*sie hätten*), sonst die *würde*-Form.
+  Konjunktiv II drückt auch Unwirkliches aus (*Wenn wir Treibstoff hätten, könnten wir starten*).
+- **Typische Fehler:** Indikativ in der indirekten Rede in Textanalysen; *würde* nach *wenn* doppelt (*wenn ich würde …*).
+- **Abitur-Bezug:** Wiedergabe von Positionen in Textanalyse und Erörterung.
+
+### Gr5 Kongruenz und Bezug *(aus den Materialien noch nicht abgedeckt – bei Bedarf ergänzen)*
+- Subjekt und Prädikat im Numerus (*Eine Reihe von Fehlern wurde gefunden*), Bezug von Pronomen, *seit/seid*, *wider/wieder*.
+
+---
 
 ## Sb – Satzbau
 
-*(folgt aus dem Material)*
+### Sb1 Verbstellung: Nebensatz oder Hauptsatz?
+- **Regel:** Nach *weil, obwohl, dass, wenn* (Subjunktion) steht das gebeugte Verb **am Ende**. Nach *denn, aber, und, oder, sondern* (Konjunktion) bleibt der Hauptsatz normal.
+- **Typische Fehler:** *…, weil das ist ein Nebensatz.* · *…, trotzdem es regnete.* (richtig: *obwohl es regnete* oder *; trotzdem regnete es.*)
+- **Paare aus dem Material:** *weil* ↔ *denn* (Grund), *obwohl* ↔ *trotzdem* (Gegengrund).
+- **Beispiel:** Wir kehren um, weil der Sensor ausgefallen ist. · Wir kehren um, denn der Sensor ist ausgefallen.
+
+### Sb2 Verbindungsadverbien am Satzanfang
+- **Regel:** Wörter wie *deshalb, trotzdem, außerdem, dennoch, folglich, stattdessen, danach* (äußerer Ring im Rad der Gelenkwörter) besetzen die erste Stelle. Das Verb folgt **sofort** an zweiter Stelle.
+- **Typische Fehler:** *Deshalb wir müssen landen.* (richtig: *Deshalb müssen wir landen.*)
+- **Probe:** Verb an Platz zwei? Subjekt kommt danach.
+
+### Sb3 Das passende Gelenkwort (Sinnbeziehung)
+- **Regel:** Gelenkwörter zeigen, wie Gedanken zusammenhängen: Grund, Folge, Gegensatz, Bedingung, Zweck, Zeit, Art und Weise, Einräumung (Gegenerwartung), Anreihung, Wahl, Vergleich.
+  Ein falsches Gelenkwort zerstört die Logik, auch wenn der Satz grammatisch stimmt.
+- **Grundlage:** eigenes „Rad der Gelenkwörter“ (innen: Bedeutung; Mitte: Konjunktionen/Subjunktionen; außen: Adverbien).
+- **Typische Fehler:** *obwohl* statt *weil*; *dadurch* für Grund statt Mittel; immer nur *und dann*.
+
+### Sb4 Adverbialsätze bestimmen und bilden
+- **Regel und Einleitewörter (eigene Folien):**
+
+  | Art | Frage | Einleitewörter |
+  |---|---|---|
+  | Temporalsatz | wann? | nachdem, als, sobald (vorher) · während, solange, seit, wenn (gleichzeitig) · bis, bevor (nachher) |
+  | Kausalsatz | warum? | weil, da |
+  | Konditionalsatz | unter welcher Bedingung? | wenn, falls, sofern, außer wenn |
+  | Finalsatz | wozu? | damit, um … zu |
+  | Konsekutivsatz | mit welcher Folge? | sodass, so … dass, ohne dass |
+  | Konzessivsatz | trotz welchen Umstands? | obwohl, obgleich, selbst wenn, auch wenn |
+  | Adversativsatz | im Gegensatz wozu? | während, wohingegen |
+  | Modalsatz | wie? womit? | indem |
+  | Lokalsatz | wo? wohin? woher? | wo, wohin, woher |
+
+- **Typische Fehler:** *als* und *wenn* verwechselt (*als* = einmalig in der Vergangenheit); *nachdem* mit gleicher Zeitstufe (*Nachdem er isst, …* statt *Nachdem er gegessen hatte, …*).
+
+### Sb5 Satzgefüge bilden statt Satzreihen
+- **Regel:** Zwei Hauptsätze werden mit einem passenden Gelenkwort zu einem Satzgefüge verbunden. Das macht Texte flüssiger und zeigt Zusammenhänge.
+- **Aufgabe:** zwei kurze Funksprüche zu einem verbinden (Gelenkwort wählen, Verb richtig stellen, Komma setzen).
+
+### Sb6 Bandwurmsätze entwirren *(Stil, später)*
+- Zu lange Schachtelsätze und getrennte Verbteile (Satzklammer) verständlich machen. Ein bekanntes Beispiel aus der Literatur (Mark Twain über die deutsche Sprache) eignet sich als Einstieg im Unterricht, nicht im Spiel.
+
+---
+
+## Aufgabentypen
+
+| Typ | Vorhanden | Woher im Material | Einsatz |
+|---|---|---|---|
+| Auswahl A/B/C | ✔ `auswahl` | – | Welche Schreibung ist richtig? |
+| Lückentext mit Auswahl | ✔ `luecke` | das/dass, so viel/soviel, Kasus | R1, R9, Gr1, Gr4 |
+| Richtig/Falsch | ✔ `richtigfalsch` | „Trotz seinem Widerstand … richtig/falsch“ | Z, Gr1 |
+| Zuordnen | ✔ `zuordnen` | Bedeutung von *blaumachen*; Komma ↔ Regel | R8, Z (Regel begründen), Sb4 |
+| Ordnen | ✔ `ordnen` | – | Sb1, Sb2 (Satzglieder in die richtige Reihenfolge) |
+| **Umschalten im Text** | neu | „Streichen Sie die falsche Schreibung durch“ | Wort antippen wechselt *das ↔ dass*, *groß ↔ klein*, *getrennt ↔ zusammen* |
+| **Kommas setzen** | neu | „Setzen Sie die fehlenden Kommas“ (Text ohne Kommas) | Lücke zwischen Wörtern antippen → Komma erscheint |
+| **Fehler finden** | neu | „Der Text enthält 14 richtige und 9 falsche Schreibweisen“, Randkorrektur | Falsches Wort antippen, Zähler zeigt, wie viele noch fehlen |
+| **Datenstrom entschlüsseln** | neu | „Satzschlangen“ ohne Leerzeichen und alles klein | Wortgrenzen setzen und Großbuchstaben antippen – passt zur Geschichte (verrauschte Funksprüche) |
+| **Verbessern** | neu | „Schreiben Sie die Sätze richtig auf“ | Satz neu schreiben, Prüfung gegen mehrere richtige Lösungen |
+| Sätze verbinden | ✔ `ordnen` / `auswahl` | „Verbinden Sie die Hauptsätze zu einem Satzgefüge“ | Sb5 |
+
+**Ablauf wie im Material:** Beide Verlagskapitel und die eigene Stationenarbeit enden mit „Entscheiden Sie, welchen Bereich
+Sie weiterhin im Auge behalten sollten“. Im Spiel wird daraus: Eingangstest auf der Station → Bereiche mit vielen Fehlern
+werden markiert → das Spiel schickt einen gezielt dorthin und wiederholt diese Fehlertypen später noch einmal.
+
+---
+
+## Quellen (nur Stichworte)
+
+| Kürzel | Material | Art | Genutzt für |
+|---|---|---|---|
+| E1 | Kommaregeln (8 Regeln, Folien) | eigen | Z1–Z7, Leitsatz |
+| E2 | Adverbialsätze (Folien) | eigen | Sb4 |
+| E3 | Rad der Gelenkwörter | eigen | Sb2, Sb3 |
+| V1 | Lehrwerk Oberstufe, Kapitel Rechtschreibung, Zeichensetzung, Grammatik, Zitieren | Verlag | R1–R9, Z1–Z12, Gr4, Formate |
+| V2 | Stationenarbeit „Schreibtraining: Rechtschreibung, Grammatik und co“ aus einem Lehrwerk (Basiskompetenzen, Fehlerdiagnose) | Verlag | R7–R10, Z8–Z9, Sb1, Gr1–Gr3, Formate |
+
+Die Dateien liegen nur bei der Lehrkraft, nicht im Repository.

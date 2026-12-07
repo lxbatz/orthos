@@ -22,8 +22,8 @@ export const TEXT_NAMEN = {};
 
 // Was eine Quest übt. Wird über den Aufgaben als kurzer Hinweis gezeigt („✏️ …“).
 export const BEZUG = {
-  station_funkspruch: "Rechtschreibung (R): das oder dass",
-  station_logbuch: "Zeichensetzung (Z): Komma zwischen Hauptsatz und Nebensatz",
+  station_funkspruch: "Rechtschreibung R1: das oder dass",
+  station_logbuch: "Zeichensetzung Z4/Z5: Komma zwischen Hauptsatz und Nebensatz",
 };
 
 /** Kurzer Hinweistext, was eine Quest übt, oder null. */
