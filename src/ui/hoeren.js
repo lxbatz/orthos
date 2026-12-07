@@ -23,6 +23,8 @@ function deutscheStimme() {
 export function hoerenStoppen() {
   laufend?.stopp();
   laufend = null;
+  // auch Diktate und andere direkte Sprachausgaben beenden
+  window.speechSynthesis?.cancel();
 }
 
 let audioKontext = null;

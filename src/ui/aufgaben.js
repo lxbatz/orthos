@@ -15,6 +15,8 @@
 //   satzzeichen   { frage, text: "Die Sonde{,#Z5} die … ist{,#Z5} sendet Bilder{.}", zeichen?: [",", "."], ende? }
 //                   Satzzeichen zwischen Wörter setzen (Kommas, Satzende, Anführungszeichen, Abkürzungspunkte),
 //                   Einzelheiten in ui/satzzeichen.js
+//   diktat        { frage, text (wie satzzeichen), pruefe?: "zeichen" | "alles", toleranz? } – vorlesen und mitschreiben,
+//                   Auswertung mit fehlenden, überflüssigen und falschen Zeichen (ui/diktat.js)
 //   sprechen      { frage, dauer, hilfen?, checkliste, partner? } – Sprechaufgabe mit Sprechuhr oder Stimmkristall (ui/sprechen.js)
 //   freitext      { id, frage, minWoerter, checkliste: [..], muster: [{ such, ok, fehlt }], stichpunkte?, vorlage? }
 //                   vorlage: Text (oder Funktion des Spielstands), der beim ersten Schreiben schon im Feld steht
@@ -44,6 +46,7 @@ import { hilfsmittelKnopf } from "./hilfsmittel.js";
 import { bezugHinweis } from "../inhalte/quests.js";
 import { regelnZu } from "../inhalte/regeln.js";
 import { satzzeichen } from "./satzzeichen.js";
+import { diktat } from "./diktat.js";
 
 /** Regelkarten zu einer Liste von Regel-Kennungen (höchstens zwei, damit es übersichtlich bleibt). */
 export function regelkarten(ids) {
@@ -606,7 +609,7 @@ function block(a) {
   };
 }
 
-const TYPEN = { auswahl, luecke, ordnen, zuordnen, richtigfalsch, freitext, block, sprechen, satzzeichen };
+const TYPEN = { auswahl, luecke, ordnen, zuordnen, richtigfalsch, freitext, block, sprechen, satzzeichen, diktat };
 
 export function aufgabeErstellen(aufgabe) {
   const fn = TYPEN[aufgabe.typ];

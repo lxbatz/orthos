@@ -258,6 +258,7 @@ muss irgendwo dazwischen ein Komma stehen – außer, die Teile sind mit *und* /
 | Ordnen | ✔ `ordnen` | – | Sb1, Sb2 (Satzglieder in die richtige Reihenfolge) |
 | **Umschalten im Text** | neu | „Streichen Sie die falsche Schreibung durch“ | Wort antippen wechselt *das ↔ dass*, *groß ↔ klein*, *getrennt ↔ zusammen* |
 | **Satzzeichen setzen** | ✔ `satzzeichen` | „Setzen Sie die fehlenden Kommas“ (Text ohne Kommas) | Stelle zwischen Wörtern antippen → Komma erscheint; mit `zeichen` auch Punkt, Doppelpunkt, Anführungszeichen, Fragezeichen |
+| **Diktat** | ✔ `diktat` | klassisches Diktat | Sprachausgabe liest Satz für Satz vor (ohne Pausen an Kommas), man schreibt mit; Auswertung zeigt erst nur die Stellen, beim zweiten Versuch auch die Lösung. `pruefe: "zeichen"` (Tippfehler erlaubt) oder `"alles"` |
 | **Fehler finden** | neu | „Der Text enthält 14 richtige und 9 falsche Schreibweisen“, Randkorrektur | Falsches Wort antippen, Zähler zeigt, wie viele noch fehlen |
 | **Datenstrom entschlüsseln** | neu | „Satzschlangen“ ohne Leerzeichen und alles klein | Wortgrenzen setzen und Großbuchstaben antippen – passt zur Geschichte (verrauschte Funksprüche) |
 | **Verbessern** | neu | „Schreiben Sie die Sätze richtig auf“ | Satz neu schreiben, Prüfung gegen mehrere richtige Lösungen |
