@@ -40,15 +40,15 @@ async function vega(welt) {
   const B = bild("npc_vega");
   if (!istErledigt("station_ausweis")) {
     await dialog(VEGA, [
-      "Willkommen auf der Station Orthos! Ich bin Kommandantin Vega.",
-      "Seit ein paar Tagen liegt ein Rauschen über dem ganzen System. Unsere Funksprüche kommen nur noch verstümmelt an: falsche Wörter, fehlende Kommas, durcheinandergeratene Sätze.",
-      "Wer eine Nachricht wieder fehlerfrei macht, bringt die Verbindung zurück. Dafür brauche ich Leute wie dich.",
-      "Zuerst bekommst du deinen Crewausweis. Bitte füll ihn aus.",
+      "Willkommen an Bord der Station Orthos. Ich bin Kommandantin Vega – und ich hätte Sie unter ruhigeren Umständen begrüßen wollen.",
+      "Seit sechs Tagen liegt ein Rauschen über dem gesamten System. Was bei uns ankommt, ist verstümmelt: vertauschte Wörter, verschluckte Kommas, Sätze, die mitten im Gedanken abbrechen.",
+      "Das klingt harmlos, ist es aber nicht. Ein falsch gesetztes Komma in einer Kursanweisung, und ein Frachter landet im Asteroidenfeld statt im Dock.",
+      "Ich brauche also Leute, die Fehler nicht nur finden, sondern erklären können, warum es ein Fehler ist. Zuerst aber die Formalitäten: Ihr Crewausweis.",
     ], B);
     if (!zustand.held) {
       const neuerHeld = await heldenpassFormular();
       if (!neuerHeld) {
-        await dialog(VEGA, "Kein Problem. Sieh dich ruhig auf dem Deck um und komm zu mir, wenn du bereit bist.", B);
+        await dialog(VEGA, "In Ordnung. Sehen Sie sich in Ruhe auf dem Deck um und melden Sie sich, wenn Sie so weit sind.", B);
         return;
       }
       heldSetzen(neuerHeld);
@@ -58,21 +58,21 @@ async function vega(welt) {
     welt.aktualisieren();
     await belohnung({ xp: 20, grund: "Willkommen in der Crew!" });
     await dialog(VEGA, [
-      `Willkommen in der Crew, ${zustand.held.name}!`,
-      "An der Funkkonsole im Nordwesten wartet der erste verrauschte Funkspruch. Und Funkoffizier Tarek braucht Hilfe mit dem Logbuch.",
-      "Drück Q, dann siehst du deine Aufgaben.",
+      `Offiziell eingetragen. Willkommen in der Crew, ${zustand.held.name}.`,
+      "Ihr erster Einsatz: An der Funkkonsole im Nordwesten hängt ein verrauschter Funkspruch in der Warteschleife. Außerdem kämpft Funkoffizier Tarek mit einem Logbuch, das das Rauschen ziemlich zerlegt hat.",
+      "Ihre offenen Aufträge sehen Sie jederzeit mit Q.",
     ], B);
     return;
   }
   if (istErledigt("station_funkspruch") && istErledigt("station_logbuch")) {
     await dialog(VEGA, [
-      "Hervorragend! Die ersten Nachrichten sind wieder klar.",
-      "Bald brechen wir zu den Planeten auf. Dort wartet noch viel mehr Arbeit auf dich.",
+      "Saubere Arbeit. Die ersten Nachrichten kommen wieder klar herein – zum ersten Mal seit Tagen.",
+      "Aber das Rauschen kommt von draußen, nicht von uns. Wir werden die Station verlassen müssen, um seine Quelle zu finden. Halten Sie sich bereit.",
     ], B);
     if (!istErledigt("station_ende")) { erledigen("station_ende"); welt.aktualisieren(); }
     return;
   }
-  await dialog(VEGA, "Die Funkkonsole im Nordwesten und Tareks Logbuch warten auf dich.", B);
+  await dialog(VEGA, "Die Funkkonsole im Nordwesten und Tareks Logbuch warten noch. Je schneller die Verbindung steht, desto besser.", B);
 }
 
 async function funkkonsole(welt) {
@@ -80,7 +80,7 @@ async function funkkonsole(welt) {
     sprecher: "Funkkonsole", bild: null,
     frageText: "📡 Eingehender Funkspruch – stark verrauscht. Willst du ihn reparieren?",
     ja: "Ja, Funkspruch reparieren",
-    spaeter: "Der Funkspruch bleibt im Speicher. Du kannst später wiederkommen.",
+    spaeter: "Der Funkspruch bleibt im Puffer. Sie können ihn später bearbeiten.",
     folge: { id: "station_funkspruch", titel: "Quest: Der erste Funkspruch", untertitel: "Kommandodeck · das oder dass", aufgaben: FUNKSPRUCH },
   });
   if (!geschafft) return;
@@ -94,14 +94,14 @@ async function funkkonsole(welt) {
 async function tarek(welt) {
   const B = bild("npc_tarek");
   if (!istErledigt("station_ausweis")) {
-    await dialog(TAREK, "Hallo! Melde dich bitte zuerst bei Kommandantin Vega.", B);
+    await dialog(TAREK, "Neu hier? Dann melden Sie sich zuerst bei Kommandantin Vega. Ohne Ausweis lässt mich das System Ihnen nicht einmal einen Kaffee ausgeben.", B);
     return;
   }
   const geschafft = await questStarten({
     sprecher: TAREK, bild: B,
-    frageText: "Im Logbuch sind durch das Rauschen die Kommas durcheinandergeraten. Kannst du die Einträge prüfen?",
+    frageText: "Das Rauschen hat mein Logbuch erwischt. Die Kommas stehen überall, nur nicht da, wo sie hingehören. Würden Sie die Einträge prüfen? Ich sehe inzwischen nur noch Punkte.",
     ja: "Ja, ich prüfe das Logbuch",
-    spaeter: "Alles klar, das Logbuch läuft nicht weg.",
+    spaeter: "Kein Stress. Das Logbuch läuft nicht weg – leider.",
     folge: { id: "station_logbuch", titel: "Quest: Das Logbuch", untertitel: "Kommandodeck · Komma beim Nebensatz", aufgaben: LOGBUCH },
   });
   if (!geschafft) return;
@@ -109,7 +109,7 @@ async function tarek(welt) {
     erledigen("station_logbuch");
     await belohnung({ xp: 40, grund: "Quest abgeschlossen: Das Logbuch", fanfare: true });
   }
-  await dialog(TAREK, "Danke! Jetzt kann man die Einträge wieder lesen.", B);
+  await dialog(TAREK, "Danke. Jetzt ergeben die Einträge wieder Sinn – und ich muss mich nicht vor der Kommandantin rechtfertigen.", B);
   welt.aktualisieren();
 }
 

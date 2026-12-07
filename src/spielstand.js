@@ -3,19 +3,19 @@
 
 // Stufen: benötigte Gesamt-XP und Titel.
 export const STUFEN = [
-  // Platzhalter-Ränge der Crew; Abstände und Titel werden mit den Inhalten angepasst.
-  { xp: 0, titel: "Neuankunft" },
+  // Ränge der Crew (an Marine-Dienstgrade angelehnt, ohne Begriffe aus bekannten Serien)
+  { xp: 0, titel: "Neuzugang" },
   { xp: 100, titel: "Kadett" },
-  { xp: 250, titel: "Funkgehilfe" },
-  { xp: 450, titel: "Signalprüfer" },
-  { xp: 700, titel: "Bordtechniker" },
-  { xp: 1000, titel: "Navigator" },
-  { xp: 1400, titel: "Korrekturoffizier" },
-  { xp: 1900, titel: "Leutnant" },
-  { xp: 2500, titel: "Oberleutnant" },
+  { xp: 250, titel: "Oberkadett" },
+  { xp: 450, titel: "Fähnrich" },
+  { xp: 700, titel: "Leutnant" },
+  { xp: 1000, titel: "Oberleutnant" },
+  { xp: 1400, titel: "Kapitänleutnant" },
+  { xp: 1900, titel: "Korvettenkapitän" },
+  { xp: 2500, titel: "Fregattenkapitän" },
   { xp: 3200, titel: "Kapitän" },
-  { xp: 4000, titel: "Kommandant der Station" },
-  { xp: 5000, titel: "Hüter von Orthos" },
+  { xp: 4000, titel: "Kommodore" },
+  { xp: 5000, titel: "Admiral" },
 ];
 
 export function stufeVon(xp) {

@@ -1,11 +1,18 @@
 /* Schriften liegen im Spiel selbst (keine Verbindung zu Google Fonts nötig).
-   Cinzel und Atkinson Hyperlegible stehen unter der SIL Open Font License 1.1 (siehe fonts/README.md). */
+   Exo 2, Orbitron und Atkinson Hyperlegible stehen unter der SIL Open Font License 1.1 (siehe fonts/README.md). */
 @font-face {
-  font-family: "Cinzel";
+  font-family: "Exo 2";
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url("cinzel-600.woff2") format("woff2");
+  src: url("exo2-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Orbitron";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("orbitron-600.woff2") format("woff2");
 }
 @font-face {
   font-family: "Atkinson Hyperlegible";

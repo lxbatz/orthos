@@ -1,67 +1,71 @@
-/* 3D-Thema: ruhige Fantasy-Fenster, leicht durchscheinend, goldener Rand.
+/* 3D-Thema: Sci-Fi-Konsolen aus dunklem Glas mit cyanfarbenem Rand und kantigen Ecken.
    Lese- und Antwortbereiche bleiben hell, damit Texte gut lesbar sind. */
 
 :root {
-  --glas: rgba(22, 20, 34, 0.88);
-  --glas-2: rgba(34, 30, 52, 0.92);
-  --goldrand: #c9a24e;
-  --hell: #f5efe2;
-  --hell-2: #c8bfae;
-  --gold-text: #f2cf74;
-  --titelschrift: "Cinzel", Georgia, "Times New Roman", serif;
+  --glas: rgba(10, 15, 24, 0.9);
+  --glas-2: rgba(20, 30, 44, 0.94);
+  --rahmen: #3fb8d0;
+  --hell: #e8f0f5;
+  --hell-2: #a9b8c4;
+  --akzent-text: #7ae4f4;
+  --titelschrift: "Exo 2", "Segoe UI", system-ui, sans-serif;
+  --logoschrift: "Orbitron", "Exo 2", system-ui, sans-serif;
 }
 
-body { background: #10121a; }
+body { background: #080b11; }
 #spiel canvas { image-rendering: auto; }
 
-#hud { background: linear-gradient(rgba(20, 18, 30, .92), rgba(20, 18, 30, .78)); border-bottom: 1px solid var(--goldrand); }
-#hud-name { font-family: var(--titelschrift); color: var(--gold-text); }
-#hud-bild { width: 38px; height: 38px; border-radius: 8px; border: 2px solid var(--goldrand); image-rendering: pixelated; }
-.hud-knoepfe button { background: rgba(255, 255, 255, .06); border: 1px solid rgba(201, 162, 78, .6); border-radius: 999px; padding: 5px 12px; }
+#hud { background: linear-gradient(rgba(10, 15, 24, .94), rgba(10, 15, 24, .8)); border-bottom: 1px solid var(--rahmen); }
+#hud-name { font-family: var(--titelschrift); color: var(--akzent-text); text-transform: uppercase; letter-spacing: 1.5px; }
+#hud-bild { width: 38px; height: 38px; border-radius: 3px; border: 2px solid var(--rahmen); image-rendering: pixelated; }
+.hud-knoepfe button { background: rgba(255, 255, 255, .06); border: 1px solid rgba(63, 184, 208, .6); border-radius: 3px; padding: 5px 12px; text-transform: uppercase; letter-spacing: .8px; font-size: 12px; }
 .hud-knoepfe button:hover { background: rgba(255, 255, 255, .14); }
-#hud-xp-fuellung { background: linear-gradient(90deg, #b8862a, #f2cf74); }
-#hinweis { background: var(--glas); border: 1px solid var(--goldrand); border-radius: 999px; padding: 7px 16px; backdrop-filter: blur(4px); }
+#hud-xp-fuellung { background: linear-gradient(90deg, #1a7f96, #7ae4f4); box-shadow: 0 0 8px rgba(122, 228, 244, .6); }
+#hinweis { background: var(--glas); border: 1px solid var(--rahmen); border-radius: 3px; padding: 7px 16px; backdrop-filter: blur(4px); }
 
-#overlay { background: rgba(8, 8, 14, .35); }
+#overlay { background: rgba(4, 8, 14, .4); }
 #fenster {
   background: linear-gradient(var(--glas-2), var(--glas));
   color: var(--hell);
-  border: 1px solid var(--goldrand);
-  border-radius: 14px;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .08), 0 20px 50px rgba(0, 0, 0, .6);
+  border: 1px solid rgba(63, 184, 208, .55);
+  border-top: 2px solid var(--rahmen);
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(122, 228, 244, .12), 0 0 24px rgba(63, 184, 208, .12), 0 20px 50px rgba(0, 0, 0, .6);
   backdrop-filter: blur(6px);
 }
-#fenster h2, #fenster h3, .titelbild h1 { font-family: var(--titelschrift); color: var(--gold-text); letter-spacing: .5px; }
-.sprecher { font-family: var(--titelschrift); color: var(--gold-text); font-size: 19px; }
+#fenster h2, #fenster h3 { font-family: var(--titelschrift); color: var(--akzent-text); letter-spacing: 1.2px; text-transform: uppercase; }
+#fenster h2 { font-size: 21px; }
+.titelbild h1 { font-family: var(--logoschrift); color: var(--akzent-text); letter-spacing: 6px; text-transform: uppercase; text-shadow: 0 0 18px rgba(122, 228, 244, .45); }
+.sprecher { font-family: var(--titelschrift); color: var(--akzent-text); font-size: 17px; text-transform: uppercase; letter-spacing: 1.2px; }
 .rede { font-size: 18px; }
 .untertitel, .fortschritt, .wortzahl, .spott, .titelbild p, .titel-steuerung, .pass-ansicht dt { color: var(--hell-2); }
-.titel-version { color: #9fd8ff; font-family: var(--titelschrift); }
-.ziel-liste li { border-color: rgba(201, 162, 78, .25); }
+.titel-version { color: #9fd8ff; font-family: var(--titelschrift); letter-spacing: 1px; }
+.ziel-liste li { border-color: rgba(63, 184, 208, .25); }
 .ziel-liste li.erledigt { color: #8a8478; }
 
 .portrait {
   width: 128px; height: 128px; image-rendering: pixelated;
-  border: 3px solid var(--goldrand); border-radius: 10px; background: #000;
-  box-shadow: 0 0 0 2px #00000080, 0 4px 18px rgba(0, 0, 0, .5);
+  border: 2px solid var(--rahmen); border-radius: 3px; background: #000;
+  box-shadow: 0 0 0 2px #00000080, 0 0 14px rgba(63, 184, 208, .25), 0 4px 18px rgba(0, 0, 0, .5);
 }
 .kampf-kopf .portrait { width: 128px; height: 128px; }
 .dialog { align-items: center; }
 
-.lesetext, .stichpunkte, .gegenstand, .feedback { color: #2b2116; }
-.lesetext { background: #f6f0dc; }
-.gegenstand { background: #f6f0dc; }
-.knopf { border-radius: 999px; }
-.knopf.zweitrangig { color: var(--hell-2); border-color: rgba(201, 162, 78, .7); }
+.lesetext, .stichpunkte, .gegenstand, .feedback { color: var(--tinte); }
+.lesetext { background: var(--papier); }
+.gegenstand { background: var(--papier); }
+.knopf { border-radius: 3px; letter-spacing: .3px; }
+.knopf.zweitrangig { color: var(--hell-2); border-color: rgba(63, 184, 208, .7); }
 .knopf.zweitrangig:hover { color: #fff; }
-.rf-zeile, .zuordnen-tabelle td { border-color: rgba(201, 162, 78, .25); }
+.rf-zeile, .zuordnen-tabelle td { border-color: rgba(63, 184, 208, .25); }
 .analyse li.ok { color: #8af09a; }
 .analyse li.fehlt { color: #ff9a9a; }
 .analyse li.halb { color: #ffd27a; }
-.lp-balken { border-color: var(--goldrand); }
-.klasse { background: #f6f0dc; }
-.klasse img { width: 72px; height: 72px; border-radius: 8px; image-rendering: pixelated; }
-.titelbild img { border-radius: 12px; border: 3px solid var(--goldrand); }
-#overlay.gespraech { background: linear-gradient(transparent 50%, rgba(8, 8, 14, .55)); }
+.lp-balken { border-color: var(--rahmen); }
+.klasse { background: var(--papier); border-radius: 4px; }
+.klasse img { width: 72px; height: 72px; border-radius: 3px; image-rendering: pixelated; }
+.titelbild img { border-radius: 4px; border: 3px solid var(--rahmen); }
+#overlay.gespraech { background: linear-gradient(transparent 50%, rgba(4, 8, 14, .6)); }
 #overlay.gespraech #fenster { width: min(820px, 100%); }
 @media (max-width: 760px) {
   .portrait { width: 88px; height: 88px; }
@@ -76,9 +80,9 @@ body { background: #10121a; }
 
 /* Kompass oben rechts im Spielbild */
 .kompass { position: absolute; top: 10px; right: 10px; width: 62px; height: 62px; border-radius: 50%; pointer-events: none; z-index: 4;
-  background: radial-gradient(circle, rgba(30, 26, 44, .82) 60%, rgba(20, 18, 30, .9)); border: 2px solid var(--goldrand); box-shadow: 0 2px 8px rgba(0, 0, 0, .5); }
+  background: radial-gradient(circle, rgba(14, 22, 34, .85) 60%, rgba(10, 15, 24, .92)); border: 2px solid var(--rahmen); box-shadow: 0 2px 8px rgba(0, 0, 0, .5); }
 .kompass-rose { position: absolute; inset: 0; }
-.kompass-rose span { position: absolute; left: 50%; top: 50%; font: bold 12px/1 var(--titelschrift); color: #e8dcc0; }
+.kompass-rose span { position: absolute; left: 50%; top: 50%; font: bold 12px/1 var(--titelschrift); color: #cfe4ee; }
 .kompass-rose .k-n { color: #ff6a5a; transform: translate(-50%, -26px); font-size: 14px; }
 .kompass-rose .k-s { transform: translate(-50%, 14px); }
 .kompass-rose .k-o { transform: translate(15px, -50%); }
@@ -95,17 +99,17 @@ body:not(.im-spiel) .kompass { display: none; }
 body.kino #spiel::before, body.kino #spiel::after { height: 11vh; }
 #hud, .kompass, #joystick, #aktion-knopf { transition: opacity .6s; }
 body.kino #hud, body.kino .kompass, body.kino #joystick, body.kino #aktion-knopf, body.kino #hinweis { opacity: 0; pointer-events: none; }
-.ton-schalter { color: var(--hell); border-color: rgba(201, 162, 78, .7); background: rgba(255, 255, 255, .06); }
+.ton-schalter { color: var(--hell); border-color: rgba(63, 184, 208, .7); background: rgba(255, 255, 255, .06); }
 .ton-schalter:hover { background: rgba(255, 255, 255, .14); }
 
-.hilfsmittel-menue { background: #1d1b2c; border-color: rgba(201, 162, 78, .7); color: #f0e8d8; }
+.hilfsmittel-menue { background: #101824; border-color: rgba(63, 184, 208, .7); color: var(--hell); }
 .hilfsmittel-eintrag { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .15); }
 .hilfsmittel-eintrag:hover:not(:disabled) { background: rgba(255, 255, 255, .14); }
 
-.dsd-bezug { background: rgba(242, 207, 116, .12); color: var(--gold-text); border-color: rgba(201, 162, 78, .7); }
+.dsd-bezug { background: rgba(122, 228, 244, .12); color: var(--akzent-text); border-color: rgba(63, 184, 208, .7); }
 
-.aussehen-portrait { border-color: var(--goldrand); }
-.aussehen .wahl { background: rgba(255, 255, 255, .06); color: var(--hell); border-color: rgba(201, 162, 78, .6); }
-.aussehen .wahl.gewaehlt { background: rgba(242, 207, 116, .2); border-color: var(--gold-text); color: var(--gold-text); }
+.aussehen-portrait { border-color: var(--rahmen); }
+.aussehen .wahl { background: rgba(255, 255, 255, .06); color: var(--hell); border-color: rgba(63, 184, 208, .6); }
+.aussehen .wahl.gewaehlt { background: rgba(122, 228, 244, .2); border-color: var(--akzent-text); color: var(--akzent-text); }
 .aussehen .farbfeld { border-color: #fff5; }
-.aussehen .farbfeld.gewaehlt { outline-color: var(--gold-text); }
+.aussehen .farbfeld.gewaehlt { outline-color: var(--akzent-text); }

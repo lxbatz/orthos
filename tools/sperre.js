@@ -27,7 +27,7 @@ const STIL = `
     background: #f4f4f8; color: #1d1c28; font-family: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif; z-index: 9999; }
   #sperre form { width: min(360px, 100%); background: #fff; border: 1px solid #d9d9e3; border-radius: 12px;
     padding: 24px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 30px rgba(0,0,0,.08); }
-  #sperre h1 { margin: 0; font-family: "Cinzel", Georgia, serif; font-size: 22px; }
+  #sperre h1 { margin: 0; font-family: "Exo 2", system-ui, sans-serif; font-size: 22px; }
   #sperre p { margin: 0; color: #535166; font-size: 14px; }
   #sperre input { font: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid #b9b7cc; border-radius: 8px; background: #fff; color: inherit; }
   #sperre button { font: inherit; font-weight: 700; padding: 10px 12px; border: 0; border-radius: 8px; background: #3b3f9c; color: #fff; cursor: pointer; }

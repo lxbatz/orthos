@@ -1,19 +1,21 @@
 :root {
   color-scheme: dark;
-  --nacht: #14121f;
-  --nacht-2: #1f1b30;
-  --pergament: #f3e7c9;
-  --pergament-2: #e6d4a8;
-  --tinte: #2b2116;
-  --tinte-2: #5a4632;
-  --gold: #d9a441;
-  --gold-dunkel: #a8741d;
-  --gruen: #3f8f4f;
-  --rot: #b23a3a;
-  --blau: #3d6fb6;
-  --rand: #7a5a2e;
-  --schrift: "Segoe UI", system-ui, -apple-system, sans-serif;
-  --titel: Georgia, "Times New Roman", serif;
+  /* Sci-Fi-Thema: Stahl, Glas und Cyan. Die Namen der Variablen stammen noch aus Eldoria. */
+  --nacht: #0b0f16;
+  --nacht-2: #151c28;
+  --pergament: #e6edf2;
+  --pergament-2: #b8c6d2;
+  --papier: #f2f6f9;
+  --tinte: #17212b;
+  --tinte-2: #46586a;
+  --gold: #38c8e0;
+  --gold-dunkel: #1a7f96;
+  --gruen: #2f8f5a;
+  --rot: #b8323e;
+  --blau: #2f6fb8;
+  --rand: #3a5468;
+  --schrift: "Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --titel: "Exo 2", "Segoe UI", system-ui, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -89,7 +91,7 @@ button { font: inherit; cursor: pointer; }
   background: var(--gold); color: var(--tinte); border: 2px solid var(--gold-dunkel);
   border-radius: 6px; padding: 8px 18px; font-weight: bold;
 }
-.knopf:hover, .knopf:focus-visible { background: #e8b858; outline: 2px solid var(--tinte); outline-offset: 1px; }
+.knopf:hover, .knopf:focus-visible { background: #7ae4f4; outline: 2px solid var(--tinte); outline-offset: 1px; }
 .knopf.zweitrangig { background: transparent; border-color: var(--tinte-2); color: var(--tinte-2); }
 .knopf:disabled { opacity: .5; cursor: not-allowed; }
 .knopfzeile { display: flex; align-items: center; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
@@ -113,7 +115,7 @@ button { font: inherit; cursor: pointer; }
 /* Aufgaben */
 .fortschritt { font-size: 13px; color: var(--tinte-2); }
 .lesetext {
-  background: #fffaf0; border: 1px solid var(--pergament-2); border-left: 4px solid var(--gold);
+  background: var(--papier); border: 1px solid var(--pergament-2); border-left: 4px solid var(--gold);
   padding: 12px 16px; margin: 10px 0 14px; line-height: 1.55; font-size: 15px;
   max-height: 280px; overflow-y: auto; white-space: pre-line;
 }
@@ -122,11 +124,11 @@ button { font: inherit; cursor: pointer; }
 .optionen { display: flex; flex-direction: column; gap: 8px; }
 .option {
   display: flex; gap: 10px; align-items: center; text-align: left;
-  background: #fffaf0; border: 2px solid var(--pergament-2); border-radius: 8px;
+  background: var(--papier); border: 2px solid var(--pergament-2); border-radius: 8px;
   padding: 10px 12px; color: var(--tinte); font-size: 15px;
 }
 .option:hover { border-color: var(--gold); }
-.option.gewaehlt { border-color: var(--blau); background: #e9f0fb; }
+.option.gewaehlt { border-color: var(--blau); background: #e2eefa; }
 .option.richtig { border-color: var(--gruen); background: #e4f3e6; }
 .option.falsch { border-color: var(--rot); background: #f8e3e3; }
 .option .buchstabe {
@@ -137,20 +139,20 @@ button { font: inherit; cursor: pointer; }
 #fenster input, #fenster select, #fenster textarea { color: var(--tinte); }
 .lueckentext input, .lueckentext select {
   font: inherit; font-size: 16px; padding: 2px 6px; min-width: 90px;
-  border: none; border-bottom: 2px solid var(--tinte-2); background: #fffaf0; color: var(--tinte);
+  border: none; border-bottom: 2px solid var(--tinte-2); background: var(--papier); color: var(--tinte);
 }
 .lueckentext .richtig { border-bottom-color: var(--gruen); background: #e4f3e6; }
 .lueckentext .falsch { border-bottom-color: var(--rot); background: #f8e3e3; }
 .tipp-buchstabe { font-size: 12px; color: var(--blau); margin-left: 2px; }
 .umlaute { display: flex; gap: 4px; margin-top: 10px; flex-wrap: wrap; }
 .umlaute button {
-  background: #fffaf0; border: 1px solid var(--tinte-2); border-radius: 4px; padding: 2px 9px; color: var(--tinte);
+  background: var(--papier); border: 1px solid var(--tinte-2); border-radius: 4px; padding: 2px 9px; color: var(--tinte);
 }
 .ordnen-ziel, .ordnen-quelle {
   min-height: 48px; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px;
   border-radius: 8px;
 }
-.ordnen-ziel { background: #fffaf0; border: 2px dashed var(--tinte-2); margin-bottom: 10px; }
+.ordnen-ziel { background: var(--papier); border: 2px dashed var(--tinte-2); margin-bottom: 10px; }
 .ordnen-ziel.richtig { border-color: var(--gruen); background: #e4f3e6; }
 .ordnen-ziel.falsch { border-color: var(--rot); background: #f8e3e3; }
 .baustein {
@@ -160,7 +162,7 @@ button { font: inherit; cursor: pointer; }
 .baustein:hover { background: #dcc48c; }
 .zuordnen-tabelle { width: 100%; border-collapse: collapse; }
 .zuordnen-tabelle td { padding: 6px 4px; border-bottom: 1px solid var(--pergament-2); }
-.zuordnen-tabelle select { font: inherit; padding: 4px; width: 100%; background: #fffaf0; }
+.zuordnen-tabelle select { font: inherit; padding: 4px; width: 100%; background: var(--papier); }
 .zuordnen-beispiel td { font-style: italic; opacity: 0.75; }
 .zuordnen-liste { list-style: none; padding: 0; margin: 0 0 10px; }
 .zuordnen-liste li { padding: 4px 6px; border-bottom: 1px dashed var(--pergament-2); }
@@ -182,7 +184,7 @@ button { font: inherit; cursor: pointer; }
 .rf-zeile.falsch span { color: var(--rot); font-weight: 600; }
 textarea.freitext {
   width: 100%; min-height: 180px; font: inherit; font-size: 16px; line-height: 1.5;
-  padding: 10px; border: 2px solid var(--pergament-2); border-radius: 8px; background: #fffaf0; color: var(--tinte);
+  padding: 10px; border: 2px solid var(--pergament-2); border-radius: 8px; background: var(--papier); color: var(--tinte);
 }
 .wortzahl { font-size: 13px; color: var(--tinte-2); text-align: right; }
 .checkliste label { display: block; padding: 3px 0; }
@@ -190,18 +192,18 @@ textarea.freitext {
 .analyse li.ok { color: var(--gruen); }
 .analyse li.fehlt { color: var(--rot); }
 .analyse li.halb { color: #b5740a; }
-.stichpunkte { font-size: 14px; background: #fffaf0; padding: 8px 12px; border-radius: 6px; margin-bottom: 8px; }
+.stichpunkte { font-size: 14px; background: var(--papier); padding: 8px 12px; border-radius: 6px; margin-bottom: 8px; }
 
 .feedback { margin-top: 14px; padding: 10px 14px; border-radius: 8px; font-size: 15px; line-height: 1.45; }
 .feedback[hidden] { display: none; }
 .feedback.gut { background: #e4f3e6; border: 1px solid var(--gruen); }
 .feedback.schlecht { background: #f8e3e3; border: 1px solid var(--rot); }
-.feedback.info { background: #e9f0fb; border: 1px solid var(--blau); }
+.feedback.info { background: #e2eefa; border: 1px solid var(--blau); }
 
 /* Kampf */
 .kampf-kopf { display: flex; gap: 16px; align-items: center; margin-bottom: 12px; }
 .kampf-kopf .portrait { width: 96px; height: 96px; }
-.ton-schalter { align-self: flex-start; flex: none; font: inherit; font-size: .85em; padding: 4px 10px; border-radius: 999px;
+.ton-schalter { align-self: flex-start; flex: none; font: inherit; font-size: .85em; padding: 4px 10px; border-radius: 3px;
   border: 2px solid var(--tinte); background: #fff6; color: var(--tinte); cursor: pointer; white-space: nowrap; }
 .ton-schalter:hover { background: #fffa; }
 .ton-schalter[aria-pressed="true"] { opacity: .7; }
@@ -218,7 +220,7 @@ textarea.freitext {
 
 /* Inventar / Listen */
 .gegenstaende { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
-.gegenstand { background: #fffaf0; border: 1px solid var(--pergament-2); border-radius: 8px; padding: 10px; }
+.gegenstand { background: var(--papier); border: 1px solid var(--pergament-2); border-radius: 8px; padding: 10px; }
 .gegenstand .icon { font-size: 26px; }
 .gegenstand b { display: block; font-family: var(--titel); }
 .gegenstand small { color: var(--tinte-2); }
@@ -229,13 +231,13 @@ textarea.freitext {
 .formular { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
 .formular label { display: flex; flex-direction: column; font-size: 14px; font-weight: 600; gap: 4px; }
 .formular input, .formular select {
-  font: inherit; font-weight: normal; padding: 6px 8px; border: 1px solid var(--tinte-2); border-radius: 6px; background: #fffaf0;
+  font: inherit; font-weight: normal; padding: 6px 8px; border: 1px solid var(--tinte-2); border-radius: 6px; background: var(--papier);
 }
 .formular .breit { grid-column: 1 / -1; }
 .klassen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.klasse { background: #fffaf0; border: 2px solid var(--pergament-2); border-radius: 8px; padding: 8px; text-align: center; color: var(--tinte); }
+.klasse { background: var(--papier); border: 2px solid var(--pergament-2); border-radius: 8px; padding: 8px; text-align: center; color: var(--tinte); }
 .klasse img { width: 48px; height: 48px; image-rendering: pixelated; display: block; margin: 0 auto 4px; }
-.klasse.gewaehlt { border-color: var(--blau); background: #e9f0fb; }
+.klasse.gewaehlt { border-color: var(--blau); background: #e2eefa; }
 .pass-ansicht dt { font-weight: bold; color: var(--tinte-2); font-size: 13px; }
 .pass-ansicht dd { margin: 0 0 8px; font-size: 16px; }
 .pass-ansicht { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
@@ -380,7 +382,7 @@ body.touch:not(.im-spiel) #joystick { display: none; }
 
 /* Auswertung der Probeprüfung */
 .auswertung { width: 100%; border-collapse: collapse; margin: 10px 0; font-variant-numeric: tabular-nums; }
-.auswertung td { padding: 6px 8px; border-bottom: 1px solid rgba(201, 162, 78, .35); }
+.auswertung td { padding: 6px 8px; border-bottom: 1px solid rgba(63, 184, 208, .35); }
 .auswertung td:last-child { text-align: right; white-space: nowrap; }
 .auswertung .summe td { font-weight: bold; border-bottom: none; }
 .ehrentitel { font-weight: bold; color: var(--gold, #e0b040); margin-top: 2px; }
@@ -390,7 +392,7 @@ body.touch:not(.im-spiel) #joystick { display: none; }
 /* ---------- Hilfsmittel in Aufgaben ---------- */
 .hilfsmittel { position: relative; }
 .hilfsmittel-menue { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); z-index: 5;
-  min-width: 260px; background: var(--papier, #fffaf0); color: inherit; border: 1px solid var(--gold-dunkel, #9a7420);
+  min-width: 260px; background: var(--papier); color: inherit; border: 1px solid var(--gold-dunkel, #9a7420);
   border-radius: 10px; padding: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.25); display: flex; flex-direction: column; gap: 6px; }
 .hilfsmittel-menue[hidden] { display: none; }
 .hilfsmittel-menue small { opacity: .75; font-size: 12px; }
@@ -421,8 +423,8 @@ body.kino #angriff-knopf { opacity: 0; pointer-events: none; }
 
 /* Hinweis zum Bezug auf die DSD-Prüfung über den Aufgaben */
 .dsd-bezug {
-  display: inline-block; margin: 6px 0 2px; padding: 3px 10px; border-radius: 999px;
-  font-size: 13px; background: #f3e4c0; color: var(--tinte); border: 1px solid var(--gold-dunkel);
+  display: inline-block; margin: 6px 0 2px; padding: 3px 10px; border-radius: 3px;
+  font-size: 13px; background: #e4edf3; color: var(--tinte); border: 1px solid var(--gold-dunkel);
 }
 
 /* Aussehen der eigenen Figur */
@@ -439,8 +441,8 @@ body.kino #angriff-knopf { opacity: 0; pointer-events: none; }
 .aussehen .farbfeld.gewaehlt { outline: 3px solid var(--blau); outline-offset: 1px; }
 .aussehen .farbfeld.eigen { position: relative; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; background: conic-gradient(#e04040, #e0c040, #40e080, #40a0e0, #a040e0, #e04040); overflow: hidden; }
 .aussehen .farbfeld.eigen input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; border: 0; padding: 0; }
-.aussehen .wahl { font: inherit; font-size: 13px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--pergament-2); background: #fffaf0; color: var(--tinte); cursor: pointer; }
-.aussehen .wahl.gewaehlt { border-color: var(--blau); background: #e9f0fb; font-weight: bold; }
+.aussehen .wahl { font: inherit; font-size: 13px; padding: 3px 9px; border-radius: 3px; border: 1px solid var(--pergament-2); background: var(--papier); color: var(--tinte); cursor: pointer; }
+.aussehen .wahl.gewaehlt { border-color: var(--blau); background: #e2eefa; font-weight: bold; }
 .knopf.klein { font-size: 13px; padding: 4px 10px; }
 @media (max-width: 480px) {
   .aussehen-vorschau { flex-direction: row; flex-wrap: wrap; justify-content: center; width: 100%; }
