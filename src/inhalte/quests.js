@@ -7,9 +7,9 @@
 
 export const FERTIGKEITEN = {
   r: { name: "Rechtschreibung (R)", reich: "Orthogon" },
-  gr: { name: "Grammatik (Gr)", reich: "Station Orthos" },
+  gr: { name: "Grammatik (Gr)", reich: "Station Orthos: Sprachlabor" },
   z: { name: "Zeichensetzung (Z)", reich: "Kolonios-Gürtel" },
-  sb: { name: "Satzbau (Sb)", reich: "Station Orthos" },
+  sb: { name: "Satzbau (Sb)", reich: "Station Orthos: Sprachlabor" },
 };
 
 export const QUESTS = [
@@ -29,6 +29,13 @@ export const QUESTS = [
   { id: "orthogon_katalog", titel: "Der Fundkatalog", ort: "Orthogon: Archivterrasse", fertigkeit: "r", thema: "Wortende, Endungen, gleich klingende Wörter" },
   { id: "orthogon_diktat2", titel: "Diktat: Die Archivstele", ort: "Orthogon: Archivterrasse", fertigkeit: "r", thema: "Diktat – Rechtschreibung gemischt" },
   { id: "orthogon_boss", titel: "Obliquus", ort: "Orthogon: Sanktum", fertigkeit: "r", thema: "Endgegner: Rechtschreibung gemischt" },
+  // Sprachlabor auf der Station (Nebenquests zum Sprachsystem)
+  { id: "station_wortarten", titel: "Der Wortscanner", ort: "Station: Sprachlabor", fertigkeit: "gr", thema: "Wortarten" },
+  { id: "station_satzglieder", titel: "Die Kursanweisung", ort: "Station: Sprachlabor", fertigkeit: "sb", thema: "Satzglieder, Umstellprobe" },
+  { id: "station_tempus", titel: "Das Zeitarchiv", ort: "Station: Sprachlabor", fertigkeit: "gr", thema: "Tempus, starke Verben" },
+  { id: "station_passiv", titel: "Die Wartungsanleitung", ort: "Station: Sprachlabor", fertigkeit: "gr", thema: "Aktiv und Passiv" },
+  { id: "station_modi", titel: "Wirklichkeit oder Möglichkeit?", ort: "Station: Sprachlabor", fertigkeit: "gr", thema: "Indikativ, Imperativ, Konjunktiv II" },
+  { id: "station_redewiedergabe", titel: "Der Bericht an den Systemrat", ort: "Station: Sprachlabor", fertigkeit: "gr", thema: "Redewiedergabe mit Konjunktiv I" },
 ];
 
 /** Namen der Texte, die Lernende im Spiel schreiben (zustand.texte). */
@@ -52,6 +59,12 @@ export const BEZUG = {
   orthogon_katalog: "Rechtschreibung R12–R14: Verlängern, -ig/-lich, -nis/-in, seit/seid, wieder/wider",
   orthogon_diktat2: "Rechtschreibung R10–R14 im Diktat: jedes Wort zählt",
   orthogon_boss: "Rechtschreibung R2–R14 gemischt",
+  station_wortarten: "Grammatik Gr6: Wortarten bestimmen (Nomen, Verb, Adjektiv, Adverb, Präposition, Konjunktion, Subjunktion)",
+  station_satzglieder: "Satzbau Sb7: Satzglieder mit Umstell- und Frageprobe, Verb an zweiter Stelle",
+  station_tempus: "Grammatik Gr7/Gr3: Tempusformen, Vorzeitigkeit mit nachdem, Präsens in der Textwiedergabe, starke Verben",
+  station_passiv: "Grammatik Gr8: Vorgangs- und Zustandspassiv, „worden“, Passiv mit Modalverb",
+  station_modi: "Grammatik Gr9: Indikativ, Imperativ, Konjunktiv II (Irreales, Höflichkeit, würde-Form)",
+  station_redewiedergabe: "Grammatik Gr4: indirekte Rede mit Konjunktiv I, Ersatzform, Pronomen, Fragen und Aufforderungen",
 };
 
 /** Kurzer Hinweistext, was eine Quest übt, oder null. */

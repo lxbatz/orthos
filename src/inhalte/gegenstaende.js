@@ -10,4 +10,10 @@ export const GEGENSTAENDE = {
     icon: "🪪",
     text: "Dein Ausweis als Mitglied der Crew von Station Orthos.",
   },
+  grammatikmodul: {
+    name: "Grammatikmodul",
+    icon: "🧩",
+    text: "Von Dr. Lind aus dem Sprachlabor. Es prüft im Hintergrund mit und schenkt dir in Kämpfen ein zusätzliches Herz.",
+    effekt: "extra_herz",
+  },
 };

@@ -241,6 +241,36 @@ muss irgendwo dazwischen ein Komma stehen – außer, die Teile sind mit *und* /
 ### Gr5 Kongruenz und Bezug *(aus den Materialien noch nicht abgedeckt – bei Bedarf ergänzen)*
 - Subjekt und Prädikat im Numerus (*Eine Reihe von Fehlern wurde gefunden*), Bezug von Pronomen, *seit/seid*, *wider/wieder*.
 
+### Gr6 Wortarten
+- **Regel:** Veränderbar: Nomen (Artikel), Verb (konjugierbar), Adjektiv (steigerbar), Artikel, Pronomen. Unveränderbar: Adverb (*morgen, deshalb*), Präposition (*auf, wegen*), Konjunktion (*und, denn*), Subjunktion (*weil, dass* – Verb am Ende).
+- **Probe:** Beugen, steigern, konjugieren – und bei unveränderbaren Wörtern die Verbstellung danach.
+- **Nutzen:** Wer *das* als Artikel oder Pronomen erkennt, setzt *dass* richtig (R1); wer *deshalb* als Adverb erkennt, stellt das Verb richtig (Sb2).
+
+### Gr7 Tempus
+- **Regel:** Sechs Zeitformen. Erzählung und Bericht im Präteritum, Textwiedergabe und Analyse im Präsens. Vorzeitigkeit eine Stufe früher (*nachdem … hatte* + Präteritum).
+- **Typische Fehler:** Tempuswechsel mitten in der Erzählung; *nachdem* mit gleicher Zeitstufe; Präteritum in der Textanalyse.
+
+### Gr8 Aktiv und Passiv
+- **Regel:** Vorgangspassiv *werden* + Partizip II, Zustandspassiv *sein* + Partizip II. Perfekt Passiv mit *worden*. Mit Modalverb: *muss kontrolliert werden*.
+- **Typische Fehler:** *ist geprüft geworden*; Vorgangs- und Zustandspassiv verwechselt.
+
+### Gr9 Modi: Indikativ, Imperativ, Konjunktiv II
+- **Regel:** Indikativ = Wirklichkeit, Imperativ = Aufforderung, Konjunktiv II = Unwirkliches, Wunsch, Höflichkeit. Eigene Formen bei *haben, sein*, Modalverben und vielen starken Verben (*käme, wüsste*), sonst *würde*-Form.
+- **Typische Fehler:** *wenn ich … haben würde, würde ich …* (doppeltes *würde*).
+
+**Sprachlabor** (`src/inhalte/sprachlabor.js`, Nebenquests auf der Station nach dem ersten Einsatz, blaue Marker):
+
+| Figur | Quest | Regeln | Typen |
+|---|---|---|---|
+| Dr. Yara Lind | Der Wortscanner | Gr6, R1 | zuordnen, auswahl, richtigfalsch, luecke |
+| Navigator Falk | Die Kursanweisung | Sb7, Sb2 | auswahl, zuordnen, ordnen, richtigfalsch |
+| Zeitarchiv | Das Zeitarchiv | Gr7, Gr3 | zuordnen, luecke, auswahl, umschalten |
+| Chefingenieurin Brandt | Die Wartungsanleitung | Gr8 | auswahl, luecke, richtigfalsch |
+| Kommunikationsoffizierin Osei | Wirklichkeit oder Möglichkeit? | Gr9 | zuordnen, luecke, auswahl, richtigfalsch |
+| Kommunikationsoffizierin Osei | Der Bericht an den Systemrat | Gr4 | auswahl, zuordnen, luecke, umschalten, richtigfalsch |
+
+Wer alle sechs erledigt, bekommt bei Dr. Lind das **Grammatikmodul** (ein Herz mehr in Kämpfen).
+
 ---
 
 ## Sb – Satzbau
@@ -285,6 +315,12 @@ muss irgendwo dazwischen ein Komma stehen – außer, die Teile sind mit *und* /
 
 ### Sb6 Bandwurmsätze entwirren *(Stil, später)*
 - Zu lange Schachtelsätze und getrennte Verbteile (Satzklammer) verständlich machen. Ein bekanntes Beispiel aus der Literatur (Mark Twain über die deutsche Sprache) eignet sich als Einstieg im Unterricht, nicht im Spiel.
+
+
+### Sb7 Satzglieder
+- **Regel:** Subjekt (wer oder was?), Prädikat (oft zweiteilig: *hat … geschickt*), Objekte (wen? wem?), Adverbiale (wann? wo? warum? wie?). Ein Satzglied kann viele Wörter haben.
+- **Probe:** Umstellprobe (was zusammenbleibt, ist ein Satzglied), Frageprobe.
+- **Typische Fehler:** Dativ für das Subjekt gehalten (*Mir fehlt der Schlüssel*); Verb im Aussagesatz nicht an Stelle zwei.
 
 ---
 

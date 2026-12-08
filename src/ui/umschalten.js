@@ -83,7 +83,7 @@ export function umschalten(a) {
         knoepfe.forEach((b) => b.classList.add("richtig"));
         return { ok: true, meldung: "" };
       }
-      const meldung = (n === 1 ? "Ein Wort ist noch falsch geschrieben." : `${n} Wörter sind noch falsch geschrieben.`)
+      const meldung = (n === 1 ? "Ein Wort ist noch falsch." : `${n} Wörter sind noch falsch.`)
         + (versuche >= 2 ? " Sie sind rot markiert." : "");
       const regeln = stellen.filter((s, i) => f[i]).map((s) => s.regel ?? a.regel);
       return { ok: false, meldung, regeln: regeln.flat().filter(Boolean) };

@@ -41,6 +41,23 @@ export const AUSSEHEN = {
     kleid: "#3a4458", akzent: "#f0a030", hose: "#262c3a", stiefel: "#14161c",
   },
   // Orthogon: Forschungsgruppe am Tempel (Expeditionskleidung: Khaki, Petrol, Violett)
+  // Sprachlabor auf der Station (Nebenquests)
+  npc_lind: {
+    haut: "#f2d0b4", haare: "#d8d4cc", frisur: "dutt", uniform: true, extra: "skalpell",
+    kleid: "#e8e8ee", akzent: "#7a5ad8", hose: "#3a3a50", stiefel: "#1a1a24",
+  },
+  npc_falk: {
+    haut: "#e8bc98", haare: "#a8642e", frisur: "kurz", uniform: true,
+    kleid: "#26324e", akzent: "#5ad08a", hose: "#1c2438", stiefel: "#14161c",
+  },
+  npc_brandt: {
+    haut: "#d8a47e", haare: "#2a2a2e", frisur: "zopf", uniform: true, extra: "ingenieur",
+    kleid: "#c07028", akzent: "#26324e", hose: "#2e2e38", stiefel: "#1c1c22",
+  },
+  npc_osei: {
+    haut: "#6a422a", haare: "#141214", frisur: "lockig", uniform: true, extra: "funk",
+    kleid: "#26324e", akzent: "#e05a8a", hose: "#1c2438", stiefel: "#14161c",
+  },
   npc_castell: {
     haut: "#d8a47e", haare: "#8a4a2a", frisur: "zopf", uniform: true,
     kleid: "#b08a50", akzent: "#2aa6a0", hose: "#5a4a3a", stiefel: "#2a1e16",

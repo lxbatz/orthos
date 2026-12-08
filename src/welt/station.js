@@ -1,6 +1,8 @@
 // Raumstation Orthos – Kommandodeck (Platzhalter für das Grundgerüst).
 // Kommandantin Vega begrüßt die neue Crew und stellt den Crewausweis aus (Heldenpass).
 // An der Funkkonsole und bei Funkoffizier Tarek gibt es je eine Beispiel-Quest.
+// Nach dem ersten Einsatz öffnet das Sprachlabor: Nebenquests zu Wortarten, Satzgliedern, Tempus,
+// Aktiv und Passiv, Modi und Redewiedergabe (blaue Marker).
 
 import { dialog, frage } from "../ui/fenster.js";
 import { questStarten } from "./quest.js";
@@ -9,9 +11,19 @@ import { bild } from "../ui/bilder.js";
 import { heldenpassFormular } from "../ui/heldenpass.js";
 import { zustand, istErledigt, erledigen, heldSetzen, geben } from "../zustand.js";
 import { FUNKSPRUCH, LOGBUCH } from "../inhalte/station.js";
+import { WORTARTEN, SATZGLIEDER, TEMPUS, PASSIV, MODI, REDEWIEDERGABE } from "../inhalte/sprachlabor.js";
 
 const VEGA = "Kommandantin Vega";
 const TAREK = "Funkoffizier Tarek";
+const LIND = "Dr. Yara Lind";
+const FALK = "Navigator Falk";
+const BRANDT = "Chefingenieurin Brandt";
+const OSEI = "Kommunikationsoffizierin Osei";
+
+/** Die Nebenquests des Sprachlabors (Reihenfolge wie in der Aufgabenliste). */
+export const LABOR_QUESTS = ["station_wortarten", "station_satzglieder", "station_tempus", "station_passiv", "station_modi", "station_redewiedergabe"];
+const laborOffen = (z) => Boolean(z.erledigt.station_ende);
+const laborFertig = (z) => LABOR_QUESTS.every((id) => z.erledigt[id]);
 
 export const RASTER = [
   "##########FFFFFFFFFF##########",
@@ -180,6 +192,124 @@ async function tarek(welt) {
   welt.aktualisieren();
 }
 
+// ---------- Sprachlabor (Nebenquests) ----------
+
+async function laborGesperrt(sprecher, B) {
+  await dialog(sprecher, "Melden Sie sich zuerst bei Kommandantin Vega. Wenn die ersten Funksprüche wieder ankommen, habe ich Zeit für Sie.", B);
+}
+
+/** Startet eine Nebenquest des Sprachlabors und vergibt beim ersten Mal die Belohnung. */
+async function nebenquest(welt, { id, sprecher, bild: B, frageText, ja, spaeter, titel, untertitel, aufgaben, xp, danach }) {
+  const geschafft = await questStarten({
+    sprecher, bild: B, frageText, ja, spaeter,
+    folge: { id, titel: `Nebenquest: ${titel}`, untertitel, aufgaben },
+  });
+  if (!geschafft) return false;
+  if (!istErledigt(id)) {
+    erledigen(id);
+    await belohnung({ xp, grund: `Nebenquest abgeschlossen: ${titel}`, fanfare: true });
+  }
+  if (danach) await dialog(sprecher, danach, B);
+  welt.aktualisieren();
+  if (laborFertig(zustand) && !istErledigt("station_sprachlabor")) {
+    await dialog(LIND, "Ich habe gesehen, dass Sie alle Aufträge im Sprachlabor erledigt haben. Kommen Sie bei mir vorbei – ich habe etwas für Sie.", bild("npc_lind"));
+  }
+  return true;
+}
+
+async function lind(welt) {
+  const B = bild("npc_lind");
+  if (!laborOffen(zustand)) return laborGesperrt(LIND, B);
+  if (laborFertig(zustand) && !istErledigt("station_sprachlabor")) {
+    await dialog(LIND, [
+      "Wortarten, Satzglieder, Tempus, Passiv, Modi und die indirekte Rede – Sie haben das ganze Labor durchgearbeitet.",
+      "Das Rauschen verdreht Sprache nicht zufällig. Es greift dort an, wo Regeln unsicher sind. Wer die Regeln kennt, ist schwerer zu stören.",
+      "Nehmen Sie dieses Grammatikmodul. Es läuft im Hintergrund mit und fängt in Kämpfen einen Treffer ab.",
+    ], B);
+    erledigen("station_sprachlabor");
+    geben("grammatikmodul");
+    welt.aktualisieren();
+    await belohnung({ xp: 50, grund: "Alle Aufträge im Sprachlabor erledigt" });
+    return;
+  }
+  if (!istErledigt("station_wortarten")) {
+    await dialog(LIND, [
+      "Yara Lind, Sprachwissenschaft. Ich untersuche, wie das Rauschen arbeitet.",
+      "Meine Vermutung: Es zerstört nicht wahllos. Es tauscht Wörter derselben Art aus, verschiebt Satzglieder, verbiegt Zeitformen. Um Fehler zu erkennen, muss man also wissen, wie Sprache gebaut ist.",
+      "Die anderen hier helfen mit: Navigator Falk, Chefingenieurin Brandt und Kommunikationsoffizierin Osei. Und das Zeitarchiv an der Ostwand braucht auch jemanden.",
+    ], B);
+  }
+  await nebenquest(welt, {
+    id: "station_wortarten", sprecher: LIND, bild: B,
+    frageText: "Mein Wortscanner sortiert jedes Wort nach seiner Wortart. Er braucht noch Trainingsdaten. Helfen Sie mir?",
+    ja: "Ja, ich helfe beim Scanner", spaeter: "Der Scanner wartet. Er ist geduldiger als ich.",
+    titel: "Der Wortscanner", untertitel: "Sprachlabor · Wortarten", aufgaben: WORTARTEN, xp: 40,
+    danach: "Sehr gut. Der Scanner erkennt jetzt, ob „das“ ein Artikel oder ein Pronomen ist. Das kann längst nicht jedes Programm.",
+  });
+}
+
+async function falk(welt) {
+  const B = bild("npc_falk");
+  if (!laborOffen(zustand)) return laborGesperrt(FALK, B);
+  await nebenquest(welt, {
+    id: "station_satzglieder", sprecher: FALK, bild: B,
+    frageText: "Das Rauschen wirft in meinen Kursanweisungen die Satzglieder durcheinander. Der Navigationscomputer versteht nur noch die Hälfte. Prüfen Sie mit mir die Anweisungen?",
+    ja: "Ja, Kursanweisungen prüfen", spaeter: "Gut, dann fliegen wir eben noch eine Runde im Kreis.",
+    titel: "Die Kursanweisung", untertitel: "Sprachlabor · Satzglieder", aufgaben: SATZGLIEDER, xp: 40,
+    danach: "Subjekt, Prädikat, Objekt, Adverbiale – jetzt weiß der Computer wieder, wer wohin fliegt.",
+  });
+}
+
+async function zeitarchiv(welt) {
+  if (!laborOffen(zustand)) {
+    await dialog("Zeitarchiv", "Zugriff gesperrt. Freigabe durch das Sprachlabor erforderlich.");
+    return;
+  }
+  await nebenquest(welt, {
+    id: "station_tempus", sprecher: "Zeitarchiv", bild: null,
+    frageText: "🗄️ Stationschronik: Zeitformen beschädigt. Datensätze reparieren?",
+    ja: "Ja, Chronik reparieren", spaeter: "Die Chronik bleibt beschädigt. Die Vergangenheit läuft nicht weg.",
+    titel: "Das Zeitarchiv", untertitel: "Sprachlabor · Tempus", aufgaben: TEMPUS, xp: 40,
+  });
+}
+
+async function brandt(welt) {
+  const B = bild("npc_brandt");
+  if (!laborOffen(zustand)) return laborGesperrt(BRANDT, B);
+  await nebenquest(welt, {
+    id: "station_passiv", sprecher: BRANDT, bild: B,
+    frageText: "In einer Wartungsanleitung ist egal, wer die Schraube anzieht – wichtig ist, dass sie angezogen wird. Darum schreiben wir im Passiv. Leider kann das Rauschen kein Passiv. Helfen Sie mir beim Umschreiben?",
+    ja: "Ja, Anleitung umschreiben", spaeter: "Dann wird die Anleitung eben später umgeschrieben. Passiv, Sie verstehen.",
+    titel: "Die Wartungsanleitung", untertitel: "Sprachlabor · Aktiv und Passiv", aufgaben: PASSIV, xp: 40,
+    danach: "Saubere Arbeit. Die Ventile werden geprüft, die Filter werden gereinigt – und niemand muss raten, was zu tun ist.",
+  });
+}
+
+async function osei(welt) {
+  const B = bild("npc_osei");
+  if (!laborOffen(zustand)) return laborGesperrt(OSEI, B);
+  if (!istErledigt("station_modi")) {
+    await nebenquest(welt, {
+      id: "station_modi", sprecher: OSEI, bild: B,
+      frageText: "Ich entscheide, welche Funksprüche als Tatsache, als Befehl oder als Möglichkeit rausgehen. Das Rauschen bringt die Modi durcheinander, und plötzlich klingt eine Bitte wie ein Befehl. Sortieren Sie mit mir?",
+      ja: "Ja, Funksprüche sortieren", spaeter: "Gut. Wenn ich mehr Zeit hätte, würde ich es selbst machen.",
+      titel: "Wirklichkeit oder Möglichkeit?", untertitel: "Sprachlabor · Indikativ, Imperativ, Konjunktiv II", aufgaben: MODI, xp: 40,
+      danach: "Danke. Und jetzt kommt der schwierige Teil: Der Systemrat will einen Bericht über das, was die Kommandantin gesagt hat. Sprechen Sie mich wieder an, wenn Sie bereit sind.",
+    });
+    return;
+  }
+  await nebenquest(welt, {
+    id: "station_redewiedergabe", sprecher: OSEI, bild: B,
+    frageText: "Der Systemrat will wissen, was Kommandantin Vega gesagt hat. Ich darf ihre Worte nicht als Tatsachen hinstellen – ich muss sie wiedergeben. Das heißt: indirekte Rede, Konjunktiv I. Schreiben Sie den Bericht mit mir?",
+    ja: "Ja, den Bericht schreiben", spaeter: "Der Rat wartet. Der Rat wartet immer.",
+    titel: "Der Bericht an den Systemrat", untertitel: "Sprachlabor · Redewiedergabe mit Konjunktiv I", aufgaben: REDEWIEDERGABE, xp: 60,
+    danach: [
+      "Perfekt. Der Rat liest jetzt: Die Kommandantin sagt, die Station sei sicher – nicht: Die Station ist sicher.",
+      "Klingt nach einem kleinen Unterschied. Ist es aber nicht. Wer fremde Worte als eigene Tatsachen ausgibt, verliert schnell das Vertrauen. In der Textanalyse übrigens genauso.",
+    ],
+  });
+}
+
 export default {
   id: "station",
   name: "Station Orthos – Kommandodeck",
@@ -208,6 +338,32 @@ export default {
       hinweis: "Zum Shuttle-Hangar",
       leuchtet: (z) => Boolean(z.erledigt.station_ende),
       marker: (z) => (z.erledigt.station_ende && !z.erledigt.kolonios_start) || (z.erledigt.orthogon_auftrag && !z.erledigt.orthogon_start),
+    },
+    // Sprachlabor: blaue Marker für Nebenquests
+    {
+      id: "lind", art: "npc", name: LIND, bild: "npc_lind", x: 6, y: 14, aktion: lind,
+      hinweis: "Mit Dr. Lind sprechen",
+      marker: (z) => laborOffen(z) && (!z.erledigt.station_wortarten || (laborFertig(z) && !z.erledigt.station_sprachlabor)) && "neben",
+    },
+    {
+      id: "falk", art: "npc", name: FALK, bild: "npc_falk", x: 12, y: 2, aktion: falk,
+      hinweis: "Mit Navigator Falk sprechen",
+      marker: (z) => laborOffen(z) && !z.erledigt.station_satzglieder && "neben",
+    },
+    {
+      id: "zeitarchiv", art: "objekt", name: "Zeitarchiv", bild: "funkkonsole", x: 26, y: 13, breite: 2, aktion: zeitarchiv,
+      hinweis: "Zeitarchiv öffnen",
+      marker: (z) => laborOffen(z) && !z.erledigt.station_tempus && "neben",
+    },
+    {
+      id: "brandt", art: "npc", name: BRANDT, bild: "npc_brandt", x: 23, y: 15, aktion: brandt,
+      hinweis: "Mit Chefingenieurin Brandt sprechen",
+      marker: (z) => laborOffen(z) && !z.erledigt.station_passiv && "neben",
+    },
+    {
+      id: "osei", art: "npc", name: OSEI, bild: "npc_osei", x: 9, y: 8, aktion: osei,
+      hinweis: "Mit Kommunikationsoffizierin Osei sprechen",
+      marker: (z) => laborOffen(z) && !z.erledigt.station_redewiedergabe && "neben",
     },
   ],
 };

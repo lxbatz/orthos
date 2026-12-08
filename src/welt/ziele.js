@@ -1,6 +1,10 @@
 // Aufgabenliste (Fenster „Aufgaben“): Was ist erledigt, was kommt als Nächstes?
 
 export function ziele(z) {
+  return [...hauptziele(z), ...nebenziele(z)];
+}
+
+function hauptziele(z) {
   const e = (id) => Boolean(z.erledigt[id]);
   const liste = [
     { text: "Melde dich bei Kommandantin Vega und füll deinen Crewausweis aus.", erledigt: e("station_ausweis") },
@@ -46,6 +50,24 @@ export function ziele(z) {
   for (const [id, text] of orthogon) {
     liste.push({ text, erledigt: e(id) });
     if (!e(id)) break;
+  }
+  return liste;
+}
+
+// Nebenquests im Sprachlabor der Station (nach dem ersten Einsatz)
+function nebenziele(z) {
+  const e = (id) => Boolean(z.erledigt[id]);
+  if (!e("station_ende")) return [];
+  const liste = [
+    ["station_wortarten", "Nebenquest: Trainiere Dr. Linds Wortscanner (Wortarten, Südwesten)."],
+    ["station_satzglieder", "Nebenquest: Prüfe Navigator Falks Kursanweisungen (Satzglieder, am Fenster)."],
+    ["station_tempus", "Nebenquest: Repariere die Chronik im Zeitarchiv (Tempus, Südosten)."],
+    ["station_passiv", "Nebenquest: Schreib Chefingenieurin Brandts Wartungsanleitung um (Passiv, Südosten)."],
+    ["station_modi", "Nebenquest: Sortiere Oseis Funksprüche (Modi, Westen)."],
+  ].map(([id, text]) => ({ text, erledigt: e(id) }));
+  if (e("station_modi")) liste.push({ text: "Nebenquest: Schreib mit Osei den Bericht an den Systemrat (indirekte Rede).", erledigt: e("station_redewiedergabe") });
+  if (["station_wortarten", "station_satzglieder", "station_tempus", "station_passiv", "station_modi", "station_redewiedergabe"].every(e)) {
+    liste.push({ text: "Nebenquest: Hol dir bei Dr. Lind deine Belohnung ab.", erledigt: e("station_sprachlabor") });
   }
   return liste;
 }
