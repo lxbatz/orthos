@@ -40,6 +40,19 @@ export const AUSSEHEN = {
     haut: "#e2b48c", haare: "#3a2a1e", frisur: "kurz", bart: "kurz", bartfarbe: "#3a2a1e", uniform: true, extra: "funk",
     kleid: "#3a4458", akzent: "#f0a030", hose: "#262c3a", stiefel: "#14161c",
   },
+  // Orthogon: Forschungsgruppe am Tempel (Expeditionskleidung: Khaki, Petrol, Violett)
+  npc_castell: {
+    haut: "#d8a47e", haare: "#8a4a2a", frisur: "zopf", uniform: true,
+    kleid: "#b08a50", akzent: "#2aa6a0", hose: "#5a4a3a", stiefel: "#2a1e16",
+  },
+  npc_paulsen: {
+    haut: "#f0c8a8", haare: "#e4dcd0", frisur: "kurz", bart: "kurz", bartfarbe: "#d8d0c4", uniform: true, extra: "ingenieur",
+    kleid: "#2a7a8a", akzent: "#f2c14e", hose: "#2a3440", stiefel: "#16181e",
+  },
+  npc_nakamura: {
+    haut: "#e8c4a0", haare: "#1a1a22", frisur: "dutt", uniform: true,
+    kleid: "#5b3f8c", akzent: "#f2c14e", hose: "#2a2238", stiefel: "#16141e",
+  },
   // Kolonios-Gürtel: Bergbaukolonie und Forschungsposten (Overall-Farben der Kolonie: Ocker und Grau)
   npc_moreno: {
     haut: "#e8bc96", haare: "#d8dce4", frisur: "irokese", uniform: true,

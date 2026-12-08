@@ -21,6 +21,9 @@ export const PORTRAITS = {
   npc_sorell: { hintergrund: "#22183a", augen: "#6a3a9a", ausdruck: "weise", szene: "weltall", himmel: "#160f28", planet: "#b48aff", licht: { farbe: "#c8a8ff", seite: -1 } },
   npc_kade: { hintergrund: "#14302a", augen: "#2a4a1a", ausdruck: "froh", szene: "weltall", himmel: "#0c2420", planet: "#7aff9a", licht: { farbe: "#a0ffb0", seite: 1 } },
   boss_rauschkern: { hintergrund: "#100810", kern: true },
+  npc_castell: { hintergrund: "#4a2c5a", augen: "#3a6a4a", ausdruck: "neugierig", szene: "weltall", himmel: "#4a2c7a", planet: "#f2a65a", licht: { farbe: "#ffb880", seite: 1 } },
+  npc_paulsen: { hintergrund: "#1a3a40", augen: "#3a5a7a", ausdruck: "froh", szene: "weltall", himmel: "#2a2060", planet: "#2aa6a0", licht: { farbe: "#9af0e8", seite: -1 } },
+  npc_nakamura: { hintergrund: "#2a1e40", augen: "#2a1e12", ausdruck: "weise", szene: "weltall", himmel: "#1c1650", planet: "#f2c14e", licht: { farbe: "#ffd890", seite: 1 } },
   boss_torwaechter: { hintergrund: "#1e1a30", szene: "runen", waechter: {} },
   // Wächter der Inseln der Stimmen (gleiche Gestalt, andere Farben)
   boss_kopist: { hintergrund: "#14222c", szene: "runen", waechter: { stein: "#5a6c7e", dunkel: "#34424e", glut: "#d0fbff", rune: "#58d8f0" } },

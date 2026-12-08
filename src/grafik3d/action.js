@@ -23,12 +23,15 @@ export const ARTEN = {
     worte: ["Krrrz!", "Bzzzt!", "Störung!", "Signal weg!", "Mein Sensor!"], ende: ["Akku leer …", "Ich schalte mich ab."] },
   kommafresser: { name: "Kommafresser", lp: 3, tempo: 3.0, blick: 6.5, groesse: 1.6,
     worte: ["Mampf!", "Gib mir Kommas!", "Au!", "Meine Beine!", "Knirsch!"], ende: ["Ich suche woanders Kommas.", "Mir ist schlecht."] },
+  kippquader: { name: "Kippquader", lp: 3, tempo: 2.8, blick: 6.5, groesse: 1.5, huepfen: true,
+    worte: ["Schief!", "Kipp!", "Bonk!", "Nicht gerade!", "Krrk!"], ende: ["Neunzig Grad … endlich.", "Ich steh wieder gerade."] },
 };
 
 /** Welche Gegner wo leben: Karte -> [Art, Anzahl] */
 export const GEGNER_PRO_KARTE = {
   // Auf der Station gibt es keine Gegner. Mehrere Arten: [["art1", "art2"], Anzahl] – jeder neue Gegner wird zufällig gewählt.
   kolonios: [["stoersonde", "kommafresser"], 6],
+  orthogon: [["kippquader", "stoersonde"], 6],
 };
 
 const WIEDERKOMMEN = 35;      // Sekunden, bis ein besiegter Gegner neu erscheint
@@ -95,6 +98,19 @@ function modellBauen(art) {
       for (const s of [-1, 1]) teil(k, KEGEL, "#e8e0d0", [s * 0.05, 0.27, 0.33], [0.015, 0.04, 0.015], [Math.PI, 0, 0]);
       augen(k, 0.38, 0.28, 0.08, 0.035, "#ffd040");
       for (let i = 0; i < 3; i++) for (const s of [-1, 1]) beine.push(teil(k, ZYL, "#3a3442", [s * 0.27, 0.12, 0.16 - i * 0.16], [0.02, 0.3, 0.02], [0, 0, s * 0.9]));
+      break;
+    }
+    case "kippquader": {
+      // Verkippter Steinwürfel mit bemalten Seiten, einem flackernden Auge und zwei kurzen Füßen
+      const w = new THREE.Group();
+      w.rotation.set(0.32, 0.4, 0.28);
+      w.position.y = 0.42;
+      k.add(w);
+      teil(w, new THREE.BoxGeometry(1, 1, 1), "#c8402e", [0, 0, 0], [0.5, 0.5, 0.5]);
+      teil(w, new THREE.BoxGeometry(1, 1, 1), "#f2c14e", [0, 0.26, 0], [0.52, 0.04, 0.52]);
+      teil(w, new THREE.BoxGeometry(1, 1, 1), "#1f4e9a", [0, -0.12, 0], [0.52, 0.08, 0.52]);
+      teil(w, new THREE.BoxGeometry(1, 1, 1), "#ff3a6a", [0, 0.05, 0.26], [0.22, 0.08, 0.02], [0, 0, 0], { leucht: "#ff2050" });
+      for (const s of [-1, 1]) beine.push(teil(k, new THREE.BoxGeometry(1, 1, 1), "#3a3442", [s * 0.14, 0.1, 0], [0.12, 0.2, 0.16]));
       break;
     }
   }

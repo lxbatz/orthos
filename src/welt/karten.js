@@ -1,9 +1,10 @@
 import station from "./station.js";
 import kolonios from "./kolonios.js";
+import orthogon from "./orthogon.js";
 import { STELLEN, TEXTE_OBJEKTE } from "../inhalte/stellen.js";
 import { betrachten } from "./stellen.js";
 
-export const KARTEN = { station, kolonios };
+export const KARTEN = { station, kolonios, orthogon };
 
 // Stellen zum Ansehen (inhalte/stellen.js): Texte für Objekte ohne eigene Aufgabe und unsichtbare Stellen auf der Deko
 for (const [id, karte] of Object.entries(KARTEN)) {

@@ -532,7 +532,7 @@ function laserBrueckeBauen(o, animationen) {
 }
 
 /** Raumfähre auf dem Landeplatz: Rumpf, Cockpit, Flügel und leuchtende Triebwerke. */
-function shuttleBauen(animationen) {
+export function shuttleBauen(animationen) {
   const g = new THREE.Group();
   const t = new Teile();
   const rumpf = "#c8ccd8", dunkel = "#3a3e48", akzent = "#38c8e0";
