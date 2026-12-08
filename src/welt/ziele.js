@@ -51,6 +51,26 @@ function hauptziele(z) {
     liste.push({ text, erledigt: e(id) });
     if (!e(id)) return liste;
   }
+  // Organon: der lebende Planet
+  const organon = [
+    ["organon_auftrag", "Hol dir bei Kommandantin Vega den nächsten Auftrag."],
+    ["organon_start", "Flieg mit dem Shuttle nach Organon (Luftschleuse an der Südwand)."],
+    ["organon_proben", "Korrigiere Dr. Haddads Probenberichte (Atemhöhle, Lager)."],
+    ["organon_knochen", "Prüfe Dr. Wilks Labortagebuch (Knochenhalle)."],
+    ["organon_gelenke", "Repariere das Kugelgelenk (Knochenhalle, Osten)."],
+    ["organon_muskel", "Korrigiere Ines Carvalhos Messberichte (Muskelstränge)."],
+    ["organon_reflex", "Bring den Reflexbogen in den Takt (Muskelstränge)."],
+    ["organon_nerven", "Prüfe Dr. Bergs Signalprotokolle (Nervenbahnen)."],
+    ["organon_synapse", "Repariere die Synapse (Nervenbahnen, Osten)."],
+    ["organon_wirbel", "Korrigiere VITAs Behandlungsprotokoll (Wirbelsäule)."],
+    ["organon_diktat", "Schreib die Nachricht des Signalknotens mit (Wirbelsäule, Norden)."],
+    ["organon_boss", "Löse den Parasiten Malformis vom Herz."],
+    ["organon_bericht", "Flieg zurück zur Station und erstatte Kommandantin Vega Bericht."],
+  ];
+  for (const [id, text] of organon) {
+    liste.push({ text, erledigt: e(id) });
+    if (!e(id)) return liste;
+  }
   // Das Finale: Echo
   const echo = [
     ["echo_auftrag", "Hol dir bei Kommandantin Vega den letzten Auftrag."],

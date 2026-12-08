@@ -36,6 +36,13 @@ export const PORTRAITS = {
   npc_castell: { hintergrund: "#4a2c5a", augen: "#3a6a4a", ausdruck: "neugierig", szene: "weltall", himmel: "#4a2c7a", planet: "#f2a65a", licht: { farbe: "#ffb880", seite: 1 } },
   npc_paulsen: { hintergrund: "#1a3a40", augen: "#3a5a7a", ausdruck: "froh", szene: "weltall", himmel: "#2a2060", planet: "#2aa6a0", licht: { farbe: "#9af0e8", seite: -1 } },
   npc_nakamura: { hintergrund: "#2a1e40", augen: "#2a1e12", ausdruck: "weise", szene: "weltall", himmel: "#1c1650", planet: "#f2c14e", licht: { farbe: "#ffd890", seite: 1 } },
+  // Organon: Forschungsgruppe im lebenden Planeten, VITA und der Parasit Malformis
+  npc_haddad: { hintergrund: "#3a141c", augen: "#2a1a10", ausdruck: "neugierig", szene: "weltall", himmel: "#2a0a14", planet: "#c8384a", licht: { farbe: "#ff9aa8", seite: -1 } },
+  npc_wilk: { hintergrund: "#3a2a20", augen: "#3a5a7a", ausdruck: "froh", szene: "weltall", himmel: "#2a1410", planet: "#e6d8be", licht: { farbe: "#ffd8b0", seite: 1 } },
+  npc_carvalho: { hintergrund: "#3a1018", augen: "#2a1a10", ausdruck: "mutig", szene: "weltall", himmel: "#2a080e", planet: "#d04048", licht: { farbe: "#ff8a8a", seite: 1 } },
+  npc_berg: { hintergrund: "#221a3a", augen: "#3a6a9a", ausdruck: "weise", szene: "weltall", himmel: "#140e2a", planet: "#b48aff", licht: { farbe: "#a8e8ff", seite: -1 } },
+  npc_vita: { hintergrund: "#2a1a22", vita: true },
+  boss_malformis: { hintergrund: "#1a1a08", malformis: true },
   boss_torwaechter: { hintergrund: "#1e1a30", szene: "runen", waechter: {} },
   // Wächter der Inseln der Stimmen (gleiche Gestalt, andere Farben)
   boss_kopist: { hintergrund: "#14222c", szene: "runen", waechter: { stein: "#5a6c7e", dunkel: "#34424e", glut: "#d0fbff", rune: "#58d8f0" } },
@@ -770,6 +777,52 @@ function median(b, p) {
   }
 }
 
+/** VITA: weiße Sanitätsdrohne mit grünem Visier vor rotem Gewebe. */
+function vitaDrohne(b, p) {
+  b.verlauf(0, 0, G, G, R5(p.hintergrund), { dither: 0.8 });
+  // Gewebe mit Adern im Hintergrund
+  b.rect(0, 46, G, 18, "#7a1a2a");
+  for (let i = 0; i < 6; i++) b.linie(Math.floor(hash(i, 1, 71) * G), 46, Math.floor(hash(i, 2, 71) * G), 63, "#c8384a");
+  const f = new Bild(G, G);
+  const weiss = R5("#eef2f4");
+  // Körper: liegende Kapsel
+  f.fuelle(0, 0, G - 1, G - 1, (x, y) => ((x - 32) / 24) ** 2 + ((y - 34) / 14) ** 2 < 1, (x, y) => (y < 28 ? weiss[4] : y < 40 ? weiss[3] : weiss[1]));
+  // Visier
+  f.rect(14, 28, 36, 7, "#14181e");
+  f.rect(16, 30, 32, 2, "#5af0a0"); f.rect(18, 31, 28, 1, "#c8ffe0");
+  // Rotoren seitlich
+  for (const x of [4, 54]) { f.rect(x, 30, 6, 10, "#8a9aa8"); f.rect(x - 1, 29, 8, 2, "#3a4450"); }
+  // Scannerring unten
+  f.rect(20, 46, 24, 2, "#5af0a0");
+  for (let y = 48; y < 60; y++) for (let x = 32 - (y - 46); x <= 32 + (y - 46); x++) if ((x + y) % 3 === 0) f.set(x, y, "#5af0a0");
+  f.umriss(null, { staerke: 0.35 });
+  b.ueber(f);
+}
+
+/** Malformis: eine kranke, knollige Masse mit vielen Augen. */
+function malformis(b, p) {
+  b.verlauf(0, 0, G, G, R5(p.hintergrund), { dither: 0.9 });
+  for (let i = 0; i < 20; i++) b.set(Math.floor(hash(i, 1, 81) * G), Math.floor(hash(i, 2, 81) * G), i % 2 ? "#4a5a14" : "#6a3a8a");
+  const f = new Bild(G, G);
+  const knollen = [[32, 34, 20, "#8a9a34"], [16, 22, 10, "#6a3a8a"], [48, 20, 11, "#7a8a2e"], [14, 48, 9, "#7a8a2e"], [50, 48, 10, "#6a3a8a"], [32, 12, 8, "#8a9a34"]];
+  for (const [cx, cy, r, farbe] of knollen) {
+    const ton = R5(farbe);
+    f.fuelle(0, 0, G - 1, G - 1, (x, y) => Math.hypot(x - cx, y - cy) < r, (x, y) => {
+      const t = Math.hypot(x - cx + r * 0.3, y - cy + r * 0.3) / r;
+      return t < 0.5 ? ton[4] : t < 0.9 ? ton[3] : ton[1];
+    });
+  }
+  // Augen
+  for (const [x, y, r] of [[26, 30, 5], [40, 32, 4], [33, 42, 3], [17, 21, 3], [49, 19, 3], [50, 47, 2]]) {
+    f.fuelle(0, 0, G - 1, G - 1, (px, py) => Math.hypot(px - x, py - y) < r, () => "#f2f0c8");
+    f.fuelle(0, 0, G - 1, G - 1, (px, py) => Math.hypot(px - x - 1, py - y) < r * 0.45, () => "#14080a");
+  }
+  // Pusteln
+  for (let i = 0; i < 9; i++) f.set(10 + Math.floor(hash(i, 3, 83) * 44), 8 + Math.floor(hash(i, 4, 83) * 48), "#e8f070");
+  f.umriss(null, { staerke: 0.3 });
+  b.ueber(f);
+}
+
 /** Der Drachenrichter: Kopf im Dreiviertelprofil nach rechts, wie in der Konzeptzeichnung. */
 function drachenrichter(b, p) {
   // Hintergrund: dunkle Glut mit Funken
@@ -951,6 +1004,8 @@ export function portraitBild(schluessel, eigen = null) {
   if (p?.lot) { lotRoboter(b, p); return b; }
   if (p?.obliquus) { obliquus(b, p); return b; }
   if (p?.median) { median(b, p); return b; }
+  if (p?.vita) { vitaDrohne(b, p); return b; }
+  if (p?.malformis) { malformis(b, p); return b; }
   if (p?.drache) { drachenrichter(b, p); return b; }
   if (p?.werwolf) { werwolf(b, p); return b; }
   if (p?.troll) { schweigekoenig(b, p); return b; }

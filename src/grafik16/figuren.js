@@ -40,6 +40,23 @@ export const AUSSEHEN = {
     haut: "#e2b48c", haare: "#3a2a1e", frisur: "kurz", bart: "kurz", bartfarbe: "#3a2a1e", uniform: true, extra: "funk",
     kleid: "#3a4458", akzent: "#f0a030", hose: "#262c3a", stiefel: "#14161c",
   },
+  // Organon: Forschungsgruppe im lebenden Planeten (Laborkleidung: Weiß, Bordeaux, Petrol)
+  npc_haddad: {
+    haut: "#b88660", haare: "#1e1614", frisur: "lang", uniform: true, extra: "skalpell",
+    kleid: "#ecebe6", akzent: "#a8283a", hose: "#2e2a34", stiefel: "#1a161c",
+  },
+  npc_wilk: {
+    haut: "#f0caa8", haare: "#c8b08a", frisur: "kurz", bart: "kurz", bartfarbe: "#b89a72", uniform: true,
+    kleid: "#c8b48a", akzent: "#7a2030", hose: "#4a4034", stiefel: "#241c16",
+  },
+  npc_carvalho: {
+    haut: "#c8946a", haare: "#3a2216", frisur: "zopf", uniform: true, extra: "ingenieur",
+    kleid: "#a8283a", akzent: "#2aa6a0", hose: "#2a2430", stiefel: "#16141a",
+  },
+  npc_berg: {
+    haut: "#f4d8c4", haare: "#e8d8a8", frisur: "dutt", uniform: true, extra: "funk",
+    kleid: "#3a2a5a", akzent: "#a8e8ff", hose: "#22203a", stiefel: "#14141c",
+  },
   // Orthogon: Forschungsgruppe am Tempel (Expeditionskleidung: Khaki, Petrol, Violett)
   // Sprachlabor auf der Station (Nebenquests)
   npc_lind: {

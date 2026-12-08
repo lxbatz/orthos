@@ -25,6 +25,8 @@ export const ARTEN = {
     worte: ["Mampf!", "Gib mir Kommas!", "Au!", "Meine Beine!", "Knirsch!"], ende: ["Ich suche woanders Kommas.", "Mir ist schlecht."] },
   kippquader: { name: "Kippquader", lp: 3, tempo: 2.8, blick: 6.5, groesse: 1.5, huepfen: true,
     worte: ["Schief!", "Kipp!", "Bonk!", "Nicht gerade!", "Krrk!"], ende: ["Neunzig Grad … endlich.", "Ich steh wieder gerade."] },
+  wucherling: { name: "Wucherling", lp: 3, tempo: 2.9, blick: 6.5, groesse: 1.5, huepfen: true,
+    worte: ["Blubb!", "Wegen dem!", "Glibber!", "Er frägt!", "Quietsch!"], ende: ["Ich schrumpfe …", "Plopp."] },
 };
 
 /** Welche Gegner wo leben: Karte -> [Art, Anzahl] */
@@ -32,6 +34,7 @@ export const GEGNER_PRO_KARTE = {
   // Auf der Station gibt es keine Gegner. Mehrere Arten: [["art1", "art2"], Anzahl] – jeder neue Gegner wird zufällig gewählt.
   kolonios: [["stoersonde", "kommafresser"], 6],
   orthogon: [["kippquader", "stoersonde"], 6],
+  organon: [["wucherling", "stoersonde"], 6],
   echo: [["stoersonde", "kommafresser", "kippquader"], 6],
 };
 
@@ -112,6 +115,17 @@ function modellBauen(art) {
       teil(w, new THREE.BoxGeometry(1, 1, 1), "#1f4e9a", [0, -0.12, 0], [0.52, 0.08, 0.52]);
       teil(w, new THREE.BoxGeometry(1, 1, 1), "#ff3a6a", [0, 0.05, 0.26], [0.22, 0.08, 0.02], [0, 0, 0], { leucht: "#ff2050" });
       for (const s of [-1, 1]) beine.push(teil(k, new THREE.BoxGeometry(1, 1, 1), "#3a3442", [s * 0.14, 0.1, 0], [0.12, 0.2, 0.16]));
+      break;
+    }
+    case "wucherling": {
+      // Hüpfende Knolle aus krankem Gewebe: grünlich, violette Flecken, ein großes gelbes Auge
+      teil(k, KUGEL, "#8a9a34", [0, 0.3, 0], [0.32, 0.27, 0.3]);
+      for (const [x, y, z, r] of [[0.18, 0.42, -0.1, 0.1], [-0.2, 0.36, -0.06, 0.12], [0.05, 0.52, -0.16, 0.09]]) teil(k, KUGEL, "#6a3a8a", [x, y, z], [r, r, r]);
+      for (const [x, y, z] of [[0.24, 0.24, 0.12], [-0.22, 0.2, 0.16], [0.1, 0.5, 0.08]]) teil(k, KUGEL, "#e8f070", [x, y, z], [0.03, 0.03, 0.03], [0, 0, 0], { leucht: "#d8e040" });
+      teil(k, KUGEL, "#f2f0a0", [0, 0.4, 0.22], [0.11, 0.11, 0.08], [0, 0, 0], { glanz: true });
+      teil(k, KUGEL, "#1a1018", [0, 0.4, 0.29], [0.05, 0.06, 0.03]);
+      teil(k, KUGEL, "#2a1a10", [0, 0.2, 0.27], [0.1, 0.04, 0.03]);
+      for (const s of [-1, 1]) beine.push(teil(k, KUGEL, "#7a8a2e", [s * 0.18, 0.06, 0.04], [0.1, 0.06, 0.12]));
       break;
     }
   }

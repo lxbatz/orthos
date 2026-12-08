@@ -21,6 +21,8 @@ const INTRO = [
   ["kolonios", (s) => { const z = 190 - Math.min(s, 40) * 3; return { pos: V(64 + Math.sin(s * 0.12) * 18, 32, z), blick: V(64, 0, z - 50) }; }],
   // Orthogon: Anflug auf den Tempel, die Terrassen hinauf
   ["orthogon", (s) => { const k = Math.min(s, 40); return { pos: V(52 + Math.sin(s * 0.09) * 16, 30 - k * 0.25, 222 - k * 2.6), blick: V(52, 9, 30) }; }],
+  // Organon: durch die Wirbelsäule auf das pulsierende Herz zu
+  ["organon", (s) => { const k = Math.min(s, 30); return { pos: V(65 + Math.sin(s * 0.1) * 4, 7, 96 - k * 1.6), blick: V(64, 6, 20) }; }],
   // Das Rauschen: der Rauschkern auf dem Ausrufezeichen
   ["kolonios", (s) => ({ pos: V(64 + Math.sin(s * 0.16) * 20, 14, 20 + Math.cos(s * 0.16) * 20), blick: V(64, 4, 18) })],
   // Zurück zur Station: Kommandantin Vega wartet

@@ -244,6 +244,30 @@ export const REGELN = {
     probe: "Gelenkwort wählen, Verb ans Ende, Komma setzen.",
     beispiel: "Die Sperre fällt. Die Instanz ist abgeschaltet. → Die Sperre fällt, sobald die Instanz abgeschaltet ist.",
   },
+  Gr5: {
+    titel: "Kongruenz: Subjekt und Verb",
+    regel: "Das gebeugte Verb richtet sich in Person und Zahl nach dem Subjekt – nicht nach dem Wort, das zufällig davor steht. Zwei Subjekte mit „und“ → Plural. „jeder“, „einer“, „das Team“ → Singular. Aufpassen bei seit (Zeit) und seid (ihr seid).",
+    probe: "Wer oder was tut etwas? Dieses Wort ist das Subjekt. Steht es hinter dem Verb, zuerst suchen, dann anpassen.",
+    beispiel: "Die Daten der letzten Messung zeigen ein Muster. Im Labor arbeiten drei Assistenten.",
+  },
+  Gr10: {
+    titel: "Deklination: Endungen",
+    regel: "Artikel, Adjektiv und Nomen passen ihre Endung an Fall, Zahl und Geschlecht an. Nach dem bestimmten Artikel endet das Adjektiv auf -e oder -en (mit dem neuen Scanner), nach „ein“ oder ohne Artikel zeigt das Adjektiv den Fall (ein neuer Scanner, in frischem Wasser). Nomen wie Kollege, Kunde, Patient, Praktikant, Assistent, Herr bekommen außer im Nominativ Singular -(e)n.",
+    probe: "Den Fall bestimmen (wer? wessen? wem? wen?) und die ganze Wortgruppe prüfen: Artikel – Adjektiv – Nomen.",
+    beispiel: "Wir danken dem neuen Kollegen. Das ist das Messgerät des Assistenten.",
+  },
+  Gr11: {
+    titel: "Bezug: Pronomen und Relativpronomen",
+    regel: "Das Relativpronomen richtet sich in Geschlecht und Zahl nach seinem Bezugswort, im Fall nach seiner Rolle im Relativsatz (der Patient, dessen …; die Kunden, denen …). Nach alles, nichts, das Einzige und Superlativen steht „was“. „wo“ nur für Orte. Ein Pronomen muss eindeutig auf ein Wort zeigen.",
+    probe: "Pfeil vom Pronomen zum Bezugswort ziehen: Passt es? Gibt es zwei mögliche Ziele, den Satz umbauen.",
+    beispiel: "Das Team, das die Messung leitet, schickt alles, was es findet, an die Ärztin, deren Labor im Osten liegt.",
+  },
+  Sb8: {
+    titel: "Satzklammer und vollständige Sätze",
+    regel: "Zweiteilige Prädikate bilden eine Klammer: Das gebeugte Verb steht an zweiter Stelle, der zweite Teil (Partizip, Infinitiv, Vorsilbe) am Ende. Ein vollständiger Satz braucht ein Subjekt und ein gebeugtes Verb; ein Nebensatz allein ist kein Satz. Nach „Der Grund ist …“ folgt ein dass-Satz, kein weil-Satz.",
+    probe: "Verb an Stelle zwei? Zweiter Teil am Ende? Kann der Satz allein stehen?",
+    beispiel: "Wir haben gestern drei Wucherungen entfernt. Der Grund ist, dass der Puls zu hoch war.",
+  },
 };
 
 /** Liefert die Regelkarten zu einer Kennung oder Liste von Kennungen (unbekannte werden übersprungen). */

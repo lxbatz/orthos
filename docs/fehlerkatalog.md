@@ -249,8 +249,10 @@ MEDIAN ersetzt jede Form durch die *häufigste* – so werden typische Fehler (*
 - **Typische Fehler:** Indikativ in der indirekten Rede in Textanalysen; *würde* nach *wenn* doppelt (*wenn ich würde …*).
 - **Abitur-Bezug:** Wiedergabe von Positionen in Textanalyse und Erörterung.
 
-### Gr5 Kongruenz und Bezug *(aus den Materialien noch nicht abgedeckt – bei Bedarf ergänzen)*
-- Subjekt und Prädikat im Numerus (*Eine Reihe von Fehlern wurde gefunden*), Bezug von Pronomen, *seit/seid*, *wider/wieder*.
+### Gr5 Kongruenz: Subjekt und Verb
+- **Regel:** Das gebeugte Verb richtet sich in Person und Zahl nach dem Subjekt, nicht nach dem Wort davor. Zwei Subjekte mit *und* → Plural; *jeder*, *das Team* → Singular. Dazu *seit* (Zeit) und *seid* (*ihr seid*).
+- **Probe:** Subjekt suchen (wer oder was?), auch wenn es hinter dem Verb steht.
+- **Typische Fehler:** *Die Daten der Messung zeigt …*; *Im Labor arbeitet drei Assistenten*; *Das Team haben …*.
 
 ### Gr6 Wortarten
 - **Regel:** Veränderbar: Nomen (Artikel), Verb (konjugierbar), Adjektiv (steigerbar), Artikel, Pronomen. Unveränderbar: Adverb (*morgen, deshalb*), Präposition (*auf, wegen*), Konjunktion (*und, denn*), Subjunktion (*weil, dass* – Verb am Ende).
@@ -268,6 +270,31 @@ MEDIAN ersetzt jede Form durch die *häufigste* – so werden typische Fehler (*
 ### Gr9 Modi: Indikativ, Imperativ, Konjunktiv II
 - **Regel:** Indikativ = Wirklichkeit, Imperativ = Aufforderung, Konjunktiv II = Unwirkliches, Wunsch, Höflichkeit. Eigene Formen bei *haben, sein*, Modalverben und vielen starken Verben (*käme, wüsste*), sonst *würde*-Form.
 - **Typische Fehler:** *wenn ich … haben würde, würde ich …* (doppeltes *würde*).
+
+### Gr10 Deklination: Endungen
+- **Regel:** Artikel, Adjektiv und Nomen passen ihre Endung an Fall, Zahl und Geschlecht an. Nach *der/die/das* endet das Adjektiv auf *-e/-en*, nach *ein* oder ohne Artikel zeigt das Adjektiv den Fall. n-Deklination: *dem Kollegen, des Patienten, den Kunden*.
+- **Probe:** Fall bestimmen und die ganze Wortgruppe prüfen: Artikel – Adjektiv – Nomen.
+- **Typische Fehler:** *mit dem neue Scanner*, *dem Kollege*, *dem Patient sein Befund* statt *der Befund des Patienten*.
+
+### Gr11 Bezug: Pronomen und Relativpronomen
+- **Regel:** Das Relativpronomen richtet sich in Geschlecht und Zahl nach dem Bezugswort, im Fall nach seiner Rolle im Relativsatz (*die Kunden, denen …*; *die Ärztin, deren …*). Nach *alles, nichts, das Einzige* steht *was*; *wo* nur für Orte.
+- **Probe:** Pfeil vom Pronomen zum Bezugswort ziehen. Gibt es zwei mögliche Ziele, den Satz umbauen.
+- **Typische Fehler:** *alles, das …*; *die Kunden, die wir geholfen haben*; *der Moment, wo …*; unklares *er* bei zwei Personen.
+
+**Organon** (`src/inhalte/organon.js`, der lebende Planet der Grammatik). Satzbau und Bezug sind hier mit eingebaut, eine eigene Satzbau-Welt gibt es nicht.
+
+| Ort | Quest | Regeln | Typen |
+|---|---|---|---|
+| Atemhöhle | Dr. Selma Haddad: Die Probenberichte | Gr1 | umschalten, auswahl, luecke, richtigfalsch |
+| Knochenhalle | Dr. Tomasz Wilk: Das Labortagebuch | Gr10 | umschalten, auswahl, luecke, richtigfalsch |
+| Knochenhalle | Das Kugelgelenk | Gr2 | umschalten, zuordnen, auswahl, luecke, richtigfalsch |
+| Muskelstränge | Ines Carvalho: Die Messberichte | Gr3 | umschalten, zuordnen, auswahl, luecke, richtigfalsch |
+| Muskelstränge | Der Reflexbogen | Gr7, Gr3, Gr9, Gr4 | umschalten, zuordnen, auswahl, luecke, richtigfalsch |
+| Nervenbahnen | Dr. Linnea Berg: Die Signalprotokolle | Gr5 | umschalten, auswahl, luecke, richtigfalsch |
+| Nervenbahnen | Die Synapse | Gr11 | umschalten, auswahl, luecke, richtigfalsch |
+| Wirbelsäule | VITA: Das Behandlungsprotokoll | Sb1, Sb2, Sb5, Sb8 | ordnen, auswahl, richtigfalsch |
+| Wirbelsäule | Signalknoten: Das Nervensignal | gemischt | diktat (alles) |
+| Herzkammer | Endgegner: Malformis | Gr und Sb gemischt | Bosskampf (11 Fragen) |
 
 **Sprachlabor** (`src/inhalte/sprachlabor.js`, Nebenquests auf der Station nach dem ersten Einsatz, blaue Marker):
 
@@ -332,6 +359,10 @@ Wer alle sechs erledigt, bekommt bei Dr. Lind das **Grammatikmodul** (ein Herz m
 - **Regel:** Subjekt (wer oder was?), Prädikat (oft zweiteilig: *hat … geschickt*), Objekte (wen? wem?), Adverbiale (wann? wo? warum? wie?). Ein Satzglied kann viele Wörter haben.
 - **Probe:** Umstellprobe (was zusammenbleibt, ist ein Satzglied), Frageprobe.
 - **Typische Fehler:** Dativ für das Subjekt gehalten (*Mir fehlt der Schlüssel*); Verb im Aussagesatz nicht an Stelle zwei.
+
+### Sb8 Satzklammer und vollständige Sätze
+- **Regel:** Zweiteilige Prädikate bilden eine Klammer: gebeugtes Verb an Stelle zwei, der zweite Teil (Partizip, Infinitiv, Vorsilbe) am Ende. Ein vollständiger Satz braucht Subjekt und gebeugtes Verb; ein Nebensatz allein ist kein Satz. Nach *Der Grund ist, …* folgt ein *dass*-Satz.
+- **Typische Fehler:** *Wir haben entfernt gestern drei Proben*; *Weil der Puls zu hoch war.* als eigener Satz; *Der Grund ist, weil …*.
 
 ---
 

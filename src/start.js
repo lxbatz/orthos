@@ -44,6 +44,7 @@ export const PROLOG = [
   "Im Jahr 2387 liegt am Rand der Galaxis das Orthos-System. Auf der Raumstation Orthos laufen alle Funksprüche zusammen, und hier gilt eine einfache Regel: Nur eine fehlerfreie Nachricht kommt sicher an.",
   "Draußen im Kolonios-Gürtel schürft eine kleine Kolonie Erz – auf Asteroiden, die aussehen wie riesige Satzzeichen.",
   "Auf dem Wüstenplaneten Orthogon steht ein Tempel aus lauter rechten Winkeln, älter als jede Kolonie. Seine Erbauer haben dort festgehalten, wie man richtig schreibt.",
+  "Und tief im Inneren des Planeten Organon schlägt ein Herz: Der ganze Planet ist ein lebender Organismus aus Knochen, Muskeln und Nerven. Er hält die Formen der Sprache zusammen.",
   "Seit einigen Tagen liegt ein seltsames Rauschen über dem System. Es verdreht Buchstaben, verschluckt Kommas und wirft Sätze durcheinander. Schiffe verlieren den Kurs, Stationen verstummen.",
   "Heute kommst du als neues Crewmitglied auf der Station Orthos an. Kommandantin Vega wartet schon auf dich …",
 ];

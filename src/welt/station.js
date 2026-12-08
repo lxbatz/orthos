@@ -93,13 +93,14 @@ async function vega(welt) {
           "Castell hat mir alles geschickt. Die Normtafel ist stabil, und unsere Bordcomputer schreiben wieder fehlerfrei.",
           "Aber LOT-4 hat recht: Obliquus und der Rauschkern tragen dieselbe Signatur. Wer auch immer sie gebaut hat, will nicht, dass Sprache kaputtgeht. Nur, dass sie ungenau wird. Ein bisschen schief, überall.",
           "Ich lasse die Signale peilen. Bis dahin: Sehr gute Arbeit.",
+          "Kommen Sie gleich noch einmal zu mir – die Peilung läuft schon.",
         ], B);
         erledigen("orthogon_bericht");
         welt.aktualisieren();
         await belohnung({ xp: 30, grund: "Bericht erstattet: Orthogon" });
         return;
       }
-      await echoGespraech(welt, B);
+      await organonGespraech(welt, B);
       return;
     }
     if (!istErledigt("orthogon_auftrag")) {
@@ -133,7 +134,44 @@ async function vega(welt) {
   await dialog(VEGA, "Die Funkkonsole im Nordwesten und Tareks Logbuch warten noch. Je schneller die Verbindung steht, desto besser.", B);
 }
 
-/** Vega nach Orthogon: der Auftrag für Echo, danach der Abschluss. */
+/** Vega nach Orthogon: der Auftrag für Organon, danach weiter mit Echo. */
+async function organonGespraech(welt, B) {
+  if (!istErledigt("organon_auftrag")) {
+    await dialog(VEGA, [
+      "Die Peilung hat noch ein Ziel gefunden, bevor sie den Ursprung erreicht: Organon.",
+      "Organon ist kein gewöhnlicher Planet. Er lebt. Ein einziger Organismus, so groß wie eine Welt – mit Knochen, Muskeln, Nerven und einem Herz. Die Xenobiologin Dr. Selma Haddad erforscht ihn mit einer kleinen Gruppe.",
+      "Seit Wochen kommen Haddads Funksprüche seltsam an. Die Wörter stimmen, aber die Formen nicht: „wegen dem“, „er frägt“, „die Daten zeigt“. Diesmal trifft es die Grammatik – das Gerüst der Sprache.",
+      "Ein Rat: Falls Sie das Sprachlabor bei Dr. Lind noch nicht kennen – dort erfahren Sie, wie Wortarten, Satzglieder und Zeitformen funktionieren. Auf Organon brauchen Sie das alles.",
+      "Das Shuttle ist bereit. Die Schleuse ist an der Südwand.",
+    ], B);
+    erledigen("organon_auftrag");
+    welt.aktualisieren();
+    if (!istErledigt("echo_auftrag")) return;
+  }
+  // Ältere Spielstände, die Echo schon kennen, gehen direkt weiter
+  if (istErledigt("echo_auftrag")) {
+    await echoGespraech(welt, B);
+    return;
+  }
+  if (istErledigt("organon_boss")) {
+    if (!istErledigt("organon_bericht")) {
+      await dialog(VEGA, [
+        "Haddad hat sich gemeldet. Organons Herz schlägt wieder gleichmäßig, und die Wucherungen bilden sich zurück. Ihre Funksprüche kommen fehlerfrei an – zum ersten Mal seit Wochen.",
+        "VITA hat mir die Daten des Parasiten geschickt. Rauschkern, Obliquus, Malformis: drei Welten, drei Störer, eine Signatur.",
+        "Die Peilung ist fast fertig. Kommen Sie gleich noch einmal zu mir.",
+      ], B);
+      erledigen("organon_bericht");
+      welt.aktualisieren();
+      await belohnung({ xp: 30, grund: "Bericht erstattet: Organon" });
+      return;
+    }
+    await echoGespraech(welt, B);
+    return;
+  }
+  await dialog(VEGA, "Organon wartet. Dr. Haddad erwartet Sie in der Atemhöhle.", B);
+}
+
+/** Vega nach Organon: der Auftrag für Echo, danach der Abschluss. */
 async function echoGespraech(welt, B) {
   if (istErledigt("echo_boss")) {
     if (istErledigt("echo_bericht")) {
@@ -143,7 +181,7 @@ async function echoGespraech(welt, B) {
     const name = zustand.held?.name ?? "Crewmitglied";
     await dialog(VEGA, [
       `Ich habe Ihren Bericht gelesen, ${name}. Selbst geschrieben, das merkt man. Jeder Satz sagt etwas.`,
-      "Seit MEDIAN im Prüfmodus läuft, kommen alle Funksprüche fehlerfrei an. Die Kolonie im Gürtel sendet, Castell funkt aus dem Tempel, und Tarek hat zum ersten Mal seit Wochen ausgeschlafen.",
+      "Seit MEDIAN im Prüfmodus läuft, kommen alle Funksprüche fehlerfrei an. Die Kolonie im Gürtel sendet, Castell funkt aus dem Tempel, Haddad aus Organon, und Tarek hat zum ersten Mal seit Wochen ausgeschlafen.",
       "Und das Beste: Die Nachrichten klingen wieder nach den Menschen, die sie schreiben. Nicht alle gleich. Nicht durchschnittlich.",
       "Im Namen der ganzen Station: Danke. Sie haben sich diesen Orden verdient.",
     ], B);
@@ -153,14 +191,14 @@ async function echoGespraech(welt, B) {
     await belohnung({ xp: 50, grund: "Mission erfüllt: Funkstille beendet", fanfare: true });
     await dialog("Orthos", [
       "Das Rauschen ist verstummt. Im Orthos-System laufen die Funksprüche wieder klar und fehlerfrei zusammen.",
-      "Auf der Station, im Kolonios-Gürtel, auf Orthogon und auf Echo warten noch Aufgaben, die du wiederholen kannst. Dein Lernstand (Taste L) zeigt dir, wo deine Baustellen sind.",
+      "Auf der Station, im Kolonios-Gürtel, auf Orthogon, auf Organon und auf Echo warten noch Aufgaben, die du wiederholen kannst. Dein Lernstand (Taste L) zeigt dir, wo deine Baustellen sind.",
       "Danke fürs Spielen – und denk daran: Prüfen musst du selbst.",
     ]);
     return;
   }
   if (!istErledigt("echo_auftrag")) {
     await dialog(VEGA, [
-      "Die Peilung steht. Der Rauschkern und Obliquus haben beide an denselben Ort gesendet: an Echo, den äußersten Mond des Ringplaneten.",
+      "Die Peilung steht. Der Rauschkern, Obliquus und Malformis haben alle an denselben Ort gesendet: an Echo, den äußersten Mond des Ringplaneten.",
       "Auf Echo liegt das alte Funkarchiv des Systems. Es speichert seit dreihundert Jahren jede Nachricht. Eigentlich ist es seit Jahrzehnten unbemannt – aber dort unten rechnet etwas. Und zwar viel.",
       "Diesmal komme ich mit. LOT-4 auch, Castell hat ihn uns ausgeliehen.",
       "Ein Rat noch: Wenn Sie das Sprachlabor bei Dr. Lind noch nicht kennen – dort lernen Sie, wie Sprache gebaut ist. Das könnte auf Echo nützlich sein.",
@@ -181,6 +219,7 @@ async function schleuse(welt) {
   if (istErledigt("orthogon_auftrag")) {
     const ziele = [
       ...(istErledigt("echo_auftrag") ? [["Zum Mond Echo", () => { if (!istErledigt("echo_start")) erledigen("echo_start"); welt.reisen("echo", "landung"); }]] : []),
+      ...(istErledigt("organon_auftrag") ? [["Nach Organon", () => { if (!istErledigt("organon_start")) erledigen("organon_start"); welt.reisen("organon", "landung"); }]] : []),
       ["Nach Orthogon", () => { if (!istErledigt("orthogon_start")) erledigen("orthogon_start"); welt.reisen("orthogon", "landung"); }],
       ["In den Kolonios-Gürtel", () => welt.reisen("kolonios", "landung")],
     ];
@@ -362,7 +401,8 @@ export default {
       hinweis: "Mit Kommandantin Vega sprechen",
       marker: (z) => !z.erledigt.station_ausweis || (z.erledigt.station_funkspruch && z.erledigt.station_logbuch && !z.erledigt.station_ende) || (z.erledigt.kolonios_boss && !z.erledigt.kolonios_bericht)
         || (z.erledigt.kolonios_bericht && !z.erledigt.orthogon_auftrag) || (z.erledigt.orthogon_boss && !z.erledigt.orthogon_bericht)
-        || (z.erledigt.orthogon_bericht && !z.erledigt.echo_auftrag) || (z.erledigt.echo_boss && !z.erledigt.echo_bericht),
+        || (z.erledigt.orthogon_bericht && !z.erledigt.organon_auftrag) || (z.erledigt.organon_boss && !z.erledigt.organon_bericht)
+        || (z.erledigt.organon_bericht && !z.erledigt.echo_auftrag) || (z.erledigt.echo_boss && !z.erledigt.echo_bericht),
     },
     {
       id: "tarek", art: "npc", name: TAREK, bild: "npc_tarek", x: 22, y: 5, aktion: tarek,
@@ -379,7 +419,7 @@ export default {
       hinweis: "Zum Shuttle-Hangar",
       leuchtet: (z) => Boolean(z.erledigt.station_ende),
       marker: (z) => (z.erledigt.station_ende && !z.erledigt.kolonios_start) || (z.erledigt.orthogon_auftrag && !z.erledigt.orthogon_start)
-        || (z.erledigt.echo_auftrag && !z.erledigt.echo_start),
+        || (z.erledigt.organon_auftrag && !z.erledigt.organon_start) || (z.erledigt.echo_auftrag && !z.erledigt.echo_start),
     },
     // Sprachlabor: blaue Marker für Nebenquests
     {
