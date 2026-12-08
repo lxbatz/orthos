@@ -2,7 +2,7 @@
 // jede falsche Antwort kostet ein Herz. Kein zweiter Versuch pro Frage.
 
 import { el, zeigen, knopf, fokus } from "./fenster.js";
-import { aufgabeErstellen, aufgabeAufloesen, lesetextElement, bezugElement } from "./aufgaben.js";
+import { aufgabeErstellen, aufgabeAufloesen, lesetextElement, bezugElement, regelnDerAufgabe } from "./aufgaben.js";
 import { hoertextElement, hoerenStoppen } from "./hoeren.js";
 import { sprechenStoppen } from "./sprechen.js";
 import { kampfErgebnis, herzenJetzt, herzenMax as herzenMaxWelt, herzenSetzen } from "../zustand.js";
@@ -73,7 +73,7 @@ export async function kampf(gegner, roheFragen) {
           return;
         }
         r.sperren();
-        verlauf.push({ frage: a.frage, typ: a.typ, ok: Boolean(e.ok) });
+        verlauf.push({ frage: a.frage, typ: a.typ, ok: Boolean(e.ok), regeln: regelnDerAufgabe(a), fehlerRegeln: e.ok ? [] : [e.regeln?.length ? e.regeln : a.regel].flat().filter(Boolean) });
         if (e.ok) {
           lp = Math.max(0, lp - schaden);
           balken.style.width = `${(lp / voll) * 100}%`;

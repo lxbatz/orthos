@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="de" class="gesperrt">
+<html lang="de">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Orthos Lehrerzimmer</title>
+  <title>Orthos Dashboard</title>
   <link rel="stylesheet" href="../fonts/schriften.css">
   <style>
     /* Layout: Kopf mit Dateiauswahl, darunter Kennzahlen, Klassenübersicht (Tabelle mit Ampel-Zellen),
@@ -157,15 +157,13 @@
     @media (prefers-reduced-motion: no-preference) { .akte:not([hidden]) { animation: rein .25s ease-out; } }
     @keyframes rein { from { opacity: .4; transform: translateY(6px); } }
   </style>
-  <style>html.gesperrt body > :not(#sperre) { display: none !important; }</style>
-  <script type="module" src="sperre.js"></script>
 </head>
 <body>
   <main>
     <header class="kopf">
       <div>
-        <h1>Orthos Lehrerzimmer</h1>
-        <p class="klein">Fortschritt der Klasse aus den Spielstand-Dateien (.sav oder .json). Die Dateien werden nur hier im Browser ausgewertet und nirgendwohin hochgeladen.</p>
+        <h1>Orthos Dashboard</h1>
+        <p class="klein">Lernstand aus Spielstand-Dateien (.sav oder .json): für dich allein oder für eine ganze Klasse. Spielstand speichern: im Spiel Menü → „Als Datei speichern“. Die Dateien werden nur hier im Browser ausgewertet und nirgendwohin hochgeladen.</p>
       </div>
       <div class="klein" id="stand"></div>
     </header>

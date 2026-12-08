@@ -162,7 +162,7 @@ export class Spiel3D {
     hudEinstellungen({
       steuerung: () => istTouch()
         ? "Laufen: Joystick links oder auf eine Stelle tippen · Sprechen: runder Knopf rechts oder Figur antippen · Angreifen: Schwertknopf oder Gegner antippen · Kamera: wischen, mit zwei Fingern zoomen"
-        : "Laufen: W A S D oder Pfeiltasten (oder Klick auf eine Stelle) · Sprechen/Benutzen: E, Leertaste oder Klick · Kamera: Maus ziehen, Mausrad zoomt, C setzt sie zurück · Angreifen: F, rechte Maustaste oder Klick auf den Gegner · Medipack: H · Aufgaben: Q · Inventar: I · Crewausweis: P · Musik: M · Menü: Esc",
+        : "Laufen: W A S D oder Pfeiltasten (oder Klick auf eine Stelle) · Sprechen/Benutzen: E, Leertaste oder Klick · Kamera: Maus ziehen, Mausrad zoomt, C setzt sie zurück · Angreifen: F, rechte Maustaste oder Klick auf den Gegner · Medipack: H · Aufgaben: Q · Inventar: I · Crewausweis: P · Lernstand: L · Musik: M · Menü: Esc",
       zusatz: () => {
         const gewaehlt = gewaehlteStufe();
         const knoepfe = [["auto", "Automatisch"], ...Object.entries(STUFEN).map(([k, v]) => [k, v.name])].map(([k, name]) => {

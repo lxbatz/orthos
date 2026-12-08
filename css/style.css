@@ -515,3 +515,22 @@ i.weltwort { font-style: italic; font-synthesis: style; }
 .dk-frei { color: #6a7a88; }
 .dk-legende { font-size: 13px; color: var(--tinte-2); line-height: 1.6; margin-top: 6px; border-top: 1px solid var(--pergament-2); padding-top: 4px; }
 .dk-legende > span { margin-right: 12px; }
+
+/* Lernstand im Spiel */
+.lern-bereiche { display: grid; gap: 10px; }
+.lern-bereich { border: 1px solid var(--rand); border-radius: 6px; padding: 8px 10px; }
+.lern-kopf { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.lern-kopf span { color: var(--pergament-2); font-size: .9em; }
+.lern-zeile { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; margin-top: 6px; }
+.lern-zeile small { grid-column: 1 / -1; color: var(--pergament-2); }
+.lern-balken { height: 10px; background: rgba(255, 255, 255, .1); border-radius: 5px; overflow: hidden; min-width: 60px; }
+.lern-fuellung { height: 100%; background: var(--gold); border-radius: 5px; }
+.lern-wert { font-variant-numeric: tabular-nums; font-weight: 600; }
+.lern-leer { color: var(--pergament-2); }
+.lern-regeln { display: grid; gap: 6px; }
+.lern-regel { display: grid; grid-template-columns: 3.2em minmax(0, 1.4fr) minmax(60px, 1fr) 3.5em; gap: 8px; align-items: center; }
+.lern-regel .regel-id { font-weight: 700; }
+.lern-regel-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lern-letzte { padding-left: 1.2em; margin: 0; }
+.lern-letzte li { margin: 4px 0; }
+@media (max-width: 560px) { .lern-regel { grid-template-columns: 3em minmax(0, 1fr) 3.5em; } .lern-regel .lern-balken { display: none; } }

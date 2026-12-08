@@ -1,4 +1,4 @@
-// Orthos Lehrerzimmer: wertet Spielstand-Dateien einer Klasse aus.
+// Orthos Dashboard: wertet Spielstand-Dateien aus (für Lernende allein oder für eine Klasse).
 // Alles läuft lokal im Browser; es werden keine Daten verschickt.
 
 import { spielstandMitKopf, stufeVon } from "../src/spielstand.js";

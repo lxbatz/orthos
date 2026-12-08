@@ -32,7 +32,7 @@ Dann `http://localhost:8000/` im Browser öffnen.
 
 ## Für Lehrkräfte
 
-- **Lehrerzimmer** (`tools/dashboard.html`): wertet die Spielstand-Dateien einer Klasse aus.
+- **Dashboard** (`tools/dashboard.html`, ohne Passwort): wertet Spielstand-Dateien aus – für Lernende allein oder für eine ganze Klasse. Im Spiel zeigt „📊 Lernstand“ (Taste L) eine Kurzfassung.
 - **Lehrercodes** (`tools/lehrercodes.html`): Codes für XP-Belohnungen im Unterricht.
 
 ## Herkunft

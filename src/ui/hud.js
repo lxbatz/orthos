@@ -2,6 +2,7 @@
 
 import { el, zeigen, knopf, fokus, schliessen, istOffen, toast, textZeigen, bestaetigen } from "./fenster.js";
 import { heldenpassAnzeigen, kennungErfragen } from "./heldenpass.js";
+import { lernstandAnzeigen } from "./lernstand.js";
 import { HILFSMITTEL } from "../inhalte/hilfsmittel.js";
 import {
   zustand, beobachten, stufeVon, xpGeben, geben, speichern, herzenJetzt, herzenMax, vorrat,
@@ -149,7 +150,7 @@ export function codeAnzeigen({ zurueck } = {}) {
     meldung.hidden = false;
     if (!eintrag) {
       meldung.className = "feedback schlecht";
-      meldung.textContent = "Dieser Code ist unbekannt. Prüfe die Schreibweise.";
+      meldung.textContent = "Diesen Code kann der Bordcomputer nicht kompilieren. Prüfe die Schreibweise.";
       return;
     }
     if (eintrag.sprung) {
@@ -288,7 +289,7 @@ function vollbildKnopf() {
 
 function menueAnzeigen() {
   const meldung = el("div", { class: "feedback", hidden: true });
-  const steuerung = einstellungen.steuerung?.() ?? "Laufen: Pfeiltasten oder W A S D · Sprechen/Benutzen: E oder Leertaste · Aufgaben: Q · Inventar: I · Crewausweis: P · Musik an/aus: M · Menü: Esc";
+  const steuerung = einstellungen.steuerung?.() ?? "Laufen: Pfeiltasten oder W A S D · Sprechen/Benutzen: E oder Leertaste · Aufgaben: Q · Inventar: I · Crewausweis: P · Lernstand: L · Musik an/aus: M · Menü: Esc";
 
   const tonKnopf = knopf(tonText(), () => { stummSchalten(); tonKnopf.textContent = tonText(); }, "knopf zweitrangig");
   zeigen(
@@ -350,6 +351,7 @@ const AKTIONEN = {
   ziele: aufgabenAnzeigen,
   inventar: inventarAnzeigen,
   heldenpass: heldenpassAnzeigen,
+  lernstand: lernstandAnzeigen,
   menue: menueAnzeigen,
 };
 const OHNE_FENSTER = {};
@@ -382,4 +384,5 @@ document.addEventListener("keydown", (ev) => {
   if (taste === "q") aufgabenAnzeigen();
   else if (taste === "i") inventarAnzeigen();
   else if (taste === "p") heldenpassAnzeigen();
+  else if (taste === "l") lernstandAnzeigen();
 });

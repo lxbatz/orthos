@@ -49,6 +49,13 @@ import { satzzeichen } from "./satzzeichen.js";
 import { diktat } from "./diktat.js";
 
 /** Regelkarten zu einer Liste von Regel-Kennungen (höchstens zwei, damit es übersichtlich bleibt). */
+/** Alle Regeln, die eine Aufgabe übt: ihr Feld regel und die Regeln einzelner Lücken ({,#Z5}). */
+export function regelnDerAufgabe(a) {
+  const ids = [a.regel ?? []].flat();
+  for (const m of String(a.text ?? "").matchAll(/#([A-Za-z]+\d+)/g)) ids.push(m[1]);
+  return [...new Set(ids.filter(Boolean))];
+}
+
 export function regelkarten(ids) {
   return regelnZu(ids).slice(0, 2).map((r) => el("div", { class: "regelkarte" },
     el("div", { class: "regel-kopf" }, el("span", { class: "regel-id" }, r.id), " ", r.titel),
@@ -653,6 +660,7 @@ export async function aufgabenFolge({ id, titel, untertitel, aufgaben: roh, lese
     const letzte = schritt === schlange.length - 1;
     const start = performance.now();
     let fehlerZahl = 0, loesungGezeigt = false;
+    const fehlerRegeln = new Set();
     const ok = await new Promise((fertig) => {
       const r = aufgabeErstellen(a);
       const abbruch = knopf("Quest abbrechen", () => fertig(ABBRUCH), "knopf zweitrangig abbrechen");
@@ -698,6 +706,7 @@ export async function aufgabenFolge({ id, titel, untertitel, aufgaben: roh, lese
         }
         versuche++;
         fehlerZahl = versuche;
+        [e.regeln?.length ? e.regeln : a.regel].flat().filter(Boolean).forEach((x) => fehlerRegeln.add(x));
         const loesungErlaubt = versuche >= 2 && !wiederholung && a.typ !== "freitext";
         melden("schlecht", [e.meldung, loesungErlaubt ? "Versuch es noch einmal. Oder lass dir die Lösung zeigen. Dann kommt die Aufgabe später noch einmal." : "Versuch es noch einmal!"].join("\n"));
         if (loesungErlaubt && !leiste.contains(loesungKnopf)) leiste.prepend(loesungKnopf);
@@ -736,6 +745,7 @@ export async function aufgabenFolge({ id, titel, untertitel, aufgaben: roh, lese
     }
     protokoll.push({
       nr: i + 1, frage: a.frage, typ: a.typ, fehler: fehlerZahl, ersterVersuch: Boolean(ok) && !wiederholung, loesungGezeigt,
+      regeln: regelnDerAufgabe(a), fehlerRegeln: [...fehlerRegeln],
       ...(wiederholung ? { wiederholung: true } : {}),
       sekunden: Math.round((performance.now() - start) / 1000),
       ...(a.typ === "freitext" ? { woerter: woerterZaehlen(zustand.texte[a.id]?.text ?? "") } : {}),
@@ -821,7 +831,7 @@ export async function pruefungsFolge({ id, titel, untertitel, aufgaben: roh, bes
     const t = teile.find((x) => x.teil === (a.teil ?? "")) ?? teile[teile.push({ teil: a.teil ?? "", punkte: 0, max: 0 }) - 1];
     t.punkte += ergebnis.punkte; t.max += ergebnis.max;
     protokoll.push({
-      nr: i + 1, frage: a.frage, typ: a.typ, teil: a.teil, punkte: ergebnis.punkte, max: ergebnis.max,
+      nr: i + 1, frage: a.frage, typ: a.typ, teil: a.teil, punkte: ergebnis.punkte, max: ergebnis.max, regeln: regelnDerAufgabe(a),
       ersterVersuch: ergebnis.punkte === ergebnis.max, fehler: ergebnis.max - ergebnis.punkte, loesungGezeigt: false,
       sekunden: Math.round((performance.now() - start) / 1000),
     });
