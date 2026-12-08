@@ -534,3 +534,13 @@ i.weltwort { font-style: italic; font-synthesis: style; }
 .lern-letzte { padding-left: 1.2em; margin: 0; }
 .lern-letzte li { margin: 4px 0; }
 @media (max-width: 560px) { .lern-regel { grid-template-columns: 3em minmax(0, 1fr) 3.5em; } .lern-regel .lern-balken { display: none; } }
+
+/* Aufgabentyp „umschalten“ */
+.um-wort { font: inherit; color: inherit; background: transparent; border: none; border-bottom: 2px dashed #7a9ab0; border-radius: 3px;
+  padding: 0 .12em; margin: 0 .02em; cursor: pointer; }
+.um-wort:hover, .um-wort:focus-visible { background: #cfe8f2; border-bottom-color: var(--gold-dunkel); outline: none; }
+.um-wort.geaendert { color: var(--blau); }
+.um-wort.richtig { color: var(--gruen); background: #dff3e6; border-bottom-color: var(--gruen); }
+.um-wort.falsch { color: var(--rot); background: #f8e3e3; border-bottom-color: var(--rot); }
+.um-wort.geholfen { box-shadow: inset 0 0 0 1px var(--gruen); }
+.um-wort:disabled { cursor: default; }

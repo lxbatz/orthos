@@ -27,4 +27,8 @@ export const CODES = {
   "fe830c42d87798bf7e295855bcbe0461bf9e7dc78b6c00ae51d96d6d6404b7c3": { sprung: "kolonios_frage", grund: "Sprungcode" },
   "4d47035c40fa3a43defa7a3a103c2b6a56fecbf93ab2b199bc15a91af0378f10": { sprung: "kolonios_doppel", grund: "Sprungcode" },
   "93a36bd67f2951e2287ae0dcddf460628b6291a6725276363eb2f71d095594ab": { sprung: "kolonios_boss", grund: "Sprungcode" },
+  "d9967071ffd25b5518f739f56f9cd62ceaa60b48531bf93ac57e2b6b2d86b0c6": { sprung: "orthogon", grund: "Sprungcode" },
+  "caab16e5678d4673bd2620b71d169108917d651b076b3ffe0dd6cc70be0d6f8c": { sprung: "orthogon_brunnen", grund: "Sprungcode" },
+  "a24ef2159cd6f5ae6730e538692e90ba336346f4f2feca6954668950de4beabd": { sprung: "orthogon_archiv", grund: "Sprungcode" },
+  "315b451782fbbfbd3e304b6039e9d1fddb7c7a6fba42cbc6e755552cf788d6bb": { sprung: "orthogon_boss", grund: "Sprungcode" },
 };

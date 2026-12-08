@@ -69,14 +69,39 @@ async function vega(welt) {
       await dialog(VEGA, [
         "Ich habe Kades Meldung gelesen. Ein Rauschkern – mitten im Gürtel, und gebaut von niemandem, den wir kennen.",
         "Sie haben die Kolonie wieder auf Sendung gebracht. Okafors Schichtberichte kommen fehlerfrei an, Sorells Daten auch. Gute Arbeit.",
-        "Aber wenn jemand diese Maschine absichtlich dort abgestellt hat, dann war sie nicht die einzige. Ruhen Sie sich aus. Der nächste Einsatz kommt bestimmt.",
+        "Aber wenn jemand diese Maschine absichtlich dort abgestellt hat, dann war sie nicht die einzige.",
       ], B);
       erledigen("kolonios_bericht");
       welt.aktualisieren();
       await belohnung({ xp: 30, grund: "Bericht erstattet: Der Kolonios-Gürtel" });
+    }
+    if (istErledigt("orthogon_boss")) {
+      if (!istErledigt("orthogon_bericht")) {
+        await dialog(VEGA, [
+          "Castell hat mir alles geschickt. Die Normtafel ist stabil, und unsere Bordcomputer schreiben wieder fehlerfrei.",
+          "Aber LOT-4 hat recht: Obliquus und der Rauschkern tragen dieselbe Signatur. Wer auch immer sie gebaut hat, will nicht, dass Sprache kaputtgeht. Nur, dass sie ungenau wird. Ein bisschen schief, überall.",
+          "Ich lasse die Signale peilen. Bis dahin: Sehr gute Arbeit.",
+        ], B);
+        erledigen("orthogon_bericht");
+        welt.aktualisieren();
+        await belohnung({ xp: 30, grund: "Bericht erstattet: Orthogon" });
+        return;
+      }
+      await dialog(VEGA, "Die Peilung läuft. Sobald wir wissen, woher die Signale kommen, melde ich mich bei Ihnen.", B);
       return;
     }
-    await dialog(VEGA, "Wir werten die Daten des Rauschkerns noch aus. Sobald wir wissen, woher er kam, melde ich mich.", B);
+    if (!istErledigt("orthogon_auftrag")) {
+      await dialog(VEGA, [
+        "Sorell hat den Speicher des Rauschkerns ausgelesen. Darin war eine Liste mit Zielen. Das nächste heißt Orthogon.",
+        "Orthogon ist ein Wüstenplanet am Rand unseres Systems. Dort steht ein Tempel, älter als jede Kolonie. Seine Erbauer haben auf einer Normtafel festgehalten, wie man richtig schreibt. Unsere Bordcomputer gleichen bis heute jedes Wort damit ab – daher hat die Station ihren Namen.",
+        "Seit ein paar Tagen meldet die Forschungsgruppe von Dr. Castell, dass sich im Tempel Steine verschieben. Und in unseren Funksprüchen tauchen Rechtschreibfehler auf, die vorher keiner gemacht hat.",
+        "Fliegen Sie hin. Das Shuttle ist bereit, die Schleuse kennen Sie.",
+      ], B);
+      erledigen("orthogon_auftrag");
+      welt.aktualisieren();
+      return;
+    }
+    await dialog(VEGA, "Orthogon wartet. Dr. Castell erwartet Sie im Lager vor dem Tempel.", B);
     return;
   }
   if (istErledigt("station_ende")) {
@@ -99,6 +124,16 @@ async function vega(welt) {
 async function schleuse(welt) {
   if (!istErledigt("station_ende")) {
     await dialog("Luftschleuse", "Zugang gesperrt. Für einen Shuttleflug ist eine Freigabe der Kommandantin nötig.");
+    return;
+  }
+  if (istErledigt("orthogon_auftrag")) {
+    const ziel = await frage("Luftschleuse", "Shuttle startbereit. Wohin soll es gehen?", ["Nach Orthogon", "In den Kolonios-Gürtel", "Noch nicht"]);
+    if (ziel === 0) {
+      if (!istErledigt("orthogon_start")) erledigen("orthogon_start");
+      welt.reisen("orthogon", "landung");
+    } else if (ziel === 1) {
+      welt.reisen("kolonios", "landung");
+    }
     return;
   }
   const wahl = await frage("Luftschleuse", "Shuttle startbereit. Kurs: Kolonios-Gürtel, Landeplatz auf dem Punkt-Asteroiden. Starten?", ["Starten", "Noch nicht"]);
@@ -155,7 +190,8 @@ export default {
     {
       id: "vega", art: "npc", name: VEGA, bild: "npc_vega", x: 15, y: 8, aktion: vega,
       hinweis: "Mit Kommandantin Vega sprechen",
-      marker: (z) => !z.erledigt.station_ausweis || (z.erledigt.station_funkspruch && z.erledigt.station_logbuch && !z.erledigt.station_ende) || (z.erledigt.kolonios_boss && !z.erledigt.kolonios_bericht),
+      marker: (z) => !z.erledigt.station_ausweis || (z.erledigt.station_funkspruch && z.erledigt.station_logbuch && !z.erledigt.station_ende) || (z.erledigt.kolonios_boss && !z.erledigt.kolonios_bericht)
+        || (z.erledigt.kolonios_bericht && !z.erledigt.orthogon_auftrag) || (z.erledigt.orthogon_boss && !z.erledigt.orthogon_bericht),
     },
     {
       id: "tarek", art: "npc", name: TAREK, bild: "npc_tarek", x: 22, y: 5, aktion: tarek,
@@ -171,7 +207,7 @@ export default {
       id: "schleuse", art: "objekt", name: "Luftschleuse", bild: "schleuse", x: 14, y: 18, breite: 2, aktion: schleuse,
       hinweis: "Zum Shuttle-Hangar",
       leuchtet: (z) => Boolean(z.erledigt.station_ende),
-      marker: (z) => z.erledigt.station_ende && !z.erledigt.kolonios_start,
+      marker: (z) => (z.erledigt.station_ende && !z.erledigt.kolonios_start) || (z.erledigt.orthogon_auftrag && !z.erledigt.orthogon_start),
     },
   ],
 };

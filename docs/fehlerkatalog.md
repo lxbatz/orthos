@@ -185,6 +185,35 @@ muss irgendwo dazwischen ein Komma stehen – außer, die Teile sind mit *und* /
 - **Probe:** Vokal kurz oder lang? Wort verlängern.
 - **Typische Fehler:** *muste, heisst, fleissig, draussen, gross, Strasse* (Schweizer Schreibung oder Tippen ohne ß).
 
+### R11 Doppelter Konsonant nach kurzem Vokal
+- **Regel:** Nach einem kurzen, betonten Vokal folgt ein doppelter Konsonant (*Treppe, Platte, kippen*). Statt *kk* schreibt man *ck*, statt *zz* schreibt man *tz*. Nach *l, n, r* (also nach einem Konsonanten) stehen nie *ck* und *tz* (*Werk, Herz*).
+- **Probe:** Laut lesen: Ist der Vokal kurz? Wort verlängern (*er kippt – kippen*).
+- **Typische Fehler:** *Trepe, erkenen, Brükke, Herzt, Werck*.
+
+### R12 Wortende: b/p, d/t, g/k
+- **Regel:** Am Wortende klingen *b, d, g* wie *p, t, k*. Die Schreibung zeigt erst das verlängerte Wort.
+- **Probe:** Verlängern (*Grab – Gräber, Rand – Ränder, Zug – Züge*).
+
+### R13 Endungen: -ig, -lich, -isch, -nis, -in
+- **Regel:** Adjektive enden auf *-ig* oder *-lich*, nie auf *-ich* (*wichtig, eckig, freundlich*). *-nis* hat im Singular nur ein *s* (*Ergebnis – Ergebnisse*), ebenso *-in* nur ein *n* (*Archäologin – Archäologinnen*).
+- **Probe:** Verlängern (*wichtig – wichtige*); Plural bilden.
+
+### R14 Gleich klingende Wörter
+- **Regel:** *seit* (Zeit) und *seid* (Form von *sein*), *wider* (gegen) und *wieder* (noch einmal), *Tod* und *tot*, *end-* und *ent-* (*endlich*, *entdecken*); dazu *Masse* und *Maße* (R10) Die Bedeutung entscheidet.
+- **Probe:** Ersatzprobe (*seit* → *ab*; *wider* → *gegen*).
+
+**Orthogon** (`src/inhalte/orthogon.js`, Welt der Rechtschreibung). Getrennt- und Zusammenschreibung (R7–R9) kommt hier bewusst kaum vor.
+
+| Ort | Quest | Regeln | Typen |
+|---|---|---|---|
+| Vorhof | Dr. Mira Castell: Die Inschrift am Tor | R2–R4, R6 | umschalten, auswahl, luecke, richtigfalsch |
+| Säulenhof | LOT-4: Das Wartungsprotokoll | R11 | umschalten, luecke, richtigfalsch, auswahl |
+| Säulenhof | Stele: Die Bauinschrift | R2, R11 | diktat (alles) |
+| Brunnenhof | Paulsen: Das Wasserprotokoll | R10 | umschalten, luecke, auswahl, richtigfalsch |
+| Archivterrasse | Aiko Nakamura: Der Fundkatalog | R12–R14 | umschalten, luecke, auswahl |
+| Archivterrasse | Stele: Die Archivstele | gemischt | diktat (alles) |
+| Sanktum | Endgegner: Obliquus | gemischt | Bosskampf |
+
 ---
 
 ## Gr – Grammatik
@@ -268,7 +297,7 @@ muss irgendwo dazwischen ein Komma stehen – außer, die Teile sind mit *und* /
 | Richtig/Falsch | ✔ `richtigfalsch` | „Trotz seinem Widerstand … richtig/falsch“ | Z, Gr1 |
 | Zuordnen | ✔ `zuordnen` | Bedeutung von *blaumachen*; Komma ↔ Regel | R8, Z (Regel begründen), Sb4 |
 | Ordnen | ✔ `ordnen` | – | Sb1, Sb2 (Satzglieder in die richtige Reihenfolge) |
-| **Umschalten im Text** | neu | „Streichen Sie die falsche Schreibung durch“ | Wort antippen wechselt *das ↔ dass*, *groß ↔ klein*, *getrennt ↔ zusammen* |
+| **Umschalten im Text** | ✔ `umschalten` | „Streichen Sie die falsche Schreibung durch“ | Wort antippen wechselt *das ↔ dass*, *groß ↔ klein*, *s ↔ ss ↔ ß*; nach dem ersten Prüfen nur die Zahl der Fehler, danach rot markiert |
 | **Satzzeichen setzen** | ✔ `satzzeichen` | „Setzen Sie die fehlenden Kommas“ (Text ohne Kommas) | Stelle zwischen Wörtern antippen → Komma erscheint; mit `zeichen` auch Punkt, Doppelpunkt, Anführungszeichen, Fragezeichen |
 | **Diktat** | ✔ `diktat` | klassisches Diktat | Sprachausgabe liest Satz für Satz vor (ohne Pausen an Kommas), man schreibt mit; Auswertung zeigt erst nur die Stellen, beim zweiten Versuch auch die Lösung. `pruefe: "zeichen"` (Tippfehler erlaubt) oder `"alles"` |
 | **Fehler finden** | neu | „Der Text enthält 14 richtige und 9 falsche Schreibweisen“, Randkorrektur | Falsches Wort antippen, Zähler zeigt, wie viele noch fehlen |

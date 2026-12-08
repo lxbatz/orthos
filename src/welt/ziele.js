@@ -27,6 +27,24 @@ export function ziele(z) {
   ];
   for (const [id, text] of schritte) {
     liste.push({ text, erledigt: e(id) });
+    if (!e(id)) return liste;
+  }
+  // Orthogon: der Tempel der rechten Winkel
+  liste.push({ text: "Hol dir bei Kommandantin Vega den nächsten Auftrag.", erledigt: e("orthogon_auftrag") });
+  if (!e("orthogon_auftrag")) return liste;
+  const orthogon = [
+    ["orthogon_start", "Flieg mit dem Shuttle nach Orthogon (Luftschleuse an der Südwand)."],
+    ["orthogon_inschrift", "Hilf Dr. Castell mit dem Grabungstagebuch (Vorhof, Lager)."],
+    ["orthogon_saeulen", "Prüfe das Wartungsprotokoll von LOT-4 (Säulenhof)."],
+    ["orthogon_diktat1", "Schreib die Bauinschrift an der Stele mit (Säulenhof)."],
+    ["orthogon_wasser", "Prüfe Ingenieur Paulsens Wasserprotokoll (Brunnenhof)."],
+    ["orthogon_katalog", "Korrigiere Kuratorin Nakamuras Fundkatalog (Archivterrasse)."],
+    ["orthogon_diktat2", "Schreib den Text der Archivstele mit (Archivterrasse)."],
+    ["orthogon_boss", "Halte Obliquus im Sanktum auf."],
+    ["orthogon_bericht", "Flieg zurück zur Station und erstatte Kommandantin Vega Bericht."],
+  ];
+  for (const [id, text] of orthogon) {
+    liste.push({ text, erledigt: e(id) });
     if (!e(id)) break;
   }
   return liste;

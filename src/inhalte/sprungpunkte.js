@@ -17,6 +17,16 @@ const SCHRITTE = [
   ["kolonios_funk", 50],
   ["kolonios_diktat2", 40],
   ["kolonios_boss", 150],
+  ["kolonios_bericht", 30],
+  ["orthogon_auftrag", 0],
+  ["orthogon_start", 0],
+  ["orthogon_inschrift", 50],
+  ["orthogon_saeulen", 50],
+  ["orthogon_diktat1", 40],
+  ["orthogon_wasser", 50],
+  ["orthogon_katalog", 50],
+  ["orthogon_diktat2", 40],
+  ["orthogon_boss", 160],
 ];
 
 /** Beispieltexte für Schreibaufgaben, die beim Springen übersprungen werden (id -> Text). */
@@ -31,6 +41,10 @@ export const SPRUNGPUNKTE = [
   { id: "kolonios_frage", name: "Kolonios-Gürtel: Fragezeichen (Diktat und Sorell offen)", bis: "kolonios_schicht", karte: "kolonios", spawn: "fragezeichen" },
   { id: "kolonios_doppel", name: "Kolonios-Gürtel: Doppelpunkt (Kade und Funkarchiv offen)", bis: "kolonios_labor", karte: "kolonios", spawn: "doppelpunkt" },
   { id: "kolonios_boss", name: "Kolonios-Gürtel: vor dem Rauschkern", bis: "kolonios_diktat2", karte: "kolonios", spawn: "ausruf" },
+  { id: "orthogon", name: "Orthogon: Landeplatz (Dr. Castell)", bis: "orthogon_start", karte: "orthogon", spawn: "landung" },
+  { id: "orthogon_brunnen", name: "Orthogon: Brunnenhof (Paulsen)", bis: "orthogon_diktat1", karte: "orthogon", spawn: "brunnenhof" },
+  { id: "orthogon_archiv", name: "Orthogon: Archivterrasse (Nakamura und Archivstele)", bis: "orthogon_wasser", karte: "orthogon", spawn: "archiv" },
+  { id: "orthogon_boss", name: "Orthogon: Sanktum, vor Obliquus", bis: "orthogon_diktat2", karte: "orthogon", spawn: "sanktum" },
 ];
 
 const TESTHELD = {

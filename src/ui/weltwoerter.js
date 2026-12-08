@@ -12,7 +12,7 @@ export const WELTWOERTER = [
   "Orthogon", "Orthogonen", "Normtafel",
   // Figuren
   "Vega", "Tarek", "Moreno", "Ilka Moreno", "Okafor", "Bram Okafor", "Sorell", "Kade", "Rauschkern",
-  "Castell", "Mira Castell", "LOT-4", "Paulsen", "Nakamura", "Obliquus",
+  "Castell", "Mira Castell", "LOT-4", "Paulsen", "Nakamura", "Aiko Nakamura", "Obliquus",
   // Besondere Dinge
   "Medipack", "Medipacks", "Störfilter", "Crewausweis",
 ];

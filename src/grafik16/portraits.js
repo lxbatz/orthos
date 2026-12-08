@@ -21,6 +21,8 @@ export const PORTRAITS = {
   npc_sorell: { hintergrund: "#22183a", augen: "#6a3a9a", ausdruck: "weise", szene: "weltall", himmel: "#160f28", planet: "#b48aff", licht: { farbe: "#c8a8ff", seite: -1 } },
   npc_kade: { hintergrund: "#14302a", augen: "#2a4a1a", ausdruck: "froh", szene: "weltall", himmel: "#0c2420", planet: "#7aff9a", licht: { farbe: "#a0ffb0", seite: 1 } },
   boss_rauschkern: { hintergrund: "#100810", kern: true },
+  npc_lot4: { hintergrund: "#4a2c6a", lot: true },
+  boss_obliquus: { hintergrund: "#2a0c2a", obliquus: true },
   npc_castell: { hintergrund: "#4a2c5a", augen: "#3a6a4a", ausdruck: "neugierig", szene: "weltall", himmel: "#4a2c7a", planet: "#f2a65a", licht: { farbe: "#ffb880", seite: 1 } },
   npc_paulsen: { hintergrund: "#1a3a40", augen: "#3a5a7a", ausdruck: "froh", szene: "weltall", himmel: "#2a2060", planet: "#2aa6a0", licht: { farbe: "#9af0e8", seite: -1 } },
   npc_nakamura: { hintergrund: "#2a1e40", augen: "#2a1e12", ausdruck: "weise", szene: "weltall", himmel: "#1c1650", planet: "#f2c14e", licht: { farbe: "#ffd890", seite: 1 } },
@@ -655,6 +657,68 @@ function rauschkern(b, p) {
   }
 }
 
+/** LOT-4: Wartungsroboter von Orthogon. Würfelkopf mit Visier, Winkelmaße als Arme, alles im rechten Winkel. */
+function lotRoboter(b, p) {
+  b.verlauf(0, 0, G, G, R5(p.hintergrund), { dither: 0.8 });
+  // Abendhimmel von Orthogon unten, eine Säule im Hintergrund
+  b.rect(0, 44, G, 20, "#c0508a"); b.rect(0, 50, G, 14, "#ffa070");
+  b.rect(50, 10, 8, 54, "#c8402e"); b.rect(48, 8, 12, 3, "#f2c14e");
+  const f = new Bild(G, G);
+  const stein = R5("#d8d2c4");
+  // Körper
+  f.rect(18, 44, 28, 20, stein[2]); f.rect(18, 44, 28, 3, stein[3]); f.rect(18, 52, 28, 3, "#1f4e9a");
+  // Kopf
+  f.rect(14, 12, 36, 30, stein[2]);
+  f.rect(14, 12, 36, 3, stein[4]); f.rect(46, 15, 4, 27, stein[1]);
+  f.rect(18, 22, 28, 9, "#14121c");
+  f.rect(20, 25, 24, 2, "#7af0ff"); f.rect(22, 26, 20, 1, "#c8fbff");
+  f.rect(14, 34, 36, 2, "#1f4e9a");
+  // Antenne mit roter Lampe
+  f.rect(31, 4, 2, 8, "#8a8e9a"); f.rect(30, 2, 4, 3, "#ff3a3a"); f.set(31, 2, "#ffb0a0");
+  // Winkelmaße als Arme
+  for (const [x, s] of [[8, 1], [53, -1]]) {
+    f.rect(x, 40, 3, 16, "#f2c14e"); f.rect(s > 0 ? x : x - 6, 53, 9, 3, "#f2c14e");
+    f.rect(x + 1, 41, 1, 14, "#ffe8a0");
+  }
+  // Nieten
+  for (const [x, y] of [[16, 14], [47, 14], [16, 39], [47, 39]]) f.set(x, y, stein[0]);
+  f.umriss(null, { staerke: 0.35 });
+  b.ueber(f);
+}
+
+/** Obliquus: Würfel in allen Farben, keiner gerade, um einen flackernden Kern. */
+function obliquus(b, p) {
+  b.verlauf(0, 0, G, G, R5(p.hintergrund), { dither: 0.9 });
+  for (let i = 0; i < 26; i++) b.set(Math.floor(hash(i, 1, 21) * G), Math.floor(hash(i, 2, 21) * G), i % 3 ? "#6a2a5a" : "#ffd0f0");
+  const f = new Bild(G, G);
+  const quadrat = (cx, cy, r, w, farbe, hell) => {
+    const pkt = [0, 1, 2, 3].map((k) => [cx + Math.cos(w + (k * Math.PI) / 2) * r, cy + Math.sin(w + (k * Math.PI) / 2) * r]);
+    f.poly(pkt, farbe);
+    f.linie(Math.round(pkt[0][0]), Math.round(pkt[0][1]), Math.round(pkt[1][0]), Math.round(pkt[1][1]), hell);
+  };
+  const wuerfel = [
+    [18, 16, 9, 0.5, "#c8402e", "#ff8a70"], [46, 15, 8, 0.2, "#1f4e9a", "#7aa8ff"], [12, 40, 8, 0.9, "#1f8a5a", "#7af0a8"],
+    [52, 42, 9, 0.35, "#e0a832", "#ffe08a"], [32, 54, 8, 0.7, "#2aa6a0", "#9af0e8"], [32, 8, 6, 0.1, "#7b4bb0", "#c8a0ff"],
+  ];
+  for (const [x, y, r, w, farbe, hell] of wuerfel) quadrat(x, y, r, w, farbe, hell);
+  // Kern
+  quadrat(32, 31, 13, 0.62, "#3a1030", "#8a3070");
+  f.fuelle(20, 20, 44, 44, (x, y) => Math.hypot(x - 32, y - 31) < 8, (x, y) => {
+    const t = 1 - Math.hypot(x - 32, y - 31) / 8;
+    return t > 0.6 ? "#fff0fa" : t > 0.3 ? "#ff7ad0" : "#d02a90";
+  });
+  // Ein schiefes Auge
+  f.poly([[26, 29], [38, 26], [39, 30], [27, 33]], "#14060f");
+  f.poly([[30, 29], [35, 28], [35, 30], [30, 31]], "#ffe14a");
+  f.umriss(null, { staerke: 0.3 });
+  b.ueber(f);
+  // Störstreifen
+  for (let i = 0; i < 8; i++) {
+    const y = Math.floor(hash(i, 3, 23) * G), x = Math.floor(hash(i, 4, 23) * 40), w = 6 + Math.floor(hash(i, 5, 23) * 22);
+    for (let k = 0; k < w; k++) if (b.get(x + k, y)) b.set(x + k, y, i % 2 ? "#ff3a8a" : "#e6edf2");
+  }
+}
+
 /** Der Drachenrichter: Kopf im Dreiviertelprofil nach rechts, wie in der Konzeptzeichnung. */
 function drachenrichter(b, p) {
   // Hintergrund: dunkle Glut mit Funken
@@ -833,6 +897,8 @@ export function portraitBild(schluessel, eigen = null) {
   const b = new Bild(G, G);
   if (p?.waechter) { torwaechter(b, p); return b; }
   if (p?.kern) { rauschkern(b, p); return b; }
+  if (p?.lot) { lotRoboter(b, p); return b; }
+  if (p?.obliquus) { obliquus(b, p); return b; }
   if (p?.drache) { drachenrichter(b, p); return b; }
   if (p?.werwolf) { werwolf(b, p); return b; }
   if (p?.troll) { schweigekoenig(b, p); return b; }

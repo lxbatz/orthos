@@ -17,6 +17,8 @@
 //                   Einzelheiten in ui/satzzeichen.js
 //   diktat        { frage, text (wie satzzeichen), pruefe?: "zeichen" | "alles", toleranz? } – vorlesen und mitschreiben,
 //                   Auswertung mit fehlenden, überflüssigen und falschen Zeichen (ui/diktat.js)
+//   umschalten    { frage, text: "Beim {reparieren|*Reparieren#R2} …" } – Wörter antippen und zwischen Schreibweisen
+//                   wechseln (groß/klein, s/ss/ß, Doppelkonsonant …), Einzelheiten in ui/umschalten.js
 //   sprechen      { frage, dauer, hilfen?, checkliste, partner? } – Sprechaufgabe mit Sprechuhr oder Stimmkristall (ui/sprechen.js)
 //   freitext      { id, frage, minWoerter, checkliste: [..], muster: [{ such, ok, fehlt }], stichpunkte?, vorlage? }
 //                   vorlage: Text (oder Funktion des Spielstands), der beim ersten Schreiben schon im Feld steht
@@ -46,6 +48,7 @@ import { hilfsmittelKnopf } from "./hilfsmittel.js";
 import { bezugHinweis } from "../inhalte/quests.js";
 import { regelnZu } from "../inhalte/regeln.js";
 import { satzzeichen } from "./satzzeichen.js";
+import { umschalten } from "./umschalten.js";
 import { diktat } from "./diktat.js";
 
 /** Regelkarten zu einer Liste von Regel-Kennungen (höchstens zwei, damit es übersichtlich bleibt). */
@@ -85,7 +88,8 @@ function vergleiche(eingabe, loesungen) {
   const e = normal(eingabe);
   if (!e) return { ok: false, art: "leer" };
   for (const l of loesungen) if (e === normal(l)) return { ok: true };
-  for (const l of loesungen) if (ohneEszett(e) === ohneEszett(normal(l))) return { ok: true, art: "eszett" };
+  // Rechtschreibung zählt: ss statt ß (oder umgekehrt) ist ein Fehler, wird aber eigens benannt
+  for (const l of loesungen) if (ohneEszett(e) === ohneEszett(normal(l))) return { ok: false, art: "eszett" };
   for (const l of loesungen) if (e.toLowerCase() === normal(l).toLowerCase()) return { ok: false, art: "gross" };
   return { ok: false, art: "falsch" };
 }
@@ -221,7 +225,7 @@ function luecke(a) {
       const ok = richtig === felder.length;
       const extra = [];
       if (ergebnisse.some((e) => e.art === "gross")) extra.push("Achte auf Groß- und Kleinschreibung.");
-      if (ergebnisse.some((e) => e.art === "eszett")) extra.push("Tipp: Im Deutschen schreibt man hier „ß“.");
+      if (ergebnisse.some((e) => e.art === "eszett")) extra.push("Achte auf s, ss und ß.");
       const meldung = ok
         ? extra.join(" ")
         : [`${richtig} von ${felder.length} Lücken sind richtig.`, ...extra].join(" ");
@@ -616,7 +620,7 @@ function block(a) {
   };
 }
 
-const TYPEN = { auswahl, luecke, ordnen, zuordnen, richtigfalsch, freitext, block, sprechen, satzzeichen, diktat };
+const TYPEN = { auswahl, luecke, ordnen, zuordnen, richtigfalsch, freitext, block, sprechen, satzzeichen, diktat, umschalten };
 
 export function aufgabeErstellen(aufgabe) {
   const fn = TYPEN[aufgabe.typ];

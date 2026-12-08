@@ -667,6 +667,78 @@ function normtafelBauen(szene, animationen) {
   });
 }
 
+/**
+ * Obliquus: ein Wesen aus bunten Würfeln, die um einen flackernden Kern kreisen – keiner davon gerade.
+ * Um ihn fliegen Schreibweisen, die er verdreht hat (ss, ß, groß, klein).
+ */
+function obliquusBauen(animationen) {
+  const g = new THREE.Group();
+  const koerper = new THREE.Group();
+  koerper.position.y = 3.2;
+  g.add(koerper);
+  const wuerfel = [];
+  const plaetze = [
+    [0, 1.5, 0, 1.3], [-1.4, 0.3, 0.2, 1.1], [1.4, 0.4, -0.1, 1.1], [0, -0.9, 0.3, 1.2],
+    [-0.9, -2.0, 0, 0.8], [0.9, -2.0, 0, 0.8], [-2.4, 1.2, 0, 0.7], [2.4, 1.3, 0, 0.7], [0, 2.9, 0, 0.8],
+  ];
+  plaetze.forEach(([x, y, z, s], i) => {
+    const geo = new THREE.BoxGeometry(s, s, s);
+    const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: BUNT[i % BUNT.length], roughness: 0.45, metalness: 0.2, emissive: BUNT[i % BUNT.length], emissiveIntensity: 0.2 }));
+    m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: "#ffe8a0" })));
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    m.userData = { basis: new THREE.Vector3(x, y, z), kipp: [hash(i, 1, 31) - 0.5, hash(i, 2, 31) - 0.5, hash(i, 3, 31) - 0.5], phase: hash(i, 4, 31) * 6 };
+    koerper.add(m);
+    wuerfel.push(m);
+  });
+  const kernMat = new THREE.MeshBasicMaterial({ color: "#ff5ac8", toneMapped: false });
+  const kern = new THREE.Mesh(new THREE.OctahedronGeometry(0.75), kernMat);
+  kern.position.y = 0.3;
+  koerper.add(kern);
+  const schein = new THREE.Sprite(new THREE.SpriteMaterial({ map: textur(lichtTextur("rgba(255,90,200,1)")), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  schein.scale.setScalar(6);
+  schein.position.y = 0.3;
+  koerper.add(schein);
+  const licht = new THREE.PointLight("#ff5ac8", 16, 14, 2);
+  licht.position.y = 0.3;
+  koerper.add(licht);
+  // Verdrehte Schreibweisen kreisen um ihn
+  const woerter = ["ß", "ss", "Aa", "ck", "tz", "dass"].map((w, i) => {
+    const [c, x] = leinwand(128, 64);
+    x.font = "bold 46px 'Exo 2', sans-serif"; x.textAlign = "center"; x.textBaseline = "middle";
+    x.fillStyle = BUNT[i % BUNT.length]; x.fillText(w, 64, 34);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: textur(c), transparent: true, depthWrite: false }));
+    sp.scale.set(1.6, 0.8, 1);
+    sp.userData = { w: (i / 6) * Math.PI * 2, r: 3.6 + (i % 2) * 0.5, h: (i % 3) - 1 };
+    koerper.add(sp);
+    return sp;
+  });
+  const fleck = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.6).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#000000", transparent: true, opacity: 0.3, depthWrite: false }));
+  fleck.position.y = 0.03;
+  fleck.rotation.y = 0.5;
+  g.add(fleck);
+  animationen.push((zeit) => {
+    koerper.position.y = 3.2 + Math.sin(zeit * 1.1) * 0.2;
+    koerper.rotation.y = Math.sin(zeit * 0.4) * 0.5;
+    for (const m of wuerfel) {
+      const d = m.userData;
+      m.rotation.set(d.kipp[0] + Math.sin(zeit * 0.9 + d.phase) * 0.4, d.kipp[1] + zeit * 0.3, d.kipp[2] + Math.cos(zeit * 0.7 + d.phase) * 0.4);
+      m.position.set(d.basis.x + Math.sin(zeit * 1.3 + d.phase) * 0.15, d.basis.y + Math.cos(zeit * 1.1 + d.phase) * 0.15, d.basis.z);
+    }
+    const flackern = Math.sin(zeit * 21) > 0.55 ? 0.55 : 1;
+    kern.rotation.set(zeit * 1.2, zeit * 0.8, 0.6);
+    kernMat.color.setRGB(1 * flackern, 0.35 * flackern, 0.8 * flackern);
+    schein.material.opacity = 0.75 * flackern;
+    licht.intensity = 16 * flackern;
+    for (const sp of woerter) {
+      const w = sp.userData.w + zeit * 0.45;
+      sp.position.set(Math.cos(w) * sp.userData.r, sp.userData.h + Math.sin(zeit * 2 + sp.userData.w) * 0.25, Math.sin(w) * sp.userData.r);
+      sp.material.rotation = Math.sin(zeit + sp.userData.w) * 0.5;
+    }
+  });
+  return g;
+}
+
 // ---------- Aufbau ----------
 
 export function orthogonBauen(szene, raster, kontext) {
@@ -719,6 +791,7 @@ export function orthogonBauen(szene, raster, kontext) {
       if (o.bild === "shuttle") return { modell: shuttleBauen(animationen) };
       if (o.bild === "stele") return { modell: steleBauen(o, animationen) };
       if (o.bild === "npc_lot4") return { modell: lotBauen(animationen), kopfY: 2.1 };
+      if (o.bild === "boss_obliquus") return { modell: obliquusBauen(animationen), boss: true };
       if (["obelisk", "saeule", "quader"].includes(o.bild)) return { modell: schiefBauen(o, animationen) };
       return null;
     },

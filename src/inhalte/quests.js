@@ -6,7 +6,7 @@
 // Das Feld "reich" heißt aus dem Grundgerüst noch so und nennt den Ort, an dem der Bereich geübt wird.
 
 export const FERTIGKEITEN = {
-  r: { name: "Rechtschreibung (R)", reich: "Station Orthos" },
+  r: { name: "Rechtschreibung (R)", reich: "Orthogon" },
   gr: { name: "Grammatik (Gr)", reich: "Station Orthos" },
   z: { name: "Zeichensetzung (Z)", reich: "Kolonios-Gürtel" },
   sb: { name: "Satzbau (Sb)", reich: "Station Orthos" },
@@ -22,6 +22,13 @@ export const QUESTS = [
   { id: "kolonios_funk", titel: "Der Funkmitschnitt", ort: "Kolonios-Gürtel: Doppelpunkt", fertigkeit: "z", thema: "wörtliche Rede, Doppelpunkt, Anrede" },
   { id: "kolonios_diktat2", titel: "Diktat: Die Warnung", ort: "Kolonios-Gürtel: Doppelpunkt", fertigkeit: "z", thema: "Diktat – wörtliche Rede" },
   { id: "kolonios_boss", titel: "Der Rauschkern", ort: "Kolonios-Gürtel: Ausrufezeichen", fertigkeit: "z", thema: "Endgegner: alle Kommaregeln gemischt" },
+  { id: "orthogon_inschrift", titel: "Die Inschrift am Tor", ort: "Orthogon: Vorhof", fertigkeit: "r", thema: "Groß- und Kleinschreibung" },
+  { id: "orthogon_saeulen", titel: "Das Wartungsprotokoll", ort: "Orthogon: Säulenhof", fertigkeit: "r", thema: "Doppelkonsonanten, ck und tz" },
+  { id: "orthogon_diktat1", titel: "Diktat: Die Bauinschrift", ort: "Orthogon: Säulenhof", fertigkeit: "r", thema: "Diktat – Doppelkonsonanten, groß und klein" },
+  { id: "orthogon_wasser", titel: "Das Wasserprotokoll", ort: "Orthogon: Brunnenhof", fertigkeit: "r", thema: "s, ss oder ß" },
+  { id: "orthogon_katalog", titel: "Der Fundkatalog", ort: "Orthogon: Archivterrasse", fertigkeit: "r", thema: "Wortende, Endungen, gleich klingende Wörter" },
+  { id: "orthogon_diktat2", titel: "Diktat: Die Archivstele", ort: "Orthogon: Archivterrasse", fertigkeit: "r", thema: "Diktat – Rechtschreibung gemischt" },
+  { id: "orthogon_boss", titel: "Obliquus", ort: "Orthogon: Sanktum", fertigkeit: "r", thema: "Endgegner: Rechtschreibung gemischt" },
 ];
 
 /** Namen der Texte, die Lernende im Spiel schreiben (zustand.texte). */
@@ -38,6 +45,13 @@ export const BEZUG = {
   kolonios_funk: "Zeichensetzung Z8/Z11/Z15: Anrede, wörtliche Rede, Doppelpunkt",
   kolonios_diktat2: "Zeichensetzung Z11/Z15 im Diktat: wörtliche Rede",
   kolonios_boss: "Zeichensetzung Z1–Z14 gemischt",
+  orthogon_inschrift: "Rechtschreibung R2–R4, R6: Nomen und Nominalisierungen, schuld sein, Tageszeiten, höfliche Anrede",
+  orthogon_saeulen: "Rechtschreibung R11: doppelter Konsonant nach kurzem Vokal, ck und tz",
+  orthogon_diktat1: "Rechtschreibung R11/R2 im Diktat: jedes Wort zählt",
+  orthogon_wasser: "Rechtschreibung R10: s, ss oder ß",
+  orthogon_katalog: "Rechtschreibung R12–R14: Verlängern, -ig/-lich, -nis/-in, seit/seid, wieder/wider",
+  orthogon_diktat2: "Rechtschreibung R10–R14 im Diktat: jedes Wort zählt",
+  orthogon_boss: "Rechtschreibung R2–R14 gemischt",
 };
 
 /** Kurzer Hinweistext, was eine Quest übt, oder null. */
