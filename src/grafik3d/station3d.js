@@ -75,7 +75,7 @@ function bildschirmTextur(farbe = "#5af0ff") {
 }
 
 /** Sternenhimmel als große Kugel aus Punkten, dazu der Planet Orthos mit Ring. */
-function weltraumBauen(szene, mitte, animationen) {
+export function weltraumBauen(szene, mitte, animationen) {
   const n = 1400, pos = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) {
     const u = hash(i, 1, 11) * 2 - 1, w = hash(i, 2, 11) * Math.PI * 2, r = 380;

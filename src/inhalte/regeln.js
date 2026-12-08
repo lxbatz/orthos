@@ -214,6 +214,36 @@ export const REGELN = {
     probe: "Umstellprobe: Was beim Umstellen zusammenbleibt, ist ein Satzglied. Frageprobe: Wer? Wen? Wem? Wann?",
     beispiel: "Gestern | hat | Vega | dem Piloten | eine neue Route | geschickt.",
   },
+  Gr2: {
+    titel: "Feste Präpositionen",
+    regel: "Viele Verben, Adjektive und Nomen haben eine feste Präposition: Interesse an, Kritik an, Respekt vor, warten auf, sich freuen über (Gegenwärtiges) oder auf (Zukünftiges), stolz auf, geeignet für.",
+    probe: "Nicht übersetzen oder raten, sondern die feste Verbindung als Ganzes lernen. Im Zweifel: Wörterbuch.",
+    beispiel: "Die Crew hat Respekt vor der Aufgabe und wartet auf die Ergebnisse.",
+  },
+  Sb1: {
+    titel: "Verbstellung: weil oder denn?",
+    regel: "Nach Subjunktionen (weil, obwohl, dass, wenn, sobald, damit) steht das gebeugte Verb am Ende des Nebensatzes. Nach Konjunktionen (denn, aber, und, oder, sondern) bleibt die Hauptsatzstellung.",
+    probe: "Wo steht das Verb? Nebensatz: hinten. Hauptsatz: an zweiter Stelle.",
+    beispiel: "Wir kehren um, weil der Sensor ausgefallen ist. – Wir kehren um, denn der Sensor ist ausgefallen.",
+  },
+  Sb3: {
+    titel: "Das passende Gelenkwort",
+    regel: "Gelenkwörter zeigen, wie Gedanken zusammenhängen: Grund (weil, da, denn), Folge (sodass, deshalb), Gegengrund (obwohl, trotzdem), Zweck (damit, um … zu), Gegensatz (aber, während), Bedingung (wenn, falls).",
+    probe: "Frage nach dem Zusammenhang: warum? mit welcher Folge? trotz was? wozu?",
+    beispiel: "Obwohl die Sperre offen war, wartete LOT-4, damit niemand in eine Falle lief.",
+  },
+  Sb4: {
+    titel: "Adverbialsätze",
+    regel: "Nebensätze antworten auf Fragen: wann? (als, nachdem, sobald, bevor), warum? (weil, da), wozu? (damit), unter welcher Bedingung? (wenn, falls), trotz was? (obwohl), mit welcher Folge? (sodass). „als“ steht für Einmaliges in der Vergangenheit, „wenn“ für Wiederholtes.",
+    probe: "Welche Frage beantwortet der Nebensatz?",
+    beispiel: "Als wir landeten, war es still. Wenn das Signal kommt, starten wir.",
+  },
+  Sb5: {
+    titel: "Satzgefüge bilden",
+    regel: "Zwei Hauptsätze werden mit einem passenden Gelenkwort zu einem Satzgefüge verbunden. Im Nebensatz wandert das gebeugte Verb ans Ende, und ein Komma trennt die Sätze.",
+    probe: "Gelenkwort wählen, Verb ans Ende, Komma setzen.",
+    beispiel: "Die Sperre fällt. Die Instanz ist abgeschaltet. → Die Sperre fällt, sobald die Instanz abgeschaltet ist.",
+  },
 };
 
 /** Liefert die Regelkarten zu einer Kennung oder Liste von Kennungen (unbekannte werden übersprungen). */

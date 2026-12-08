@@ -602,7 +602,7 @@ function steleBauen(o, animationen) {
 }
 
 /** LOT-4: Wartungsroboter des Tempels. Ein Würfel mit Visier, zwei Winkelmaß-Armen und einem Lot darunter. */
-function lotBauen(animationen) {
+export function lotBauen(animationen) {
   const g = new THREE.Group();
   const k = new THREE.Group();
   g.add(k);

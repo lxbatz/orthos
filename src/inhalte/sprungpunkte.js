@@ -27,6 +27,19 @@ const SCHRITTE = [
   ["orthogon_katalog", 50],
   ["orthogon_diktat2", 40],
   ["orthogon_boss", 160],
+  ["orthogon_bericht", 30],
+  ["echo_auftrag", 0],
+  ["echo_start", 0],
+  ["echo_briefing", 20],
+  ["echo_archiv_z", 50],
+  ["echo_instanz_z", 80],
+  ["echo_archiv_r", 50],
+  ["echo_instanz_r", 80],
+  ["echo_archiv_gr", 50],
+  ["echo_instanz_gr", 80],
+  ["echo_archiv_sb", 50],
+  ["echo_instanz_sb", 80],
+  ["echo_boss", 250],
 ];
 
 /** Beispieltexte für Schreibaufgaben, die beim Springen übersprungen werden (id -> Text). */
@@ -45,6 +58,10 @@ export const SPRUNGPUNKTE = [
   { id: "orthogon_brunnen", name: "Orthogon: Brunnenhof (Paulsen)", bis: "orthogon_diktat1", karte: "orthogon", spawn: "brunnenhof" },
   { id: "orthogon_archiv", name: "Orthogon: Archivterrasse (Nakamura und Archivstele)", bis: "orthogon_wasser", karte: "orthogon", spawn: "archiv" },
   { id: "orthogon_boss", name: "Orthogon: Sanktum, vor Obliquus", bis: "orthogon_diktat2", karte: "orthogon", spawn: "sanktum" },
+  { id: "echo", name: "Echo: Kraterrand (Vega und LOT-4)", bis: "echo_start", karte: "echo", spawn: "landung" },
+  { id: "echo_woerter", name: "Echo: Ebene der Wörter", bis: "echo_instanz_z", karte: "echo", spawn: "woerter" },
+  { id: "echo_saetze", name: "Echo: Ebene der Sätze", bis: "echo_instanz_gr", karte: "echo", spawn: "saetze" },
+  { id: "echo_kern", name: "Echo: Kern, vor MEDIAN", bis: "echo_instanz_sb", karte: "echo", spawn: "kern" },
 ];
 
 const TESTHELD = {

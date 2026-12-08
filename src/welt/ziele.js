@@ -49,6 +49,26 @@ function hauptziele(z) {
   ];
   for (const [id, text] of orthogon) {
     liste.push({ text, erledigt: e(id) });
+    if (!e(id)) return liste;
+  }
+  // Das Finale: Echo
+  const echo = [
+    ["echo_auftrag", "Hol dir bei Kommandantin Vega den letzten Auftrag."],
+    ["echo_start", "Flieg mit dem Shuttle zum Mond Echo (Luftschleuse an der Südwand)."],
+    ["echo_briefing", "Sprich am Kraterrand mit Kommandantin Vega."],
+    ["echo_archiv_z", "Repariere das Archiv auf der Ebene der Zeichen (Terminal)."],
+    ["echo_instanz_z", "Schalte MEDIANs Instanz der Zeichen ab."],
+    ["echo_archiv_r", "Repariere das Archiv auf der Ebene der Wörter (Terminal)."],
+    ["echo_instanz_r", "Schalte MEDIANs Instanz der Wörter ab."],
+    ["echo_archiv_gr", "Repariere das Archiv auf der Ebene der Formen (Terminal)."],
+    ["echo_instanz_gr", "Schalte MEDIANs Instanz der Formen ab."],
+    ["echo_archiv_sb", "Repariere das Archiv auf der Ebene der Sätze (Terminal)."],
+    ["echo_instanz_sb", "Schalte MEDIANs Instanz der Sätze ab."],
+    ["echo_boss", "Halte MEDIAN im Kern auf."],
+    ["echo_bericht", "Flieg zurück zur Station und erstatte Kommandantin Vega Bericht."],
+  ];
+  for (const [id, text] of echo) {
+    liste.push({ text, erledigt: e(id) });
     if (!e(id)) break;
   }
   return liste;

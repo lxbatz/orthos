@@ -13,7 +13,7 @@ export const WELTWOERTER = [
   // Figuren
   "Vega", "Tarek", "Moreno", "Ilka Moreno", "Okafor", "Bram Okafor", "Sorell", "Kade", "Rauschkern",
   "Castell", "Mira Castell", "LOT-4", "Paulsen", "Nakamura", "Aiko Nakamura", "Obliquus",
-  "Lind", "Yara Lind", "Falk", "Brandt", "Osei", "Systemrat",
+  "Lind", "Yara Lind", "Falk", "Brandt", "Osei", "Systemrat", "MEDIAN", "Echo",
   // Besondere Dinge
   "Medipack", "Medipacks", "Störfilter", "Crewausweis",
 ];

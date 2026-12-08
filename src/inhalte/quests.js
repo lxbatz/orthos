@@ -7,9 +7,9 @@
 
 export const FERTIGKEITEN = {
   r: { name: "Rechtschreibung (R)", reich: "Orthogon" },
-  gr: { name: "Grammatik (Gr)", reich: "Station Orthos: Sprachlabor" },
+  gr: { name: "Grammatik (Gr)", reich: "Sprachlabor und Echo" },
   z: { name: "Zeichensetzung (Z)", reich: "Kolonios-Gürtel" },
-  sb: { name: "Satzbau (Sb)", reich: "Station Orthos: Sprachlabor" },
+  sb: { name: "Satzbau (Sb)", reich: "Sprachlabor und Echo" },
 };
 
 export const QUESTS = [
@@ -29,6 +29,15 @@ export const QUESTS = [
   { id: "orthogon_katalog", titel: "Der Fundkatalog", ort: "Orthogon: Archivterrasse", fertigkeit: "r", thema: "Wortende, Endungen, gleich klingende Wörter" },
   { id: "orthogon_diktat2", titel: "Diktat: Die Archivstele", ort: "Orthogon: Archivterrasse", fertigkeit: "r", thema: "Diktat – Rechtschreibung gemischt" },
   { id: "orthogon_boss", titel: "Obliquus", ort: "Orthogon: Sanktum", fertigkeit: "r", thema: "Endgegner: Rechtschreibung gemischt" },
+  { id: "echo_archiv_z", titel: "Die geglätteten Berichte", ort: "Echo: Ebene der Zeichen", fertigkeit: "z", thema: "Finale: Zeichensetzung gemischt" },
+  { id: "echo_instanz_z", titel: "Instanz der Zeichen", ort: "Echo: Ebene der Zeichen", fertigkeit: "z", thema: "Kampf: Kommaregeln" },
+  { id: "echo_archiv_r", titel: "Die häufigsten Schreibungen", ort: "Echo: Ebene der Wörter", fertigkeit: "r", thema: "Finale: Rechtschreibung gemischt" },
+  { id: "echo_instanz_r", titel: "Instanz der Wörter", ort: "Echo: Ebene der Wörter", fertigkeit: "r", thema: "Kampf: Rechtschreibung" },
+  { id: "echo_archiv_gr", titel: "Die natürlichen Formen", ort: "Echo: Ebene der Formen", fertigkeit: "gr", thema: "Präpositionen und Kasus, feste Präpositionen, indirekte Rede" },
+  { id: "echo_instanz_gr", titel: "Instanz der Formen", ort: "Echo: Ebene der Formen", fertigkeit: "gr", thema: "Kampf: Grammatik" },
+  { id: "echo_archiv_sb", titel: "Und dann, und dann", ort: "Echo: Ebene der Sätze", fertigkeit: "sb", thema: "Verbstellung, Gelenkwörter, Satzgefüge" },
+  { id: "echo_instanz_sb", titel: "Instanz der Sätze", ort: "Echo: Ebene der Sätze", fertigkeit: "sb", thema: "Kampf: Satzbau" },
+  { id: "echo_boss", titel: "MEDIAN", ort: "Echo: Kern", fertigkeit: "sb", thema: "Endgegner: alle Bereiche gemischt" },
   // Sprachlabor auf der Station (Nebenquests zum Sprachsystem)
   { id: "station_wortarten", titel: "Der Wortscanner", ort: "Station: Sprachlabor", fertigkeit: "gr", thema: "Wortarten" },
   { id: "station_satzglieder", titel: "Die Kursanweisung", ort: "Station: Sprachlabor", fertigkeit: "sb", thema: "Satzglieder, Umstellprobe" },
@@ -59,6 +68,15 @@ export const BEZUG = {
   orthogon_katalog: "Rechtschreibung R12–R14: Verlängern, -ig/-lich, -nis/-in, seit/seid, wieder/wider",
   orthogon_diktat2: "Rechtschreibung R10–R14 im Diktat: jedes Wort zählt",
   orthogon_boss: "Rechtschreibung R2–R14 gemischt",
+  echo_archiv_z: "Zeichensetzung Z1–Z11 gemischt: das Original wiederherstellen",
+  echo_instanz_z: "Zeichensetzung Z1–Z11 gemischt",
+  echo_archiv_r: "Rechtschreibung R1–R14 gemischt: häufig ist nicht gleich richtig",
+  echo_instanz_r: "Rechtschreibung R1–R14 gemischt",
+  echo_archiv_gr: "Grammatik Gr1/Gr2/Gr4: Präpositionen mit Genitiv und Dativ, feste Präpositionen, indirekte Rede",
+  echo_instanz_gr: "Grammatik Gr1–Gr9 gemischt",
+  echo_archiv_sb: "Satzbau Sb1–Sb5: Verbstellung nach weil/denn, Gelenkwörter, Adverbialsätze, Satzgefüge",
+  echo_instanz_sb: "Satzbau Sb1–Sb5 gemischt",
+  echo_boss: "Alle Bereiche gemischt: R, Gr, Z und Sb",
   station_wortarten: "Grammatik Gr6: Wortarten bestimmen (Nomen, Verb, Adjektiv, Adverb, Präposition, Konjunktion, Subjunktion)",
   station_satzglieder: "Satzbau Sb7: Satzglieder mit Umstell- und Frageprobe, Verb an zweiter Stelle",
   station_tempus: "Grammatik Gr7/Gr3: Tempusformen, Vorzeitigkeit mit nachdem, Präsens in der Textwiedergabe, starke Verben",

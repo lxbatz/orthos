@@ -6,8 +6,18 @@ Zeichensetzung und Satzbau. Zielgruppe sind Schülerinnen und Schüler auf dem W
 > Im Orthos-System kommt nur eine fehlerfreie Nachricht sicher an. Seit ein seltsames Rauschen die Funksprüche
 > stört, braucht die Station jedes Crewmitglied, das Fehler findet und verbessert.
 
-**Stand:** Grundgerüst. Die Raumstation (Kommandodeck) mit zwei Beispiel-Quests ist spielbar;
-Planeten, Raumschiffe und die eigentlichen Aufgaben folgen, sobald der Fehlerkatalog steht.
+**Stand:** vollständig durchspielbar, von der Ankunft auf der Station bis zum Endgegner.
+
+| Ort | Bereich | Inhalt |
+|---|---|---|
+| Station Orthos | Einstieg, Sprachlabor | erste Quests; sechs Nebenquests zu Wortarten, Satzgliedern, Tempus, Passiv, Modi und indirekter Rede |
+| Kolonios-Gürtel | Zeichensetzung (Z) | Asteroiden in Form von Satzzeichen, Endgegner Rauschkern |
+| Orthogon | Rechtschreibung (R) | Tempel der rechten Winkel, Endgegner Obliquus |
+| Echo | alle Bereiche | Finale im alten Funkarchiv: vier Ebenen (Z, R, Gr, Sb) und MEDIAN |
+
+**MEDIAN** ist eine kybernetische Lebensform, die aus allen gespeicherten Funksprüchen gelernt hat und jeden Text
+zur wahrscheinlichsten Fassung glättet – samt der häufigsten Fehler. Das Finale zeigt so nebenbei, warum
+„klingt richtig“ und „ist richtig“ nicht dasselbe sind und warum man Werkzeuge nur nutzen kann, wenn man die Regeln selbst kennt.
 
 ## Starten
 

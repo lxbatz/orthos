@@ -31,4 +31,8 @@ export const CODES = {
   "caab16e5678d4673bd2620b71d169108917d651b076b3ffe0dd6cc70be0d6f8c": { sprung: "orthogon_brunnen", grund: "Sprungcode" },
   "a24ef2159cd6f5ae6730e538692e90ba336346f4f2feca6954668950de4beabd": { sprung: "orthogon_archiv", grund: "Sprungcode" },
   "315b451782fbbfbd3e304b6039e9d1fddb7c7a6fba42cbc6e755552cf788d6bb": { sprung: "orthogon_boss", grund: "Sprungcode" },
+  "652ca971355f09893e78e44bef820b228568840075387b3be0b51323caf773cd": { sprung: "echo", grund: "Sprungcode" },
+  "fa726375f30f025f0fd566bda2b91cd3f353e3690782905ae18939e79121a5bc": { sprung: "echo_woerter", grund: "Sprungcode" },
+  "23fe28c43d99b73af43af86de8ca492e8e3429d6f89923b39235ab59babf13d8": { sprung: "echo_saetze", grund: "Sprungcode" },
+  "19cacace7e8a31de6eb325fbe9f6a6047a8ccbf53e96c0f3ea475e1c4819c9f9": { sprung: "echo_kern", grund: "Sprungcode" },
 };

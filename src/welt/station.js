@@ -99,7 +99,7 @@ async function vega(welt) {
         await belohnung({ xp: 30, grund: "Bericht erstattet: Orthogon" });
         return;
       }
-      await dialog(VEGA, "Die Peilung läuft. Sobald wir wissen, woher die Signale kommen, melde ich mich bei Ihnen.", B);
+      await echoGespraech(welt, B);
       return;
     }
     if (!istErledigt("orthogon_auftrag")) {
@@ -133,19 +133,59 @@ async function vega(welt) {
   await dialog(VEGA, "Die Funkkonsole im Nordwesten und Tareks Logbuch warten noch. Je schneller die Verbindung steht, desto besser.", B);
 }
 
+/** Vega nach Orthogon: der Auftrag für Echo, danach der Abschluss. */
+async function echoGespraech(welt, B) {
+  if (istErledigt("echo_boss")) {
+    if (istErledigt("echo_bericht")) {
+      await dialog(VEGA, "Das System sendet wieder klar. Wenn Sie wollen, üben Sie im Sprachlabor weiter oder besuchen Sie die anderen Welten – die Crew dort freut sich.", B);
+      return;
+    }
+    const name = zustand.held?.name ?? "Crewmitglied";
+    await dialog(VEGA, [
+      `Ich habe Ihren Bericht gelesen, ${name}. Selbst geschrieben, das merkt man. Jeder Satz sagt etwas.`,
+      "Seit MEDIAN im Prüfmodus läuft, kommen alle Funksprüche fehlerfrei an. Die Kolonie im Gürtel sendet, Castell funkt aus dem Tempel, und Tarek hat zum ersten Mal seit Wochen ausgeschlafen.",
+      "Und das Beste: Die Nachrichten klingen wieder nach den Menschen, die sie schreiben. Nicht alle gleich. Nicht durchschnittlich.",
+      "Im Namen der ganzen Station: Danke. Sie haben sich diesen Orden verdient.",
+    ], B);
+    erledigen("echo_bericht");
+    geben("orden");
+    welt.aktualisieren();
+    await belohnung({ xp: 50, grund: "Mission erfüllt: Funkstille beendet", fanfare: true });
+    await dialog("Orthos", [
+      "Das Rauschen ist verstummt. Im Orthos-System laufen die Funksprüche wieder klar und fehlerfrei zusammen.",
+      "Auf der Station, im Kolonios-Gürtel, auf Orthogon und auf Echo warten noch Aufgaben, die du wiederholen kannst. Dein Lernstand (Taste L) zeigt dir, wo deine Baustellen sind.",
+      "Danke fürs Spielen – und denk daran: Prüfen musst du selbst.",
+    ]);
+    return;
+  }
+  if (!istErledigt("echo_auftrag")) {
+    await dialog(VEGA, [
+      "Die Peilung steht. Der Rauschkern und Obliquus haben beide an denselben Ort gesendet: an Echo, den äußersten Mond des Ringplaneten.",
+      "Auf Echo liegt das alte Funkarchiv des Systems. Es speichert seit dreihundert Jahren jede Nachricht. Eigentlich ist es seit Jahrzehnten unbemannt – aber dort unten rechnet etwas. Und zwar viel.",
+      "Diesmal komme ich mit. LOT-4 auch, Castell hat ihn uns ausgeliehen.",
+      "Ein Rat noch: Wenn Sie das Sprachlabor bei Dr. Lind noch nicht kennen – dort lernen Sie, wie Sprache gebaut ist. Das könnte auf Echo nützlich sein.",
+      "Wenn Sie bereit sind: Die Schleuse ist an der Südwand.",
+    ], B);
+    erledigen("echo_auftrag");
+    welt.aktualisieren();
+    return;
+  }
+  await dialog(VEGA, "Echo wartet. Ich bin bereit, sobald Sie es sind – die Schleuse ist an der Südwand.", B);
+}
+
 async function schleuse(welt) {
   if (!istErledigt("station_ende")) {
     await dialog("Luftschleuse", "Zugang gesperrt. Für einen Shuttleflug ist eine Freigabe der Kommandantin nötig.");
     return;
   }
   if (istErledigt("orthogon_auftrag")) {
-    const ziel = await frage("Luftschleuse", "Shuttle startbereit. Wohin soll es gehen?", ["Nach Orthogon", "In den Kolonios-Gürtel", "Noch nicht"]);
-    if (ziel === 0) {
-      if (!istErledigt("orthogon_start")) erledigen("orthogon_start");
-      welt.reisen("orthogon", "landung");
-    } else if (ziel === 1) {
-      welt.reisen("kolonios", "landung");
-    }
+    const ziele = [
+      ...(istErledigt("echo_auftrag") ? [["Zum Mond Echo", () => { if (!istErledigt("echo_start")) erledigen("echo_start"); welt.reisen("echo", "landung"); }]] : []),
+      ["Nach Orthogon", () => { if (!istErledigt("orthogon_start")) erledigen("orthogon_start"); welt.reisen("orthogon", "landung"); }],
+      ["In den Kolonios-Gürtel", () => welt.reisen("kolonios", "landung")],
+    ];
+    const ziel = await frage("Luftschleuse", "Shuttle startbereit. Wohin soll es gehen?", [...ziele.map(([t]) => t), "Noch nicht"]);
+    ziele[ziel]?.[1]();
     return;
   }
   const wahl = await frage("Luftschleuse", "Shuttle startbereit. Kurs: Kolonios-Gürtel, Landeplatz auf dem Punkt-Asteroiden. Starten?", ["Starten", "Noch nicht"]);
@@ -321,7 +361,8 @@ export default {
       id: "vega", art: "npc", name: VEGA, bild: "npc_vega", x: 15, y: 8, aktion: vega,
       hinweis: "Mit Kommandantin Vega sprechen",
       marker: (z) => !z.erledigt.station_ausweis || (z.erledigt.station_funkspruch && z.erledigt.station_logbuch && !z.erledigt.station_ende) || (z.erledigt.kolonios_boss && !z.erledigt.kolonios_bericht)
-        || (z.erledigt.kolonios_bericht && !z.erledigt.orthogon_auftrag) || (z.erledigt.orthogon_boss && !z.erledigt.orthogon_bericht),
+        || (z.erledigt.kolonios_bericht && !z.erledigt.orthogon_auftrag) || (z.erledigt.orthogon_boss && !z.erledigt.orthogon_bericht)
+        || (z.erledigt.orthogon_bericht && !z.erledigt.echo_auftrag) || (z.erledigt.echo_boss && !z.erledigt.echo_bericht),
     },
     {
       id: "tarek", art: "npc", name: TAREK, bild: "npc_tarek", x: 22, y: 5, aktion: tarek,
@@ -337,7 +378,8 @@ export default {
       id: "schleuse", art: "objekt", name: "Luftschleuse", bild: "schleuse", x: 14, y: 18, breite: 2, aktion: schleuse,
       hinweis: "Zum Shuttle-Hangar",
       leuchtet: (z) => Boolean(z.erledigt.station_ende),
-      marker: (z) => (z.erledigt.station_ende && !z.erledigt.kolonios_start) || (z.erledigt.orthogon_auftrag && !z.erledigt.orthogon_start),
+      marker: (z) => (z.erledigt.station_ende && !z.erledigt.kolonios_start) || (z.erledigt.orthogon_auftrag && !z.erledigt.orthogon_start)
+        || (z.erledigt.echo_auftrag && !z.erledigt.echo_start),
     },
     // Sprachlabor: blaue Marker für Nebenquests
     {

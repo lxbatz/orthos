@@ -32,6 +32,7 @@ export const GEGNER_PRO_KARTE = {
   // Auf der Station gibt es keine Gegner. Mehrere Arten: [["art1", "art2"], Anzahl] – jeder neue Gegner wird zufällig gewählt.
   kolonios: [["stoersonde", "kommafresser"], 6],
   orthogon: [["kippquader", "stoersonde"], 6],
+  echo: [["stoersonde", "kommafresser", "kippquader"], 6],
 };
 
 const WIEDERKOMMEN = 35;      // Sekunden, bis ein besiegter Gegner neu erscheint

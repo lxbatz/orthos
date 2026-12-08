@@ -10,6 +10,11 @@ export const GEGENSTAENDE = {
     icon: "🪪",
     text: "Dein Ausweis als Mitglied der Crew von Station Orthos.",
   },
+  orden: {
+    name: "Orden der Station Orthos",
+    icon: "🎖️",
+    text: "Von Kommandantin Vega für das Ende der Funkstille. Auf der Rückseite steht: „Prüfen musst du selbst.“",
+  },
   grammatikmodul: {
     name: "Grammatikmodul",
     icon: "🧩",

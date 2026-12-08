@@ -23,6 +23,12 @@ export const PORTRAITS = {
   boss_rauschkern: { hintergrund: "#100810", kern: true },
   npc_lot4: { hintergrund: "#4a2c6a", lot: true },
   boss_obliquus: { hintergrund: "#2a0c2a", obliquus: true },
+  // MEDIAN und seine vier Instanzen (Finale auf Echo)
+  boss_median: { hintergrund: "#160c2e", median: true, farbe: "#b48aff", gross: true },
+  boss_instanz_z: { hintergrund: "#0a1e26", median: true, farbe: "#38d0e0" },
+  boss_instanz_r: { hintergrund: "#260a1e", median: true, farbe: "#ff5ac8" },
+  boss_instanz_gr: { hintergrund: "#261e0a", median: true, farbe: "#f2c14e" },
+  boss_instanz_sb: { hintergrund: "#0a2614", median: true, farbe: "#5ad08a" },
   npc_lind: { hintergrund: "#2a2440", augen: "#4a6a9a", ausdruck: "weise", szene: "lochblech", licht: { farbe: "#c8a8ff", seite: -1 } },
   npc_falk: { hintergrund: "#16223a", augen: "#3a6a4a", ausdruck: "mutig", szene: "weltall", himmel: "#0e1428", planet: "#5ad08a", licht: { farbe: "#9af0c8", seite: 1 } },
   npc_brandt: { hintergrund: "#3a2a1e", augen: "#2a2a2a", ausdruck: "ruhig", szene: "lochblech", licht: { farbe: "#ffb347", seite: 1 } },
@@ -723,6 +729,47 @@ function obliquus(b, p) {
   }
 }
 
+/** MEDIAN (oder eine seiner Instanzen): ein großes Auge in einem Rahmen aus Platten, Kabel nach allen Seiten. */
+function median(b, p) {
+  b.verlauf(0, 0, G, G, R5(p.hintergrund), { dither: 0.9 });
+  // Raster aus Bildpunkten wie auf einem Bildschirm
+  for (let y = 2; y < G; y += 6) for (let x = 2; x < G; x += 6) if (hash(x, y, 51) > 0.6) b.set(x, y, hash(x, y, 52) > 0.7 ? p.farbe : "#3a3458");
+  const f = new Bild(G, G);
+  const r = p.gross ? 24 : 19;
+  // Kabel
+  for (let i = 0; i < 10; i++) {
+    const w = (i / 10) * Math.PI * 2 + 0.2;
+    f.linie(32, 32, Math.round(32 + Math.cos(w) * 40), Math.round(32 + Math.sin(w) * 40), i % 2 ? "#2a2840" : "#1c1a2c");
+    f.linie(33, 32, Math.round(33 + Math.cos(w) * 40), Math.round(32 + Math.sin(w) * 40), "#14121e");
+  }
+  // Rahmen aus Platten (Achteck)
+  const ecken = Array.from({ length: 8 }, (_, k) => [32 + Math.cos(k * Math.PI / 4 + Math.PI / 8) * r, 32 + Math.sin(k * Math.PI / 4 + Math.PI / 8) * r]);
+  f.poly(ecken, "#22202e");
+  const innen = ecken.map(([x, y]) => [32 + (x - 32) * 0.8, 32 + (y - 32) * 0.8]);
+  f.poly(innen, "#14121c");
+  for (let k = 0; k < 8; k++) {
+    const [x0, y0] = ecken[k], [x1, y1] = ecken[(k + 1) % 8];
+    f.linie(Math.round(x0), Math.round(y0), Math.round(x1), Math.round(y1), p.farbe);
+  }
+  // Das Auge
+  const ra = r * 0.55;
+  f.fuelle(0, 0, G - 1, G - 1, (x, y) => Math.hypot(x - 32, y - 32) < ra, (x, y) => {
+    const d = Math.hypot(x - 32, y - 32) / ra;
+    if (d < 0.32) return "#06060a";
+    if (d < 0.38) return "#ffffff";
+    if (d < 0.8) return (Math.floor(Math.atan2(y - 32, x - 32) * 4) % 2) ? p.farbe : "#ffffff";
+    return "#2a2840";
+  });
+  f.set(29, 29, "#ffffff"); f.set(30, 29, "#ffffff"); f.set(29, 30, "#ffffff");
+  f.umriss(null, { staerke: 0.3 });
+  b.ueber(f);
+  // Floskel-Fetzen als helle Striche
+  for (let i = 0; i < 5; i++) {
+    const y = 4 + Math.floor(hash(i, 3, 53) * 8) + (i > 2 ? 46 : 0), x = 4 + Math.floor(hash(i, 4, 53) * 30), w = 6 + Math.floor(hash(i, 5, 53) * 16);
+    for (let k = 0; k < w; k++) if ((k + i) % 5) b.set(x + k, y, i % 2 ? p.farbe : "#e6edf2");
+  }
+}
+
 /** Der Drachenrichter: Kopf im Dreiviertelprofil nach rechts, wie in der Konzeptzeichnung. */
 function drachenrichter(b, p) {
   // Hintergrund: dunkle Glut mit Funken
@@ -903,6 +950,7 @@ export function portraitBild(schluessel, eigen = null) {
   if (p?.kern) { rauschkern(b, p); return b; }
   if (p?.lot) { lotRoboter(b, p); return b; }
   if (p?.obliquus) { obliquus(b, p); return b; }
+  if (p?.median) { median(b, p); return b; }
   if (p?.drache) { drachenrichter(b, p); return b; }
   if (p?.werwolf) { werwolf(b, p); return b; }
   if (p?.troll) { schweigekoenig(b, p); return b; }

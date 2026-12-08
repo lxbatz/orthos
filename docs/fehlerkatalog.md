@@ -214,6 +214,17 @@ muss irgendwo dazwischen ein Komma stehen – außer, die Teile sind mit *und* /
 | Archivterrasse | Stele: Die Archivstele | gemischt | diktat (alles) |
 | Sanktum | Endgegner: Obliquus | gemischt | Bosskampf |
 
+
+**Finale auf Echo** (`src/inhalte/echo.js`): Auf jeder Ebene ein Korrekturauftrag am Terminal und ein Kampf gegen eine Instanz von MEDIAN.
+MEDIAN ersetzt jede Form durch die *häufigste* – so werden typische Fehler (*wegen dem*, *weil das ist …*, fehlende Kommas) zum Gegner.
+
+| Ebene | Korrekturauftrag | Regeln | Kampf |
+|---|---|---|---|
+| Zeichen | Die geglätteten Berichte | Z1–Z11 | Instanz der Zeichen (6 Fragen) |
+| Wörter | Die häufigsten Schreibungen | R1–R14 | Instanz der Wörter (6 Fragen) |
+| Formen | Die natürlichen Formen | Gr1, Gr2, Gr4 | Instanz der Formen (6 Fragen, Gr1–Gr9) |
+| Sätze | Und dann, und dann | Sb1–Sb5 | Instanz der Sätze (6 Fragen) |
+| Kern | – | alle | MEDIAN (12 Fragen, alle Bereiche) |
 ---
 
 ## Gr – Grammatik
