@@ -320,6 +320,42 @@ export class Spiel3D {
     this.renderer.setAnimationLoop(() => this.bild());
   }
 
+  // ---------- Intro: Kameraflug über die Welten (vor Spielbeginn) ----------
+
+  /**
+   * Zeigt eine Welt im Hintergrund des Prologs. fahrt(s) liefert zu s Sekunden seit Beginn der Szene
+   * { pos, blick } (Weltkoordinaten). Kehrt sofort zurück, damit der Prolog-Text gleich erscheint;
+   * die Welt wird nach dem Abblenden gebaut.
+   */
+  introSzene(id, fahrt) {
+    const nr = (this.introNr = (this.introNr ?? 0) + 1);
+    this.blende.classList.add("an");
+    setTimeout(() => {
+      if (nr !== this.introNr || this.gestartet) return;
+      try {
+        const karte = this.karten[id] ??= this.karteBauen(id);
+        this.karte = karte;
+        for (const k of Object.values(this.karten)) k.bau.aktiv?.(k === karte);
+        if (this.renderPass) this.renderPass.scene = karte.szene;
+        this.ersteAktualisierung = true;
+        this.aktualisieren();
+        this.ersteAktualisierung = false;
+        for (const o of karte.objekte) if (o.marker) o.marker.visible = false;
+        this.zusammenfassen(karte);
+        this.introFahrt = { fahrt, start: this.uhr.elapsedTime, neu: true };
+      } catch (fehler) { console.error(fehler); }
+      setTimeout(() => this.blende.classList.remove("an"), 120);
+    }, 450);
+  }
+
+  introEnde() {
+    this.introNr = (this.introNr ?? 0) + 1;
+    this.introFahrt = null;
+    this.blende.classList.remove("an");
+    this.karte = this.karten.station;
+    if (this.renderPass) this.renderPass.scene = this.karte.szene;
+  }
+
   /** Kompass oben rechts: N zeigt immer nach Norden (die Ziele im Questlog nennen Himmelsrichtungen) */
   kompassBauen() {
     if (this.kompass) return;
@@ -919,6 +955,14 @@ export class Spiel3D {
         karte.ring.scale.setScalar(groesse * (1 + Math.sin(t * 4) * 0.05));
         karte.ring.material.opacity = 0.5 + Math.sin(t * 4) * 0.2;
       }
+    } else if (this.introFahrt) {
+      // Intro: vorgegebene Kamerafahrt über die Welt
+      const f = this.introFahrt;
+      const { pos, blick } = f.fahrt(t - f.start);
+      karte.bau.licht?.(blick, t);
+      if (f.neu) { this.kamera.position.copy(pos); f.neu = false; }
+      else this.kamera.position.lerp(pos, 1 - Math.exp(-dt * 3));
+      this.kamera.lookAt(blick);
     } else {
       // Titelbild: Kamera kreist langsam über der Station
       const m = new THREE.Vector3(karte.raster[0].length, 0, karte.raster.length);

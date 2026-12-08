@@ -41,8 +41,9 @@ document.addEventListener("keydown", (ev) => {
 }, true);
 
 export const PROLOG = [
-  "Im Jahr 2387 liegt am Rand der Galaxis das Orthos-System: ein Ringplanet, ein paar Monde und eine Raumstation, auf der alle Funksprüche zusammenlaufen.",
-  "Hier gilt eine einfache Regel: Nur eine fehlerfreie Nachricht kommt sicher an. Jedes falsche Wort, jedes fehlende Komma macht ein Signal schwächer.",
+  "Im Jahr 2387 liegt am Rand der Galaxis das Orthos-System. Auf der Raumstation Orthos laufen alle Funksprüche zusammen, und hier gilt eine einfache Regel: Nur eine fehlerfreie Nachricht kommt sicher an.",
+  "Draußen im Kolonios-Gürtel schürft eine kleine Kolonie Erz – auf Asteroiden, die aussehen wie riesige Satzzeichen.",
+  "Auf dem Wüstenplaneten Orthogon steht ein Tempel aus lauter rechten Winkeln, älter als jede Kolonie. Seine Erbauer haben dort festgehalten, wie man richtig schreibt.",
   "Seit einigen Tagen liegt ein seltsames Rauschen über dem System. Es verdreht Buchstaben, verschluckt Kommas und wirft Sätze durcheinander. Schiffe verlieren den Kurs, Stationen verstummen.",
   "Heute kommst du als neues Crewmitglied auf der Station Orthos an. Kommandantin Vega wartet schon auf dich …",
 ];
@@ -67,7 +68,7 @@ function spielzeitMessen() {
  * untertitel:  optionaler Zusatz (z. B. „16-Bit-Demo“)
  * titelBild:   Schlüssel des Bildes über dem Titel
  * bildGroesse: Anzeigegröße des Bildes in Pixeln
- * intro:       optional { szene(nr), ende() } – zeigt zu jeder Prolog-Tafel eine Szene im Hintergrund (noch ungenutzt)
+ * intro:       optional { szene(nr), ende() } – zeigt zu jeder Prolog-Tafel eine Szene im Hintergrund (3D: Flug über die Welten)
  */
 export function titelZeigen({ beimStart, untertitel = null, titelBild = "npc_vega", bildGroesse = 96, intro = null }) {
   const starten = () => {
