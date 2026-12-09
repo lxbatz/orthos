@@ -223,10 +223,10 @@ export const RAUSCHKERN = {
     {
       typ: "satzzeichen",
       frage: "Setze die Satzzeichen der wörtlichen Rede.",
-      text: "{„}Abschalten{!“#Z11} rief Okafor{.#Z13}",
+      text: "{„}Abschalten{!“,#Z11} rief Okafor{.#Z13}",
       zeichen: [",", "!", "„", "“", "."],
       regel: "Z11",
-      erklaerung: "Das Ausrufezeichen gehört zur wörtlichen Rede und steht vor dem schließenden Anführungszeichen. Weil die Rede mit Ausrufezeichen endet, folgt kein zusätzliches Komma; der Satz endet mit Punkt.",
+      erklaerung: "Das Ausrufezeichen gehört zur wörtlichen Rede und steht vor dem schließenden Anführungszeichen. Danach folgt trotzdem das Komma vor dem Begleitsatz: „Abschalten!“, rief Okafor. Nur der Punkt der Rede fällt weg. Der ganze Satz endet mit Punkt.",
     },
     {
       typ: "auswahl",

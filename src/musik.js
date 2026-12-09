@@ -13,7 +13,7 @@
 // pegel gleicht die unterschiedliche Lautstärke der Aufnahmen aus (1 = unverändert).
 export const MUSIK = {
   intro: { datei: "Sound/intro.mp3", pegel: 0.4 },
-  station: { datei: "Sound/station.ogg", pegel: 2.2 },
+  station: { datei: "Sound/station.mp3", pegel: 0.9 },
   kolonios: { datei: "Sound/kolonios.ogg", pegel: 0.7 },
   orthogon: { datei: "Sound/orthogon.ogg", pegel: 1.6 },
   organon: { datei: "Sound/organon.ogg", pegel: 0.5 },

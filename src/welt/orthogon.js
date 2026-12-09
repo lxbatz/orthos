@@ -45,15 +45,18 @@ async function figurQuest(welt, { id, sprecher, bildId, frageText, ja, spaeter, 
   return neu;
 }
 
+/** Nach dem Sieg über den Endgegner sagen die Figuren etwas Neues. Liefert true, wenn sie gesprochen haben. */
+async function nachDemSieg(name, text, B) {
+  if (!istErledigt("orthogon_boss")) return false;
+  const saetze = Array.isArray(text) ? text : [text];
+  if (!istErledigt("orthogon_bericht")) saetze.push("Kommandantin Vega wartet auf Ihren Bericht. Das Shuttle steht startklar am Landeplatz.");
+  await dialog(name, saetze, B);
+  return true;
+}
+
 async function castell(welt) {
   const B = bild("npc_castell");
-  if (istErledigt("orthogon_boss")) {
-    await dialog(CASTELL, [
-      "Die Normtafel ist stabil, alle Säulen stehen im Lot. LOT-4 hat vor Freude dreimal nachgemessen.",
-      "Kommandantin Vega wartet auf Ihren Bericht. Das Shuttle steht startklar am Landeplatz.",
-    ], B);
-    return;
-  }
+  if (await nachDemSieg(CASTELL, "Die Normtafel ist stabil, alle Säulen stehen im Lot. LOT-4 hat vor Freude dreimal nachgemessen.", B)) return;
   if (istErledigt("orthogon_inschrift")) {
     await dialog(CASTELL, istErledigt("orthogon_diktat1")
       ? "Sie sind schneller als mein ganzes Team. Weiter oben arbeiten Paulsen am Brunnen und Nakamura im Archiv."
@@ -79,6 +82,7 @@ async function castell(welt) {
 
 async function lot(welt) {
   const B = bild("npc_lot4");
+  if (await nachDemSieg(LOT, "Messung abgeschlossen: alle Säulen exakt im Lot, Abweichung null Grad. Ich habe berechnet, wie wahrscheinlich das ohne Ihre Hilfe gewesen wäre. Das Ergebnis behalte ich lieber für mich.", B)) return;
   if (istErledigt("orthogon_saeulen")) {
     await dialog(LOT, istErledigt("orthogon_diktat1")
       ? "Status: Säulenhof 90,0 Grad. Brunnenhof: unbekannt. Ich empfehle, nach oben zu gehen. Gerade nach oben."
@@ -122,6 +126,7 @@ async function steleBau(welt) {
 
 async function paulsen(welt) {
   const B = bild("npc_paulsen");
+  if (await nachDemSieg(PAULSEN, "Seit Obliquus weg ist, fließt das Wasser wieder gerade durch die Rinnen, kein Tropfen geht mehr daneben. So gut haben die Brunnen seit Jahrhunderten nicht mehr funktioniert.", B)) return;
   if (istErledigt("orthogon_wasser")) {
     await dialog(PAULSEN, "Hören Sie das Plätschern? So klingt eine Leitung, die richtig beschriftet ist. Nakamura wartet oben im Archiv.", B);
     return;
@@ -144,6 +149,7 @@ async function paulsen(welt) {
 
 async function nakamura(welt) {
   const B = bild("npc_nakamura");
+  if (await nachDemSieg(NAKAMURA, "Ich katalogisiere gerade die Inschriften im Sanktum. Ohne die Verzerrung durch Obliquus kann man sie endlich lesen, und jede Schreibung stimmt. Ihr Name kommt in meinen Fundbericht, versprochen.", B)) return;
   if (istErledigt("orthogon_katalog")) {
     await dialog(NAKAMURA, istErledigt("orthogon_diktat2")
       ? "Das Sanktum ist offen. Was auch immer dort oben die Normtafel stört: Es weiß genau, was es tut."

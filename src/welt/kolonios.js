@@ -44,8 +44,18 @@ async function figurQuest(welt, { id, sprecher, bildId, frageText, ja, spaeter, 
   welt.aktualisieren();
 }
 
+/** Nach dem Sieg über den Endgegner sagen die Figuren etwas Neues. Liefert true, wenn sie gesprochen haben. */
+async function nachDemSieg(name, text, B) {
+  if (!istErledigt("kolonios_boss")) return false;
+  const saetze = Array.isArray(text) ? text : [text];
+  if (!istErledigt("kolonios_bericht")) saetze.push("Kommandantin Vega wartet auf Ihren Bericht. Das Shuttle steht auf dem Landeplatz.");
+  await dialog(name, saetze, B);
+  return true;
+}
+
 async function moreno(welt) {
   const B = bild("npc_moreno");
+  if (await nachDemSieg(MORENO, "Seit der Rauschkern aus ist, landet hier alles sauber – sogar die Erzfrachter, die sonst dreimal anfliegen mussten. Sie haben dem Gürtel seine Stimme zurückgegeben.", B)) return;
   if (istErledigt("kolonios_landung")) {
     await dialog(MORENO, "Die Brücke zum Komma-Asteroiden steht. Okafor wartet drüben auf Sie – er ist ruppig, aber er meint es nicht so.", B);
     return;
@@ -68,6 +78,7 @@ async function moreno(welt) {
 
 async function okafor(welt) {
   const B = bild("npc_okafor");
+  if (await nachDemSieg(OKAFOR, "Ich sage das nur einmal, also hören Sie gut zu: gute Arbeit. Meine Schicht schreibt ihre Berichte wieder so, dass man sie versteht. Sogar die Kommas sitzen.", B)) return;
   if (istErledigt("kolonios_schicht")) {
     await dialog(OKAFOR, "Die Brücke nach Westen ist frei. Auf dem Punkt des Fragezeichens steht ein Terminal mit Sorells Sprachprotokoll – das System lässt Sie erst weiter, wenn es sauber abgeschrieben ist.", B);
     return;
@@ -110,6 +121,7 @@ async function terminalSonde(welt) {
 
 async function sorell(welt) {
   const B = bild("npc_sorell");
+  if (await nachDemSieg(SORELL, "Ich untersuche noch die Reste des Rauschkerns. Kein Hersteller aus dem Orthos-System, keine Seriennummer. Wer ihn gebaut hat, wollte nicht gefunden werden. Aber dank Ihnen sind meine Messprotokolle wieder lesbar.", B)) return;
   if (istErledigt("kolonios_labor")) {
     await dialog(SORELL, "Die Brücke zum Doppelpunkt ist offen. Funkerin Kade sitzt dort an der Relaisstation. Wenn jemand weiß, woher das Signal kommt, dann sie.", B);
     return;
@@ -132,6 +144,7 @@ async function sorell(welt) {
 
 async function kade(welt) {
   const B = bild("npc_kade");
+  if (await nachDemSieg(KADE, "Hören Sie das? Nichts. Kein Rauschen, kein Knistern – nur klare Funksprüche. Zum ersten Mal seit Wochen kann ich die Kopfhörer absetzen, ohne dass mir der Kopf brummt.", B)) return;
   if (istErledigt("kolonios_funk")) {
     await dialog(KADE, "Die Brücke zum oberen Punkt steht. Im Funkarchiv dort liegt die letzte Nachricht vom Ausrufezeichen. Hören Sie genau hin.", B);
     return;

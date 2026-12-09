@@ -89,8 +89,8 @@ muss irgendwo dazwischen ein Komma stehen – außer, die Teile sind mit *und* /
 - **Beispiel:** Das Schiff ist schneller als die Sonde. · Das Schiff ist schneller, als wir gedacht hatten.
 
 ### Z11 Wörtliche Rede
-- **Regel:** Redebegleitsatz vorn → Doppelpunkt. Hinten oder eingeschoben → Komma(s) nach dem Anführungszeichen.
-- **Typische Fehler:** Komma vergessen nach dem schließenden Anführungszeichen; Punkt statt Komma vor dem Begleitsatz.
+- **Regel:** Redebegleitsatz vorn → Doppelpunkt. Hinten oder eingeschoben → Komma(s) nach dem Anführungszeichen, auch wenn die Rede mit Frage- oder Ausrufezeichen endet (*„Abschalten!“, rief Okafor.*). Nur der Punkt der Rede entfällt.
+- **Typische Fehler:** Komma vergessen nach dem schließenden Anführungszeichen, besonders nach *!* und *?*; Punkt statt Komma vor dem Begleitsatz.
 - **Beispiel:** „Wir haben Kontakt“, meldet Tarek. · Vega fragt: „Wie stark ist das Signal?“
 
 ### Z12 Zitieren (Abitur-Sonderfall)

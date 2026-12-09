@@ -66,9 +66,9 @@ export const REGELN = {
   },
   Z11: {
     titel: "Wörtliche Rede",
-    regel: "Begleitsatz vorn: Doppelpunkt, dann „…“. Begleitsatz hinten: „…“, dann Komma. Frage- und Ausrufezeichen bleiben in der Rede, der Punkt der Rede entfällt.",
+    regel: "Begleitsatz vorn: Doppelpunkt, dann „…“. Begleitsatz hinten: „…“, dann Komma. Frage- und Ausrufezeichen bleiben in der Rede, das Komma folgt trotzdem („Halt!“, rief sie). Nur der Punkt der Rede entfällt.",
     probe: "Wo steht der Begleitsatz (sagt, fragt, meldet …)? Davor Doppelpunkt, danach Komma hinter dem schließenden Anführungszeichen.",
-    beispiel: "Vega fragt: „Wie stark ist das Signal?“ – „Stark genug“, meldet Tarek.",
+    beispiel: "Vega fragt: „Wie stark ist das Signal?“ – „Stark genug“, meldet Tarek. – „Abschalten!“, rief Okafor.",
   },
   Z12: {
     titel: "Zitieren",

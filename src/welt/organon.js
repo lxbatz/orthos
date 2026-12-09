@@ -50,15 +50,18 @@ async function figurQuest(welt, { id, sprecher, bildId, frageText, ja, spaeter, 
   return neu;
 }
 
+/** Nach dem Sieg über den Endgegner sagen die Figuren etwas Neues. Liefert true, wenn sie gesprochen haben. */
+async function nachDemSieg(name, text, B) {
+  if (!istErledigt("organon_boss")) return false;
+  const saetze = Array.isArray(text) ? text : [text];
+  if (!istErledigt("organon_bericht")) saetze.push("Kommandantin Vega wartet auf Ihren Bericht. Das Shuttle steht hier in der Atemhöhle.");
+  await dialog(name, saetze, B);
+  return true;
+}
+
 async function haddad(welt) {
   const B = bild("npc_haddad");
-  if (istErledigt("organon_boss")) {
-    await dialog(HADDAD, [
-      "Hören Sie das? Der Herzschlag ist wieder gleichmäßig. Die Wucherungen bilden sich überall zurück.",
-      "Kommandantin Vega wartet auf Ihren Bericht. Das Shuttle steht hier in der Atemhöhle.",
-    ], B);
-    return;
-  }
+  if (await nachDemSieg(HADDAD, "Hören Sie das? Der Herzschlag ist wieder gleichmäßig. Die Wucherungen bilden sich überall zurück.", B)) return;
   if (istErledigt("organon_proben")) {
     await dialog(HADDAD, istErledigt("organon_knochen")
       ? "Sie kommen gut voran. Je tiefer Sie gehen, desto stärker spüre ich den Parasiten. Seien Sie vorsichtig."
@@ -88,6 +91,7 @@ async function haddad(welt) {
 
 async function wilk(welt) {
   const B = bild("npc_wilk");
+  if (await nachDemSieg(WILK, "Die Rippen wachsen wieder gerade, die Gelenke laufen rund. Ich habe heute einen ganzen Tag lang gemessen und keinen einzigen Fehler gefunden. Das ist mir in dreißig Jahren Forschung noch nie passiert.", B)) return;
   if (istErledigt("organon_knochen")) {
     await dialog(WILK, istErledigt("organon_gelenke")
       ? "Die Knochenhalle steht wieder gerade. Weiter nördlich liegen die Muskelstränge – dort arbeitet Ines Carvalho."
@@ -128,6 +132,7 @@ async function gelenk(welt) {
 
 async function carvalho(welt) {
   const B = bild("npc_carvalho");
+  if (await nachDemSieg(CARVALHO, "Die Muskelstränge ziehen sich wieder im Takt zusammen, ganz ohne Krampf. Meine Messkurven sehen aus wie im Lehrbuch. Danke – ohne Sie säße ich immer noch vor den Rohdaten.", B)) return;
   if (istErledigt("organon_muskel")) {
     await dialog(CARVALHO, istErledigt("organon_reflex")
       ? "Spüren Sie, wie die Fasern wieder im Takt ziehen? Die Nervenbahnen liegen hinter der nächsten Membran. Dr. Berg wartet dort."
@@ -168,6 +173,7 @@ async function reflex(welt) {
 
 async function berg(welt) {
   const B = bild("npc_berg");
+  if (await nachDemSieg(BERG, "Alle Signale kommen an, und jedes findet sein Ziel. Die Nervenbahnen leuchten heller als je zuvor. Wenn Sie mich fragen: Der Planet ist Ihnen dankbar – auf seine Weise.", B)) return;
   if (istErledigt("organon_nerven")) {
     await dialog(BERG, istErledigt("organon_synapse")
       ? "Die Signale fließen wieder. Hinter der nächsten Membran beginnt die Wirbelsäule. VITA, unsere Sanitätsdrohne, ist schon dort."
@@ -208,6 +214,7 @@ async function synapse(welt) {
 
 async function vita(welt) {
   const B = bild("npc_vita");
+  if (await nachDemSieg(VITA, "Statusbericht: Herzfrequenz stabil, Wirbelsäule ohne Befund, keine neuen Wucherungen. Prognose für den Patienten Organon: ausgezeichnet. Behandlung erfolgreich abgeschlossen.", B)) return;
   if (istErledigt("organon_wirbel")) {
     await dialog(VITA, istErledigt("organon_diktat")
       ? "Herzkammer zugänglich. Warnung: Dort befindet sich der Parasit. Puls des Patienten: unregelmäßig. Ich empfehle schnelles Handeln."

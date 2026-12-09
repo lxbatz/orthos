@@ -6,7 +6,7 @@ Hintergrundmusik von Orthos. Alle Stücke stammen von [OpenGameArt.org](https://
 | Datei | Wo sie läuft | Stück | Interpret | Quelle |
 |---|---|---|---|---|
 | `intro.mp3` | Titel und Intro | Enchanted Tiki 86 | cynicmusic (cynicmusic.com) | https://opengameart.org/content/enchanted-tiki-86 |
-| `station.ogg` | Station Orthos | Woobly Sci Fi Melody With Shield Array | Tozan | https://opengameart.org/content/woobly-sci-fi-melody-with-shield-array |
+| `station.mp3` | Station Orthos | Woobly Sci Fi Melody With Shield Array | Tozan | https://opengameart.org/content/woobly-sci-fi-melody-with-shield-array |
 | `kolonios.ogg` | Kolonios-Gürtel | Unstable Field | Centurion_of_war | https://opengameart.org/content/unstable-field |
 | `orthogon.ogg` | Orthogon | Galactic Temple | yd | https://opengameart.org/content/galactic-temple |
 | `organon.ogg` | Organon | Tragic ambient main menu | Brandon Morris (brandon75689) | https://opengameart.org/content/tragic-ambient-main-menu |
@@ -15,7 +15,13 @@ Hintergrundmusik von Orthos. Alle Stücke stammen von [OpenGameArt.org](https://
 | `endboss.mp3` | Kampf gegen MEDIAN | Chase | Adiutorium | https://opengameart.org/content/chase-2 |
 | `ende.ogg` | Abschluss nach dem Finale | Observing The Star (aus *Another space background track*) | yd | https://opengameart.org/content/another-space-background-track |
 
-Die Station lief zuerst als MIDI-Datei. Browser spielen MIDI nicht ab, darum liegt hier die OGG-Fassung, die Tozan auf derselben Seite anbietet.
+Die Station ist ursprünglich eine MIDI-Datei. Browser spielen MIDI nicht ab, darum liegt hier eine MP3-Fassung (mit dem General-MIDI-Klangsatz FluidR3 erzeugt, die Stille am Anfang gekürzt).
+
+## Noch offen
+
+- **Siegesfanfare nach einem Bosskampf** (`JINGLES.sieg` in `src/musik.js`): Ein kurzer Jingle fehlt noch. Bis dahin ist der Sieg still.
+
+## Technik
 
 Welche Datei wo läuft und wie laut, steht in `src/musik.js` (`MUSIK`). Die Soundeffekte brauchen keine Dateien:
 Sie werden direkt im Browser erzeugt (`src/ton.js`).
