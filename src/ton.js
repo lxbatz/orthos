@@ -1,15 +1,16 @@
 // Kurze Soundeffekte, direkt im Browser erzeugt (Web Audio API, ohne Dateien).
 // ton("klick") spielt einen Effekt. Ist der Ton im Menü ausgeschaltet, bleibt alles still.
+// Alles soll nach Raumschiff klingen: Computerpiepser, Energie, Warp – keine Glocken und Saiten.
 //
-//   klick      Knöpfe in Fenstern und Menüs
-//   richtig    Aufgabe richtig gelöst          falsch   Aufgabe falsch
-//   skalpell   Laser-Skalpell (Wissenschaft)    blitz    Energieball (Ingenieurwesen)
-//   laser      Laserpistole (Taktik)            welle    Schockwelle (Kommunikation)
-//   zauber     Funkeln (Hilfsmittel benutzt)
-//   treffer    ein Gegner wird getroffen        besiegt  ein Gegner ist besiegt
-//   schaden    man wird selbst getroffen        herz     Herz oder Gegenstand aufgesammelt
-//   portal     magisches Klingeln beim Reisen   katze    Miau (Mimi streicheln)
-//   gameover   alle Herzen verloren
+//   klick      Knöpfe: Zirpen einer Computerkonsole (wechselt leicht, damit es lebendig klingt)
+//   richtig    Aufgabe richtig: „Bestätigt“         falsch   Aufgabe falsch: „Zugriff verweigert“
+//   skalpell   Laser-Skalpell (Wissenschaft)          blitz    Energieball (Ingenieurwesen)
+//   laser      Laserpistole (Taktik)                  welle    Schockwelle (Kommunikation)
+//   zauber     Scanner (Hilfsmittel benutzt)
+//   treffer    ein Gegner wird getroffen              besiegt  ein Gegner wird abgeschaltet
+//   schaden    man wird selbst getroffen (Alarm)      herz     Energiezelle aufgenommen
+//   portal     Transporter beim Reisen                stufe    Levelaufstieg
+//   gameover   alle Herzen verloren: Systeme fahren herunter
 
 import { istStumm } from "./musik.js";
 
@@ -79,50 +80,90 @@ function rauschen(c, { start = 0, dauer = 0.2, laut = 0.5, typ = "bandpass", fre
   q1.stop(t + dauer + 0.05);
 }
 
-/** Gezupfte Saite (Karplus-Strong, vorab berechnet). */
-const saiten = new Map();
-function saite(c, frequenz, start = 0, laut = 0.5) {
-  const schluessel = Math.round(frequenz);
-  let puffer = saiten.get(schluessel);
-  if (!puffer) {
-    const n = Math.round(c.sampleRate * 1.2);
-    puffer = c.createBuffer(1, n, c.sampleRate);
-    const d = puffer.getChannelData(0);
-    const periode = Math.max(2, Math.round(c.sampleRate / frequenz));
-    for (let i = 0; i < periode; i++) d[i] = Math.random() * 2 - 1;
-    for (let i = periode; i < n; i++) d[i] = 0.497 * (d[i - periode] + d[i - periode + 1]);
-    saiten.set(schluessel, puffer);
-  }
+/** FM-Ton: klingt metallisch-digital wie ein Computerpiepser. verhaeltnis = Modulator / Träger. */
+function fm(c, { frequenz = 880, verhaeltnis = 2, index = 2, start = 0, dauer = 0.15, laut = 0.3, angriff = 0.004, indexEnde = null }) {
   const t = c.currentTime + start;
-  const q = c.createBufferSource();
-  q.buffer = puffer;
+  const [f0, f1] = Array.isArray(frequenz) ? frequenz : [frequenz, frequenz];
+  const traeger = c.createOscillator();
+  const mod = c.createOscillator();
+  const tiefe = c.createGain();
+  traeger.frequency.setValueAtTime(f0, t);
+  mod.frequency.setValueAtTime(f0 * verhaeltnis, t);
+  if (f1 !== f0) {
+    traeger.frequency.exponentialRampToValueAtTime(f1, t + dauer);
+    mod.frequency.exponentialRampToValueAtTime(f1 * verhaeltnis, t + dauer);
+  }
+  tiefe.gain.setValueAtTime(f0 * index, t);
+  if (indexEnde != null) tiefe.gain.exponentialRampToValueAtTime(Math.max(1, f0 * indexEnde), t + dauer);
+  mod.connect(tiefe).connect(traeger.frequency);
   const g = c.createGain();
-  g.gain.value = laut;
-  q.connect(g).connect(ausgang);
-  q.start(t);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(laut, t + angriff);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dauer);
+  traeger.connect(g).connect(ausgang);
+  traeger.start(t); mod.start(t);
+  traeger.stop(t + dauer + 0.05); mod.stop(t + dauer + 0.05);
+}
+
+/** Ton mit Tremolo (schnelles Flattern der Lautstärke), z. B. für Transporter und Energie. */
+function flattern(c, { typ = "sine", frequenz = 880, start = 0, dauer = 0.6, laut = 0.2, angriff = 0.1, rate = 18 }) {
+  const t = c.currentTime + start;
+  const o = c.createOscillator();
+  o.type = typ;
+  const [f0, f1] = Array.isArray(frequenz) ? frequenz : [frequenz, frequenz];
+  o.frequency.setValueAtTime(f0, t);
+  if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dauer);
+  const lfo = c.createOscillator(); const lg = c.createGain();
+  lfo.frequency.value = rate; lg.gain.value = 0.5;
+  const trem = c.createGain(); trem.gain.value = 0.5;
+  lfo.connect(lg).connect(trem.gain);
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(laut, t + angriff);
+  g.gain.setValueAtTime(laut, t + Math.max(angriff, dauer * 0.6));
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dauer);
+  o.connect(trem).connect(g).connect(ausgang);
+  o.start(t); lfo.start(t);
+  o.stop(t + dauer + 0.05); lfo.stop(t + dauer + 0.05);
 }
 
 const NOTE = (n) => 440 * 2 ** ((n - 69) / 12);
 
 // ---------- Die Effekte ----------
 
+// Kleine Melodien für das Konsolenzirpen: je [Halbton, Startzeit]
+const ZIRPEN = [
+  [[96, 0], [103, 0.032]],
+  [[100, 0], [96, 0.03]],
+  [[98, 0], [105, 0.028], [101, 0.056]],
+  [[103, 0]],
+];
+let zirpNr = 0;
+
 const EFFEKTE = {
   klick(c) {
-    ton1(c, { typ: "triangle", frequenz: [1400, 900], dauer: 0.05, laut: 0.14 });
+    // Kurze, helle FM-Piepser wie auf einer Brückenkonsole; jeder Klick klingt ein wenig anders
+    const muster = ZIRPEN[zirpNr++ % ZIRPEN.length];
+    for (const [n, start] of muster) fm(c, { frequenz: NOTE(n), verhaeltnis: 1.5, index: 0.6, indexEnde: 0.05, start, dauer: 0.045, laut: 0.11, angriff: 0.002 });
+    rauschen(c, { dauer: 0.012, laut: 0.08, typ: "highpass", frequenz: 7000, angriff: 0.001 });
   },
   richtig(c) {
-    [76, 83].forEach((n, i) => ton1(c, { typ: "triangle", frequenz: NOTE(n), start: i * 0.09, dauer: 0.35, laut: 0.35 }));
+    // „Bestätigt“: drei schnelle, steigende Computertöne und ein heller Nachklang
+    [84, 88, 91].forEach((n, i) => fm(c, { frequenz: NOTE(n), verhaeltnis: 2, index: 0.8, indexEnde: 0.1, start: i * 0.07, dauer: i === 2 ? 0.4 : 0.09, laut: 0.22 }));
+    flattern(c, { frequenz: NOTE(103), start: 0.14, dauer: 0.45, laut: 0.04, angriff: 0.05, rate: 24 });
   },
   falsch(c) {
-    ton1(c, { typ: "square", frequenz: [220, 150], dauer: 0.28, laut: 0.3, filter: { typ: "lowpass", frequenz: 900 } });
-  },
-  schwert(c) {
-    rauschen(c, { dauer: 0.25, laut: 1.4, frequenz: [500, 3200], q: 1.2, angriff: 0.03 });
-    ton1(c, { typ: "sawtooth", frequenz: [2600, 1800], start: 0.04, dauer: 0.18, laut: 0.05, filter: { typ: "bandpass", frequenz: 2600, q: 8 } });
+    // „Zugriff verweigert“: zwei tiefe, gefilterte Summer
+    [0, 0.16].forEach((start) => {
+      ton1(c, { typ: "square", frequenz: 196, start, dauer: 0.12, laut: 0.22, angriff: 0.004, filter: { typ: "lowpass", frequenz: 1100 } });
+      ton1(c, { typ: "square", frequenz: 207, start, dauer: 0.12, laut: 0.12, angriff: 0.004, filter: { typ: "lowpass", frequenz: 1100 } });
+    });
   },
   zauber(c) {
-    [79, 84, 88, 91].forEach((n, i) => ton1(c, { typ: "sine", frequenz: NOTE(n), start: i * 0.045, dauer: 0.4, laut: 0.22 }));
-    rauschen(c, { dauer: 0.45, laut: 0.12, typ: "highpass", frequenz: 6000 });
+    // Scanner: ein Ton fährt hoch, darüber digitales Glitzern
+    fm(c, { frequenz: [NOTE(72), NOTE(96)], verhaeltnis: 3, index: 1.5, indexEnde: 0.2, dauer: 0.35, laut: 0.12 });
+    [91, 96, 98, 103].forEach((n, i) => fm(c, { frequenz: NOTE(n), verhaeltnis: 1.5, index: 0.5, start: 0.08 + i * 0.05, dauer: 0.08, laut: 0.07 }));
+    rauschen(c, { dauer: 0.4, laut: 0.06, typ: "highpass", frequenz: [4000, 9000], angriff: 0.1 });
   },
   skalpell(c) {
     // Summen der Laserklinge, die schnell durch die Luft gezogen wird
@@ -148,65 +189,54 @@ const EFFEKTE = {
     rauschen(c, { dauer: 0.5, laut: 0.5, typ: "lowpass", frequenz: [300, 2400], angriff: 0.02 });
     ton1(c, { typ: "triangle", frequenz: NOTE(93), start: 0.02, dauer: 0.08, laut: 0.15 });
   },
-  pfeil(c) {
-    ton1(c, { typ: "triangle", frequenz: [180, 90], dauer: 0.12, laut: 0.4 });            // Sehne
-    rauschen(c, { start: 0.03, dauer: 0.3, laut: 0.35, frequenz: [3000, 900], q: 4 });  // Flug
-  },
-  leier(c) {
-    [62, 66, 69, 74].forEach((n, i) => saite(c, NOTE(n), i * 0.06, 0.45));
-  },
   treffer(c) {
-    ton1(c, { typ: "sine", frequenz: [180, 60], dauer: 0.16, laut: 0.8 });
-    rauschen(c, { dauer: 0.08, laut: 0.4, typ: "lowpass", frequenz: 2500 });
+    // Energietreffer: dumpfer Schlag mit metallischem Zischen
+    ton1(c, { typ: "sine", frequenz: [200, 55], dauer: 0.16, laut: 0.8 });
+    fm(c, { frequenz: [900, 300], verhaeltnis: 1.41, index: 3, indexEnde: 0.5, dauer: 0.12, laut: 0.1 });
+    rauschen(c, { dauer: 0.08, laut: 0.35, typ: "bandpass", frequenz: [4000, 1200], q: 1.5 });
   },
   besiegt(c) {
-    ton1(c, { typ: "square", frequenz: [600, 120], dauer: 0.3, laut: 0.12, filter: { typ: "lowpass", frequenz: 1800 } });
-    [72, 76, 79].forEach((n, i) => ton1(c, { typ: "triangle", frequenz: NOTE(n), start: 0.18 + i * 0.07, dauer: 0.2, laut: 0.22 }));
+    // Abgeschaltet: fallender Ton, kurzes Knistern, dann drei digitale Piepser nach unten
+    fm(c, { frequenz: [700, 90], verhaeltnis: 0.5, index: 2, dauer: 0.35, laut: 0.16 });
+    for (let i = 0; i < 4; i++) rauschen(c, { start: 0.05 + i * 0.05, dauer: 0.03, laut: 0.3, typ: "highpass", frequenz: 3000 + Math.random() * 3000 });
+    [91, 86, 79].forEach((n, i) => fm(c, { frequenz: NOTE(n), verhaeltnis: 2, index: 0.5, start: 0.3 + i * 0.07, dauer: 0.08, laut: 0.12 }));
   },
   schaden(c) {
-    ton1(c, { typ: "sawtooth", frequenz: [320, 90], dauer: 0.3, laut: 0.25, filter: { typ: "lowpass", frequenz: 1200 } });
-    ton1(c, { typ: "sine", frequenz: [120, 50], dauer: 0.25, laut: 0.7 });
+    // Treffer am eigenen Anzug: tiefer Stoß und ein kurzer Warnton
+    ton1(c, { typ: "sine", frequenz: [140, 45], dauer: 0.28, laut: 0.75 });
+    ton1(c, { typ: "sawtooth", frequenz: [380, 120], dauer: 0.22, laut: 0.18, filter: { typ: "lowpass", frequenz: 1400 } });
+    [0.05, 0.17].forEach((start) => ton1(c, { typ: "square", frequenz: 988, start, dauer: 0.08, laut: 0.06, filter: { typ: "lowpass", frequenz: 3000 } }));
   },
   herz(c) {
-    [84, 88, 91, 96].forEach((n, i) => ton1(c, { typ: "square", frequenz: NOTE(n), start: i * 0.05, dauer: 0.12, laut: 0.2, filter: { typ: "lowpass", frequenz: 4000 } }));
+    // Energiezelle: schnelles Aufladen nach oben
+    fm(c, { frequenz: [NOTE(72), NOTE(91)], verhaeltnis: 2, index: 1, indexEnde: 0.2, dauer: 0.22, laut: 0.16 });
+    [88, 91, 96].forEach((n, i) => fm(c, { frequenz: NOTE(n), verhaeltnis: 2, index: 0.6, start: 0.12 + i * 0.05, dauer: i === 2 ? 0.25 : 0.06, laut: 0.12 }));
   },
   portal(c) {
-    // Glockenspiel mit Obertönen, darunter ein schimmernder Klangteppich
-    [72, 79, 84, 88, 91, 96].forEach((n, i) => {
-      ton1(c, { typ: "sine", frequenz: NOTE(n), start: i * 0.08, dauer: 1.4, laut: 0.18 });
-      ton1(c, { typ: "sine", frequenz: NOTE(n) * 2.76, start: i * 0.08, dauer: 0.6, laut: 0.04 });
-    });
-    ton1(c, { typ: "sine", frequenz: [NOTE(48), NOTE(60)], dauer: 1.6, laut: 0.15, angriff: 0.4 });
-    rauschen(c, { dauer: 1.5, laut: 0.06, typ: "highpass", frequenz: [3000, 9000], angriff: 0.5 });
+    // Transporter: flirrender Klangvorhang, der langsam aufsteigt, darunter ein tiefes Summen
+    [76, 83, 88, 95].forEach((n, i) => flattern(c, { frequenz: [NOTE(n), NOTE(n + 5)], start: i * 0.06, dauer: 1.5, laut: 0.06, angriff: 0.35, rate: 14 + i * 5 }));
+    rauschen(c, { dauer: 1.6, laut: 0.12, typ: "bandpass", frequenz: [1500, 8000], q: 3, angriff: 0.6 });
+    ton1(c, { typ: "sawtooth", frequenz: [NOTE(36), NOTE(48)], dauer: 1.5, laut: 0.06, angriff: 0.5, filter: { typ: "lowpass", frequenz: 500 } });
   },
-  katze(c) {
-    // Miau: ein nasaler Ton, der erst steigt und dann fällt, mit zwei Formant-Filtern
-    const t = c.currentTime;
-    const o = c.createOscillator();
-    o.type = "sawtooth";
-    o.frequency.setValueAtTime(560, t);
-    o.frequency.linearRampToValueAtTime(820, t + 0.18);
-    o.frequency.linearRampToValueAtTime(520, t + 0.6);
-    const vib = c.createOscillator(); const vg = c.createGain();
-    vib.frequency.value = 7; vg.gain.value = 12; vib.connect(vg).connect(o.frequency);
-    const g = c.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.6, t + 0.06);
-    g.gain.setValueAtTime(0.6, t + 0.4);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.65);
-    const f1 = c.createBiquadFilter(); f1.type = "bandpass"; f1.Q.value = 6;
-    f1.frequency.setValueAtTime(700, t); f1.frequency.linearRampToValueAtTime(1500, t + 0.2); f1.frequency.linearRampToValueAtTime(900, t + 0.6);
-    const f2 = c.createBiquadFilter(); f2.type = "bandpass"; f2.Q.value = 8; f2.frequency.value = 2800;
-    const mix = c.createGain(); mix.gain.value = 1.6;
-    o.connect(g);
-    g.connect(f1).connect(mix);
-    g.connect(f2).connect(mix);
-    mix.connect(ausgang);
-    o.start(t); vib.start(t);
-    o.stop(t + 0.7); vib.stop(t + 0.7);
+  stufe(c) {
+    // Levelaufstieg: schnelle Synth-Treppe nach oben, dann ein heller Dur-Akkord, der aufblüht
+    [72, 76, 79, 84, 88, 91, 96].forEach((n, i) => fm(c, { frequenz: NOTE(n), verhaeltnis: 2, index: 1.2, indexEnde: 0.2, start: i * 0.055, dauer: 0.14, laut: 0.16 }));
+    const t = 0.42;
+    for (const n of [72, 76, 79, 84]) {
+      ton1(c, { typ: "sawtooth", frequenz: NOTE(n), start: t, dauer: 1.5, laut: 0.07, angriff: 0.06, filter: { typ: "lowpass", frequenz: 2600 } });
+      ton1(c, { typ: "sawtooth", frequenz: NOTE(n) * 1.006, start: t, dauer: 1.5, laut: 0.05, angriff: 0.06, filter: { typ: "lowpass", frequenz: 2600 } });
+    }
+    ton1(c, { typ: "sine", frequenz: NOTE(48), start: t, dauer: 1.3, laut: 0.35, angriff: 0.02 });
+    flattern(c, { frequenz: NOTE(100), start: t + 0.05, dauer: 1.2, laut: 0.05, angriff: 0.2, rate: 22 });
+    [103, 108, 106, 110].forEach((n, i) => fm(c, { frequenz: NOTE(n), verhaeltnis: 1.5, index: 0.4, start: t + 0.15 + i * 0.12, dauer: 0.1, laut: 0.05 }));
+    rauschen(c, { start: t - 0.1, dauer: 0.9, laut: 0.08, typ: "highpass", frequenz: [3000, 10000], angriff: 0.08 });
   },
   gameover(c) {
-    [67, 66, 65, 64].forEach((n, i) => ton1(c, { typ: "triangle", frequenz: NOTE(n), start: i * 0.28, dauer: i === 3 ? 1.0 : 0.3, laut: 0.3 }));
+    // Systeme fahren herunter: ein Summen sinkt ab und erstirbt, am Ende ein letztes Klicken
+    ton1(c, { typ: "sawtooth", frequenz: [420, 32], dauer: 1.8, laut: 0.22, angriff: 0.02, filter: { typ: "lowpass", frequenz: 1500 } });
+    ton1(c, { typ: "square", frequenz: [210, 16], dauer: 1.8, laut: 0.08, angriff: 0.02, filter: { typ: "lowpass", frequenz: 800 } });
+    [79, 74, 67].forEach((n, i) => fm(c, { frequenz: NOTE(n), verhaeltnis: 2, index: 0.5, start: i * 0.3, dauer: 0.22, laut: 0.12 }));
+    rauschen(c, { start: 1.75, dauer: 0.03, laut: 0.4, typ: "lowpass", frequenz: 1800, angriff: 0.002 });
   },
 };
 
@@ -227,13 +257,13 @@ export const TOENE = Object.keys(EFFEKTE);
 
 /** Für Tests und die Vorschau: rendert einen Effekt ohne Lautsprecher. Liefert Float32Array (Mono). */
 export async function tonRendern(name, rate = 44100) {
-  const off = new OfflineAudioContext(1, rate * 2, rate);
+  const off = new OfflineAudioContext(1, rate * 2.5, rate);
   const alt = ausgang;
   ausgang = off.createGain();
   ausgang.gain.value = LAUT;
   ausgang.connect(off.destination);
-  const altPuffer = rauschPuffer; rauschPuffer = null; const altSaiten = new Map(saiten); saiten.clear();
-  try { EFFEKTE[name](off); } finally { ausgang = alt; rauschPuffer = altPuffer; saiten.clear(); altSaiten.forEach((v, k) => saiten.set(k, v)); }
+  const altPuffer = rauschPuffer; rauschPuffer = null;
+  try { EFFEKTE[name](off); } finally { ausgang = alt; rauschPuffer = altPuffer; }
   return (await off.startRendering()).getChannelData(0);
 }
 

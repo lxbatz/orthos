@@ -4,11 +4,11 @@
 //   - Karten: Feld "musik" in der Kartendefinition (src/welt/*.js)
 //   - Bosskampf:                     MUSIK.kampf (oder gegner.musik), Sieg: JINGLES.sieg (src/ui/kampf.js)
 //   - Quest abgeschlossen:           JINGLES.fanfare  (fanfare_01, über belohnung({ fanfare: true }))
-//   - Neue Stufe (Levelaufstieg):    JINGLES.stufe    (fanfare_02, in belohnung() und beim Lehrercode)
+//   - Neue Stufe (Levelaufstieg):    kein Jingle, sondern der Soundeffekt ton("stufe") aus src/ton.js
 //   - Bossgegner besiegt:            JINGLES.sieg     (fanfare_03, src/ui/kampf.js)
 //   Läuft schon ein Jingle (z. B. die Siegesfanfare oder die Glocke), warten Quest- und Stufen-Fanfare, bis er zu Ende ist.
 
-// Noch keine Musik: Orthos bekommt eigene Stücke (Sound/ ist leer). Fehlende Einträge bleiben einfach still.
+// Noch keine Musik: Orthos bekommt eigene Stücke (Sound/ wird gerade gefüllt). Fehlende Einträge bleiben einfach still.
 export const MUSIK = {};
 
 export const JINGLES = {};

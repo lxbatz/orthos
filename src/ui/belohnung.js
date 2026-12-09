@@ -3,6 +3,7 @@ import { xpGeben, geben, vorratAendern } from "../zustand.js";
 import { GEGENSTAENDE } from "../inhalte/gegenstaende.js";
 import { HILFSMITTEL } from "../inhalte/hilfsmittel.js";
 import { spieleJingle } from "../musik.js";
+import { ton } from "../ton.js";
 import { leistungAbholen } from "./aufgaben.js";
 
 /** Vergibt XP und Gegenstände und zeigt einen Belohnungsbildschirm. fanfare: true bei abgeschlossenen Quests. */
@@ -20,7 +21,7 @@ export function belohnung({ xp = 0, grund = "", gegenstaende = [], hilfsmittel =
   const extra = Object.entries(hilfsmittel).filter(([, n]) => n > 0);
   for (const [id, n] of extra) vorratAendern(id, n);
   const ergebnis = xp ? xpGeben(xp, grund) : null;
-  if (ergebnis?.aufgestiegen) spieleJingle("stufe", { danach: true });
+  if (ergebnis?.aufgestiegen) ton("stufe");
   // Für die 3D-Darstellung: Funken um die Spielfigur
   window.dispatchEvent(new CustomEvent("orthos:belohnung", { detail: { xp, aufgestiegen: Boolean(ergebnis?.aufgestiegen) } }));
 
