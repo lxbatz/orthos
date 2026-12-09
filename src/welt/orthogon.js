@@ -209,7 +209,7 @@ async function shuttle(welt) {
 export default {
   id: "orthogon",
   name: "Orthogon – Tempel der rechten Winkel",
-  musik: null,
+  musik: "orthogon",
   raster: RASTER,
   spawns: { landung: [15, 86], saeulenhof: [25, 73], brunnenhof: [25, 53], archiv: [25, 35], sanktum: [25, 19] },
   // Alle Herzen verloren (Kippquader, Störsonden): Castells Leute bringen einen ins Lager

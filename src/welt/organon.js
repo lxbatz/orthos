@@ -276,7 +276,7 @@ async function shuttle(welt) {
 export default {
   id: "organon",
   name: "Organon – der lebende Planet",
-  musik: null,
+  musik: "organon",
   raster: RASTER,
   spawns: { landung: [21, 121], knochen: [30, 104], muskel: [30, 80], nerven: [32, 56], wirbel: [32, 39], herz: [32, 21] },
   // Alle Herzen verloren: VITA bringt einen zurück ins Lager

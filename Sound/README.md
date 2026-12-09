@@ -1,11 +1,23 @@
 # Sound
 
-Hier liegt die Hintergrundmusik von Orthos (MP3 oder OGG).
-Dateien einfach in diesen Ordner hochladen. Welcher Track wo läuft, wird in `src/musik.js` eingetragen
-(`MUSIK` für Hintergrundmusik, `JINGLES` für kurze Fanfaren).
+Hintergrundmusik von Orthos. Alle Stücke stammen von [OpenGameArt.org](https://opengameart.org) und stehen unter **CC0**
+(*Tragic ambient main menu* zusätzlich unter OGA-BY 3.0). Eine Nennung ist nicht vorgeschrieben – wir nennen die Interpreten trotzdem gern.
 
-Die Soundeffekte (Klicks, Treffer, Levelaufstieg …) brauchen keine Dateien: Sie werden direkt im Browser
-erzeugt (`src/ton.js`).
+| Datei | Wo sie läuft | Stück | Interpret | Quelle |
+|---|---|---|---|---|
+| `intro.mp3` | Titel und Intro | Enchanted Tiki 86 | cynicmusic (cynicmusic.com) | https://opengameart.org/content/enchanted-tiki-86 |
+| `station.ogg` | Station Orthos | Woobly Sci Fi Melody With Shield Array | Tozan | https://opengameart.org/content/woobly-sci-fi-melody-with-shield-array |
+| `kolonios.ogg` | Kolonios-Gürtel | Unstable Field | Centurion_of_war | https://opengameart.org/content/unstable-field |
+| `orthogon.ogg` | Orthogon | Galactic Temple | yd | https://opengameart.org/content/galactic-temple |
+| `organon.ogg` | Organon | Tragic ambient main menu | Brandon Morris (brandon75689) | https://opengameart.org/content/tragic-ambient-main-menu |
+| `echo.ogg` | Echo | Dark Intro | Nikke | https://opengameart.org/content/dark-intro |
+| `kampf.ogg` | Bosskämpfe | Fast fight / battle music | Ville Nousiainen (mutkanto) | https://opengameart.org/content/fast-fight-battle-music |
+| `endboss.mp3` | Kampf gegen MEDIAN | Chase | Adiutorium | https://opengameart.org/content/chase-2 |
+| `ende.ogg` | Abschluss nach dem Finale | Observing The Star (aus *Another space background track*) | yd | https://opengameart.org/content/another-space-background-track |
 
-Bitte nur Musik hochladen, die frei verwendet werden darf (eigene Stücke oder passende Lizenz,
-z. B. CC0 oder CC BY). Das Repository ist öffentlich.
+Die Station lief zuerst als MIDI-Datei. Browser spielen MIDI nicht ab, darum liegt hier die OGG-Fassung, die Tozan auf derselben Seite anbietet.
+
+Welche Datei wo läuft und wie laut, steht in `src/musik.js` (`MUSIK`). Die Soundeffekte brauchen keine Dateien:
+Sie werden direkt im Browser erzeugt (`src/ton.js`).
+
+Neue Musik bitte nur hochladen, wenn sie frei verwendet werden darf (eigene Stücke oder passende Lizenz). Das Repository ist öffentlich.

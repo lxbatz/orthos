@@ -8,8 +8,20 @@
 //   - Bossgegner besiegt:            JINGLES.sieg     (fanfare_03, src/ui/kampf.js)
 //   Läuft schon ein Jingle (z. B. die Siegesfanfare oder die Glocke), warten Quest- und Stufen-Fanfare, bis er zu Ende ist.
 
-// Noch keine Musik: Orthos bekommt eigene Stücke (Sound/ wird gerade gefüllt). Fehlende Einträge bleiben einfach still.
-export const MUSIK = {};
+//   - Abschluss nach dem Finale:     MUSIK.ende (src/welt/station.js)
+// Alle Stücke stammen von OpenGameArt.org (CC0), Interpreten und Links in Sound/README.md und in den Credits.
+// pegel gleicht die unterschiedliche Lautstärke der Aufnahmen aus (1 = unverändert).
+export const MUSIK = {
+  intro: { datei: "Sound/intro.mp3", pegel: 0.4 },
+  station: { datei: "Sound/station.ogg", pegel: 2.2 },
+  kolonios: { datei: "Sound/kolonios.ogg", pegel: 0.7 },
+  orthogon: { datei: "Sound/orthogon.ogg", pegel: 1.6 },
+  organon: { datei: "Sound/organon.ogg", pegel: 0.5 },
+  echo: { datei: "Sound/echo.ogg", pegel: 1 },
+  kampf: { datei: "Sound/kampf.ogg", pegel: 0.3 },
+  endboss: { datei: "Sound/endboss.mp3", pegel: 0.6 },
+  ende: { datei: "Sound/ende.ogg", pegel: 1.4 },
+};
 
 export const JINGLES = {};
 
@@ -28,7 +40,7 @@ function ausblenden(audio, dauer = 600) {
   const start = audio.volume;
   const t0 = performance.now();
   const schritt = (t) => {
-    const anteil = Math.min(1, (t - t0) / dauer);
+    const anteil = Math.max(0, Math.min(1, (t - t0) / dauer)); // t von requestAnimationFrame kann vor t0 liegen
     audio.volume = start * (1 - anteil);
     if (anteil < 1) requestAnimationFrame(schritt);
     else { audio.pause(); audio.currentTime = 0; }
@@ -55,10 +67,10 @@ export function musik(id, { sofort = false } = {}) {
   else if (aktuell) ausblenden(aktuell.audio);
   aktuell = null;
   if (!id || !MUSIK[id]) return;
-  const audio = new Audio(MUSIK[id]);
+  const audio = new Audio(MUSIK[id].datei);
   audio.loop = true;
+  aktuell = { id, audio, pegel: MUSIK[id].pegel ?? 1 };
   audio.volume = lautstaerke();
-  aktuell = { id, audio };
   if (!stumm && !jingle) abspielen(audio);
 }
 
@@ -92,8 +104,9 @@ let stilleBeimHoeren = false, hoertextLaeuft = false, mikrofonAn = false;
 /** Lautstärke der Hintergrundmusik aus allen Gründen zusammen (Hörtext, Mikrofon) */
 function lautstaerke() {
   if (mikrofonAn) return 0;
-  if (hoertextLaeuft) return stilleBeimHoeren ? 0 : LAUTSTAERKE * 0.15;
-  return LAUTSTAERKE;
+  const basis = Math.min(1, LAUTSTAERKE * (aktuell?.pegel ?? 1));
+  if (hoertextLaeuft) return stilleBeimHoeren ? 0 : basis * 0.15;
+  return basis;
 }
 
 /** Musik leiser stellen, solange ein Hörtext läuft (in der Probeprüfung ganz still). */

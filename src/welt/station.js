@@ -7,6 +7,7 @@
 import { dialog, frage } from "../ui/fenster.js";
 import { questStarten } from "./quest.js";
 import { belohnung } from "../ui/belohnung.js";
+import { musik } from "../musik.js";
 import { bild } from "../ui/bilder.js";
 import { heldenpassFormular } from "../ui/heldenpass.js";
 import { zustand, istErledigt, erledigen, heldSetzen, geben } from "../zustand.js";
@@ -189,11 +190,13 @@ async function echoGespraech(welt, B) {
     geben("orden");
     welt.aktualisieren();
     await belohnung({ xp: 50, grund: "Mission erfüllt: Funkstille beendet", fanfare: true });
+    musik("ende");
     await dialog("Orthos", [
       "Das Rauschen ist verstummt. Im Orthos-System laufen die Funksprüche wieder klar und fehlerfrei zusammen.",
       "Auf der Station, im Kolonios-Gürtel, auf Orthogon, auf Organon und auf Echo warten noch Aufgaben, die du wiederholen kannst. Dein Lernstand (Taste L) zeigt dir, wo deine Baustellen sind.",
       "Danke fürs Spielen – und denk daran: Prüfen musst du selbst.",
     ]);
+    musik("station");
     return;
   }
   if (!istErledigt("echo_auftrag")) {
@@ -392,7 +395,7 @@ async function osei(welt) {
 export default {
   id: "station",
   name: "Station Orthos – Kommandodeck",
-  musik: null,
+  musik: "station",
   raster: RASTER,
   spawns: { start: [15, 16], schleuse: [15, 16] },
   objekte: [

@@ -50,3 +50,5 @@ Dann `http://localhost:8000/` im Browser öffnen.
 
 Das technische Grundgerüst stammt aus *Die Chroniken von Eldoria*, einem Rollenspiel für Deutsch als Fremdsprache.
 Idee, Game Direction und fachliche Leitung: Alexander Batzke. Programmierung, Grafik und Texte: Claude Code.
+
+Musik: OpenGameArt.org (CC0), Interpreten und Links in [`Sound/README.md`](Sound/README.md).

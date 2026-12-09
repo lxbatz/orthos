@@ -198,7 +198,7 @@ async function shuttle(welt) {
 export default {
   id: "kolonios",
   name: "Kolonios-Gürtel",
-  musik: null,
+  musik: "kolonios",
   raster: LAYOUT.raster,
   spawns: { landung: [31, 74], fragezeichen: [12, 49], doppelpunkt: [51, 49], ausruf: [32, 28] },
   // Alle Herzen verloren (Störsonden, Kommafresser): Moreno holt einen zum Landeplatz zurück
