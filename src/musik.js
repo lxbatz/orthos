@@ -2,10 +2,10 @@
 // Die Dateien liegen im Ordner Sound/. Welche Musik wo läuft:
 //   - Intro-Text (Prolog):           MUSIK.intro
 //   - Karten: Feld "musik" in der Kartendefinition (src/welt/*.js)
-//   - Bosskampf:                     MUSIK.kampf (oder gegner.musik), Sieg: JINGLES.sieg (src/ui/kampf.js)
+//   - Bosskampf:                     MUSIK.kampf (oder gegner.musik), Sieg: JINGLES.sieg oder gegner.siegJingle (src/ui/kampf.js)
 //   - Quest abgeschlossen:           JINGLES.fanfare  (fanfare_01, über belohnung({ fanfare: true }))
 //   - Neue Stufe (Levelaufstieg):    kein Jingle, sondern der Soundeffekt ton("stufe") aus src/ton.js
-//   - Bossgegner besiegt:            JINGLES.sieg     (fanfare_03, src/ui/kampf.js)
+//   - Bossgegner besiegt:            JINGLES.sieg, MEDIAN im Finale: JINGLES.endsieg (src/ui/kampf.js, src/welt/echo.js)
 //   Läuft schon ein Jingle (z. B. die Siegesfanfare oder die Glocke), warten Quest- und Stufen-Fanfare, bis er zu Ende ist.
 
 //   - Abschluss nach dem Finale:     MUSIK.ende (src/welt/station.js)
@@ -23,7 +23,11 @@ export const MUSIK = {
   ende: { datei: "Sound/ende.ogg", pegel: 1.4 },
 };
 
-export const JINGLES = {};
+// Kurze Jingles: pausieren die Hintergrundmusik, solange sie laufen.
+export const JINGLES = {
+  sieg: { datei: "Sound/sieg.mp3", pegel: 1.5 },
+  endsieg: { datei: "Sound/sieg_endboss.ogg", pegel: 0.9 },
+};
 
 const LAUTSTAERKE = 0.45;
 const EINSTELLUNG = "orthos-ton-aus";
@@ -84,8 +88,8 @@ export function spieleJingle(id, { danach = false, vorziehen = false } = {}) {
   if (danach && jingle) { if (!warteschlange.includes(id)) warteschlange.push(id); return; }
   jingle?.pause();
   if (!danach && !vorziehen) warteschlange = [];
-  const audio = new Audio(JINGLES[id]);
-  audio.volume = Math.min(1, LAUTSTAERKE + 0.2);
+  const audio = new Audio(JINGLES[id].datei);
+  audio.volume = Math.min(1, (LAUTSTAERKE + 0.2) * (JINGLES[id].pegel ?? 1));
   jingle = audio;
   aktuell?.audio.pause();
   const weiter = () => {

@@ -14,16 +14,18 @@ Hintergrundmusik von Orthos. Alle Stücke stammen von [OpenGameArt.org](https://
 | `kampf.ogg` | Bosskämpfe | Fast fight / battle music | Ville Nousiainen (mutkanto) | https://opengameart.org/content/fast-fight-battle-music |
 | `endboss.mp3` | Kampf gegen MEDIAN | Chase | Adiutorium | https://opengameart.org/content/chase-2 |
 | `ende.ogg` | Abschluss nach dem Finale | Observing The Star (aus *Another space background track*) | yd | https://opengameart.org/content/another-space-background-track |
+| `sieg.mp3` | Sieg über einen Boss | Victory | celestialghost8 | OpenGameArt.org *(Lizenz und Link noch eintragen)* |
+| `sieg_endboss.ogg` | Sieg über MEDIAN (Finale) | Victory jingle | Spring Spring | OpenGameArt.org *(Lizenz und Link noch eintragen)* |
 
 Die Station ist ursprünglich eine MIDI-Datei. Browser spielen MIDI nicht ab, darum liegt hier eine MP3-Fassung (mit dem General-MIDI-Klangsatz FluidR3 erzeugt, die Stille am Anfang gekürzt).
 
 ## Noch offen
 
-- **Siegesfanfare nach einem Bosskampf** (`JINGLES.sieg` in `src/musik.js`): Ein kurzer Jingle fehlt noch. Bis dahin ist der Sieg still.
+- Für die beiden Sieges-Jingles fehlen noch Lizenz und Link der OpenGameArt-Seite.
 
 ## Technik
 
-Welche Datei wo läuft und wie laut, steht in `src/musik.js` (`MUSIK`). Die Soundeffekte brauchen keine Dateien:
+Welche Datei wo läuft und wie laut, steht in `src/musik.js` (`MUSIK`, Jingles in `JINGLES`). Die Soundeffekte brauchen keine Dateien:
 Sie werden direkt im Browser erzeugt (`src/ton.js`).
 
 Neue Musik bitte nur hochladen, wenn sie frei verwendet werden darf (eigene Stücke oder passende Lizenz). Das Repository ist öffentlich.

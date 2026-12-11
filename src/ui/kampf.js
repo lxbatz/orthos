@@ -14,7 +14,7 @@ import { ton } from "../ton.js";
 
 /**
  * gegner: { name, bild (Data-URL), lp, schaden, einleitung, spott: [..], sieg: [..], niederlage: [..] }
- *   optional: musik (ID aus MUSIK), lpVoll (volle Lebenskraft, wenn der Gegner schon geschwächt ist), phase (Text über dem Kampf)
+ *   optional: musik (ID aus MUSIK), siegJingle (ID aus JINGLES, Standard „sieg“), lpVoll (volle Lebenskraft, wenn der Gegner schon geschwächt ist), phase (Text über dem Kampf)
  * fragen: Aufgaben (wie in aufgaben.js)
  * Liefert true bei Sieg, false bei Niederlage.
  */
@@ -142,7 +142,7 @@ export async function kampf(gegner, roheFragen) {
     herzen, herzenMax, fragen: verlauf,
   });
   // Nach dem Kampf wieder die Musik der Karte; bei einem Sieg vorher die Siegesfanfare.
-  if (sieg) spieleJingle("sieg");
+  if (sieg) spieleJingle(gegner.siegJingle ?? "sieg");
   musik(musikVorher, { sofort: sieg });
   await new Promise((weiter) => {
     const k = knopf("Weiter", weiter);

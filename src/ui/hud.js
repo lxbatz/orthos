@@ -328,7 +328,7 @@ const tonText = () => (istStumm() ? "🔇 Musik einschalten (M)" : "🔊 Musik a
 const CREDITS = [
   ["Idee, Game Direction und fachliche Leitung", "Alexander Batzke", alexanderBild],
   ["Programmierung, Grafik, Questdesign, Texte", "Claude Code", claudeBild],
-  ["Musik (OpenGameArt.org, CC0)", "cynicmusic · Tozan · Centurion_of_war · yd · Brandon Morris · Nikke · Ville Nousiainen (mutkanto) · Adiutorium"],
+  ["Musik (OpenGameArt.org)", "cynicmusic · Tozan · Centurion_of_war · yd · Brandon Morris · Nikke · Ville Nousiainen (mutkanto) · Adiutorium · celestialghost8 · Spring Spring"],
 ];
 const creditBilder = new Map();
 const creditBild = (fn) => {

@@ -149,7 +149,7 @@ async function median(welt) {
   }
   const bereit = await frage(MEDIAN.name, "Im Kern schwebt eine Kugel aus dunklen Bildschirmen. Ein einzelnes Auge öffnet sich. „Da bist du ja! Ich habe schon eine Zusammenfassung deiner Reise geschrieben. Möchtest du sie lesen?“", ["Ich will MEDIAN abschalten", "Noch nicht"], B);
   if (bereit !== 0) return;
-  const sieg = await kampf({ ...MEDIAN, musik: "endboss", bild: B, quest: "echo_boss" }, MEDIAN.fragen);
+  const sieg = await kampf({ ...MEDIAN, musik: "endboss", siegJingle: "endsieg", bild: B, quest: "echo_boss" }, MEDIAN.fragen);
   if (!sieg) return;
   erledigen("echo_boss");
   welt.aktualisieren();
