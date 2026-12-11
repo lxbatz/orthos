@@ -20,6 +20,14 @@ Zeichensetzung und Satzbau. Zielgruppe sind Schülerinnen und Schüler auf dem W
 zur wahrscheinlichsten Fassung glättet – samt der häufigsten Fehler. Das Finale zeigt so nebenbei, warum
 „klingt richtig“ und „ist richtig“ nicht dasselbe sind und warum man Werkzeuge nur nutzen kann, wenn man die Regeln selbst kennt.
 
+## Online spielen
+
+Das Spiel läuft direkt im Browser, auch auf dem Handy: **https://lxbatz.github.io/orthos/**
+
+<img src="docs/qr-code.png" alt="QR-Code zu https://lxbatz.github.io/orthos/" width="200">
+
+Den QR-Code gibt es als [PNG](docs/qr-code.png) und als [SVG](docs/qr-code.svg) (für Ausdrucke und Beamer, bleibt in jeder Größe scharf).
+
 ## Starten
 
 Kein Build-Schritt nötig. Einen kleinen Webserver im Ordner starten, z. B.:
@@ -39,7 +47,7 @@ Dann `http://localhost:8000/` im Browser öffnen.
 | `src/grafik3d/` | 3D-Grafik mit Three.js (Station, Figuren, Effekte, Steuerung) |
 | `src/ui/` | Fenster, Aufgabentypen, HUD, Crewausweis |
 | `tools/` | Lehrerzimmer (Auswertung der Spielstände) und Lehrercodes |
-| `docs/` | Fehlerkatalog und Planung |
+| `docs/` | Fehlerkatalog, Planung und QR-Code zum Spiel |
 
 ## Für Lehrkräfte
 
