@@ -8,7 +8,7 @@ import { sprechenStoppen } from "./sprechen.js";
 import { kampfErgebnis, herzenJetzt, herzenMax as herzenMaxWelt, herzenSetzen } from "../zustand.js";
 import { hilfsmittelKnopf } from "./hilfsmittel.js";
 import { mischen, zufall } from "../hilfen.js";
-import { musik, aktuelleMusik, spieleJingle } from "../musik.js";
+import { musik, aktuelleMusik, spieleJingle, leiser } from "../musik.js";
 import { tonSchalter } from "./tonschalter.js";
 import { ton } from "../ton.js";
 
@@ -29,6 +29,8 @@ export async function kampf(gegner, roheFragen) {
   let runde = 0;
   const verlauf = [];
   const musikVorher = aktuelleMusik();
+  window.speechSynthesis?.cancel(); // ein noch laufender Hörtext soll die Kampfmusik nicht dämpfen
+  leiser(false);
   musik(gegner.musik ?? "kampf");
 
   await new Promise((los) => {

@@ -41,6 +41,10 @@ export const AUSSEHEN = {
     kleid: "#3a4458", akzent: "#f0a030", hose: "#262c3a", stiefel: "#14161c",
   },
   // Organon: Forschungsgruppe im lebenden Planeten (Laborkleidung: Weiß, Bordeaux, Petrol)
+  npc_olsen: {
+    haut: "#f4d8c0", haare: "#e8d07a", frisur: "lockig", uniform: true, extra: "buch",
+    kleid: "#e2e4de", akzent: "#4a8ac8", hose: "#3a4a5a", stiefel: "#1e1e24",
+  },
   npc_haddad: {
     haut: "#b88660", haare: "#1e1614", frisur: "lang", uniform: true, extra: "skalpell",
     kleid: "#ecebe6", akzent: "#a8283a", hose: "#2e2a34", stiefel: "#1a161c",
@@ -79,6 +83,10 @@ export const AUSSEHEN = {
     haut: "#d8a47e", haare: "#8a4a2a", frisur: "zopf", uniform: true,
     kleid: "#b08a50", akzent: "#2aa6a0", hose: "#5a4a3a", stiefel: "#2a1e16",
   },
+  npc_diallo: {
+    haut: "#4a3020", haare: "#141010", frisur: "kurz", bart: "kurz", bartfarbe: "#1a1412", uniform: true, extra: "funk",
+    kleid: "#2a4a7a", akzent: "#f2c14e", hose: "#1e2434", stiefel: "#141418",
+  },
   npc_paulsen: {
     haut: "#f0c8a8", haare: "#e4dcd0", frisur: "kurz", bart: "kurz", bartfarbe: "#d8d0c4", uniform: true, extra: "ingenieur",
     kleid: "#2a7a8a", akzent: "#f2c14e", hose: "#2a3440", stiefel: "#16181e",
@@ -91,6 +99,10 @@ export const AUSSEHEN = {
   npc_moreno: {
     haut: "#e8bc96", haare: "#d8dce4", frisur: "irokese", uniform: true,
     kleid: "#4a5262", akzent: "#f07030", hose: "#2a2e38", stiefel: "#16181e",
+  },
+  npc_ilves: {
+    haut: "#f2d2b8", haare: "#b8402a", frisur: "zopf", uniform: true, extra: "taktik",
+    kleid: "#c89a3a", akzent: "#e8402a", hose: "#3a3a40", stiefel: "#1c1c22",
   },
   npc_okafor: {
     haut: "#5a3a26", haare: "#1a1614", frisur: "glatze", bart: "kurz", bartfarbe: "#2a2420", uniform: true, extra: "ingenieur",

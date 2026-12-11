@@ -135,7 +135,7 @@ export const TEMPUS = [
   {
     typ: "umschalten",
     frage: "Die Stationschronik steht im Präteritum, aber das Rauschen hat einige Formen verbogen. Tippe die Verben an, bis alle stimmen.",
-    text: "Am dritten Tag {empfang|*empfing#Gr3} die Station ein schwaches Signal. Funkoffizier Tarek {rufte|*rief#Gr3} sofort die Kommandantin. Vega {*erschrak|erschreckte#Gr3}, als sie die Daten {sieht|*sah#Gr7}: Die Sonde {hatte|*war#Gr7} schon vor Tagen vom Kurs abgekommen. Niemand {*wusste|weißte#Gr3}, wie lange sie schon durch das All {triebte|*trieb#Gr3}.",
+    text: "Am dritten Tag {empfang|*empfing|empfangte#Gr3} die Station ein schwaches Signal. Funkoffizier Tarek {rufte|*rief|riefte#Gr3} sofort die Kommandantin. Vega {*erschrak|erschreckte|erschrock#Gr3}, als sie die Daten {sieht|*sah|sehte#Gr7}: Die Sonde {hatte|*war|hat#Gr7} schon vor Tagen vom Kurs abgekommen. Niemand {*wusste|weißte|wisste#Gr3}, wie lange sie schon durch das All {triebte|*trieb|treibte#Gr3}.",
     erklaerung: "Starke Verben ändern im Präteritum ihren Stammvokal: empfangen – empfing, rufen – rief, treiben – trieb, wissen – wusste. „erschrecken“ ohne Objekt ist stark (sie erschrak), mit Objekt schwach (sie erschreckte die Crew). Eine Erzählung bleibt im Präteritum (sah, nicht sieht). Verben der Bewegung bilden Perfekt und Plusquamperfekt mit „sein“: war abgekommen.",
     regel: ["Gr3", "Gr7"],
   },
@@ -270,7 +270,7 @@ export const REDEWIEDERGABE = [
   {
     typ: "umschalten",
     frage: "Vega sagte: „Ich habe die Peilung gestartet. Wir wissen noch nicht, wer das Rauschen erzeugt. Aber ich bin sicher, dass wir es finden.“ Das Rauschen hat Oseis Wiedergabe verdreht. Tippe die Wörter an, bis alles stimmt.",
-    text: "Kommandantin Vega erklärte, {ich|*sie#Gr4} {hat|*habe#Gr4} die Peilung gestartet. Die Crew {weiß|*wisse#Gr4} noch nicht, wer das Rauschen {*erzeuge|erzeugt#Gr4}. Aber {ich|*sie#Gr4} {bin|*sei#Gr4} sicher, dass {wir|*man#Gr4} es finden {wird|*werde#Gr4}.",
+    text: "Kommandantin Vega erklärte, {ich|*sie|er#Gr4} {hat|*habe|haben#Gr4} die Peilung gestartet. Die Crew {weiß|*wisse|wissen#Gr4} noch nicht, wer das Rauschen {*erzeuge|erzeugt|erzeugen#Gr4}. Aber {ich|*sie|er#Gr4} {bin|*sei|ist#Gr4} sicher, dass {wir|*man|ihr#Gr4} es finden {wird|*werde|werden#Gr4}.",
     erklaerung: "In der indirekten Rede ändern sich die Pronomen: Aus „ich“ wird „sie“ (Vega), aus „wir“ wird „man“ oder „die Crew“. Die Verben stehen im Konjunktiv I: habe, wisse, erzeuge, sei, werde – auch in Nebensätzen und indirekten Fragen.",
     regel: "Gr4",
   },
@@ -309,5 +309,79 @@ export const REDEWIEDERGABE = [
     ],
     erklaerung: "Der Konjunktiv I ist neutral: Er zeigt nur, dass man fremde Worte wiedergibt, nicht, ob man zustimmt. Deshalb ist er in Textanalyse und Erörterung so wichtig („Der Autor meint, Bildung sei …“). Auch nach „dass“ ist er richtig: Sie sagt, dass sie komme.",
     regel: "Gr4",
+  },
+];
+
+/** Logistikoffizier Diallo: Der Einsatzplan – Adverbialsätze bestimmen, Einleitewörter wählen, Kommas setzen */
+export const ADVERBIAL = [
+  {
+    typ: "zuordnen",
+    frage: "Im Einsatzplan beantwortet jeder Nebensatz eine Frage. Ordne jedem Satz die Art des Adverbialsatzes zu. Eine Art bleibt übrig.",
+    paare: [
+      ["Sobald das Shuttle angedockt hat, beginnt die Entladung.", "Temporalsatz (wann?)"],
+      ["Weil der Sonnensturm zunimmt, verschieben wir den Start.", "Kausalsatz (warum?)"],
+      ["Falls die Kühlung ausfällt, schaltet sich der Reaktor ab.", "Konditionalsatz (unter welcher Bedingung?)"],
+      ["Wir sichern die Fracht, damit sie beim Bremsen nicht verrutscht.", "Finalsatz (wozu?)"],
+      ["Obwohl die Crew erschöpft war, arbeitete sie weiter.", "Konzessivsatz (trotz welchen Umstands?)"],
+      ["Der Druck sank so stark, dass die Luke klemmte.", "Konsekutivsatz (mit welcher Folge?)"],
+    ],
+    ablenker: ["Lokalsatz (wo?)"],
+    erklaerung: "Die Frage verrät die Art: Wann beginnt die Entladung? (sobald → temporal) Warum verschieben wir? (weil → kausal) Unter welcher Bedingung schaltet er ab? (falls → konditional) Wozu sichern wir? (damit → final) Trotz welchen Umstands arbeitete sie weiter? (obwohl → konzessiv) Mit welcher Folge sank der Druck? (so …, dass → konsekutiv).",
+    regel: "Sb4",
+  },
+  {
+    typ: "zuordnen",
+    frage: "Noch vier Sätze aus dem Plan – diesmal die selteneren Arten. Eine Art bleibt wieder übrig.",
+    paare: [
+      ["Wir finden das Leck, indem wir Rauch in die Leitung blasen.", "Modalsatz (wie? auf welche Weise?)"],
+      ["Während Deck A überfüllt ist, steht Deck C fast leer.", "Adversativsatz (im Gegensatz wozu?)"],
+      ["Die Sonde landet dort, wo das Eis am dünnsten ist.", "Lokalsatz (wo?)"],
+      ["Bevor wir abkoppeln, prüfen wir alle Schleusen.", "Temporalsatz (wann?)"],
+    ],
+    ablenker: ["Kausalsatz (warum?)"],
+    erklaerung: "„indem“ sagt, auf welche Weise etwas geschieht (modal). „während“ hat zwei Bedeutungen: zeitlich (gleichzeitig) oder als Gegensatz – hier werden zwei Decks verglichen, also adversativ. „wo“ fragt nach dem Ort (lokal). „bevor“ ist temporal: Erst wird geprüft, dann abgekoppelt.",
+    regel: "Sb4",
+  },
+  {
+    typ: "luecke",
+    frage: "Diallo hat die Einleitewörter aus seinem Bericht gelöscht. Wähle für jede Lücke das passende Wort. Jedes Wort passt genau einmal, zwei bleiben übrig.",
+    text: "{Als} die Kolonie gegründet wurde, gab es nur ein einziges Funkgerät. Heute meldet sich die Leitstelle jedes Mal, {wenn} ein Frachter anfliegt. {Obwohl} das Signal schwach war, verstand Tarek jedes Wort. Wir drosseln den Antrieb, {damit} die Fracht nicht verrutscht. {Nachdem} die Schleuse geschlossen worden war, stieg der Druck langsam an. Der Pilot bremste so früh, {dass} das Shuttle sanft aufsetzte. Die Crew spart Energie, {indem} sie nachts alle Labore abschaltet.",
+    auswahl: true,
+    ablenker: ["weil", "bevor"],
+    erklaerung: "„als“ steht für ein einmaliges Ereignis in der Vergangenheit, „wenn“ für etwas, das sich wiederholt („jedes Mal“). „obwohl“ nennt einen Gegengrund, „damit“ einen Zweck. „nachdem“ verlangt Vorzeitigkeit: Plusquamperfekt im Nebensatz, Präteritum im Hauptsatz. „so …, dass“ nennt eine Folge, „indem“ die Art und Weise.",
+    regel: "Sb4",
+  },
+  {
+    typ: "auswahl",
+    frage: "„als“ oder „wenn“? Welcher Satz ist richtig?",
+    optionen: [
+      "Als der Alarm gestern losging, rannte die ganze Crew zur Schleuse.",
+      "Wenn der Alarm gestern losging, rannte die ganze Crew zur Schleuse.",
+      "Als der Alarm losgeht, rennt die ganze Crew jedes Mal zur Schleuse.",
+    ],
+    richtig: 0,
+    erklaerung: "„gestern“ zeigt ein einmaliges Ereignis in der Vergangenheit – dafür steht „als“. „wenn“ steht für Wiederholtes („jedes Mal“) und für Gegenwart und Zukunft. Deshalb müsste der dritte Satz mit „wenn“ beginnen: „Wenn der Alarm losgeht, rennt die Crew jedes Mal zur Schleuse.“",
+    regel: "Sb4",
+  },
+  {
+    typ: "richtigfalsch",
+    frage: "Diallos Kollegen haben Sätze für den Plan vorgeschlagen. Stimmen Einleitewort, Verbstellung und Zeitform?",
+    aussagen: [
+      ["Nachdem die Crew gegessen hatte, begann die Nachtschicht.", true],
+      ["Nachdem die Crew isst, beginnt die Nachtschicht.", false],
+      ["Wir warten, bis das Signal stärker wird.", true],
+      ["Wir prüfen die Leitungen, damit wir finden das Leck.", false],
+      ["Seit die neuen Filter eingebaut sind, ist die Luft sauberer.", true],
+      ["Trotzdem der Antrieb überhitzt war, flogen sie weiter.", false],
+    ],
+    erklaerung: "„nachdem“ verlangt eine frühere Zeitstufe im Nebensatz: „Nachdem die Crew gegessen hat, beginnt …“ oder „gegessen hatte, begann …“. Nach „damit“ wandert das gebeugte Verb ans Ende: „damit wir das Leck finden“. „trotzdem“ ist ein Adverb und leitet keinen Nebensatz ein – richtig ist „Obwohl der Antrieb überhitzt war, …“ oder „Der Antrieb war überhitzt. Trotzdem flogen sie weiter.“",
+    regel: ["Sb4", "Sb1"],
+  },
+  {
+    typ: "satzzeichen",
+    frage: "Zum Schluss der fertige Einsatzplan. Setze alle Kommas zwischen Haupt- und Nebensätzen.",
+    text: "Bevor der Frachter andockt{,#Z4} räumen wir Deck B. Wir öffnen die Schleuse erst{,#Z4} wenn der Druck stabil ist. Weil die Ladung empfindlich ist{,#Z4} tragen alle Handschuhe. Wir arbeiten schnell{,#Z4} damit der Frachter vor dem Sturm ablegen kann. Falls etwas schiefgeht{,#Z4} melden wir uns sofort bei Kommandantin Vega{,#Z4} die den Einsatz leitet.",
+    regel: "Z4",
+    erklaerung: "Jeder Adverbialsatz wird mit Komma vom Hauptsatz getrennt – egal, ob er vorne oder hinten steht. Probe: Einleitewort vorn, gebeugtes Verb hinten (andockt, ist, ist, kann, schiefgeht). Der letzte Nebensatz ist ein Relativsatz zu „Kommandantin Vega“ und braucht ebenfalls ein Komma.",
   },
 ];

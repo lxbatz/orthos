@@ -109,9 +109,26 @@ function lautstaerke() {
   return basis;
 }
 
-/** Musik leiser stellen, solange ein Hörtext läuft (in der Probeprüfung ganz still). */
-export function leiser(an) {
+let wache = null;
+
+/**
+ * Musik leiser stellen, solange ein Hörtext läuft (in der Probeprüfung ganz still).
+ * Manche Browser melden das Ende der Sprachausgabe nicht (Chrome bricht lange Texte nach etwa 15 Sekunden
+ * ohne Ereignis ab). Damit die Musik danach nicht für immer leise bleibt, prüft eine Wache jede Sekunde,
+ * ob die Stimme noch spricht. Für Hörtexte aus Dateien: wache: false.
+ */
+export function leiser(an, { wache: mitWache = true } = {}) {
   hoertextLaeuft = Boolean(an);
+  clearInterval(wache);
+  wache = null;
+  if (hoertextLaeuft && mitWache) {
+    let still = 0;
+    wache = setInterval(() => {
+      const s = globalThis.speechSynthesis;
+      still = s && (s.speaking || s.pending) ? 0 : still + 1;
+      if (still >= 3) leiser(false); // drei Sekunden Stille (auch Gong oder Piepton vorher sind kürzer)
+    }, 1000);
+  }
   if (aktuell) aktuell.audio.volume = lautstaerke();
 }
 

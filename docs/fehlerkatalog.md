@@ -124,6 +124,7 @@ muss irgendwo dazwischen ein Komma stehen – außer, die Teile sind mit *und* /
 | Komma | Vorarbeiter Okafor: Der Schichtbericht | Z1–Z4 | zuordnen, richtigfalsch, satzzeichen |
 | Fragezeichen, Punkt | Datenterminal: Das Sprachprotokoll | Z5, Z6 | diktat |
 | Fragezeichen, Haken | Dr. Sorell: Das Messprotokoll | Z7, Z9, Z10 | auswahl, richtigfalsch, satzzeichen |
+| Komma, Schweif (Nebenquest) | Sicherheitschefin Ilves: Die Sicherheitsordnung | Z7, Z4 | auswahl, zuordnen, richtigfalsch, satzzeichen |
 | Doppelpunkt, unten | Funkerin Kade: Der Funkmitschnitt | Z8, Z11, Z15 | satzzeichen, auswahl, richtigfalsch |
 | Doppelpunkt, oben | Funkarchiv: Die Warnung | Z11, Z15 | diktat |
 | Ausrufezeichen | Endgegner: Der Rauschkern | gemischt | Bosskampf |
@@ -276,6 +277,12 @@ MEDIAN ersetzt jede Form durch die *häufigste* – so werden typische Fehler (*
 - **Probe:** Fall bestimmen und die ganze Wortgruppe prüfen: Artikel – Adjektiv – Nomen.
 - **Typische Fehler:** *mit dem neue Scanner*, *dem Kollege*, *dem Patient sein Befund* statt *der Befund des Patienten*.
 
+### Gr12 ein und kein: die richtige Endung
+- **Regel:** *ein* und *kein* richten sich nach Fall und Geschlecht: maskulin *ein – einen – einem – eines*, feminin *eine – eine – einer – einer*, neutral *ein – ein – einem – eines*. *kein* hat außerdem einen Plural (*keine, keinen, keiner*). Ohne Nomen werden beide zum Pronomen (*einer, eine, eines/eins*).
+- **Probe:** Durch *der/die/das* ersetzen – die Endung kehrt wieder: *den* Satz → *einen* Satz, *dem* Leser → *einem* Leser.
+- **Typische Fehler:** *Der Autor schreibt ein Satz* (Akkusativ maskulin ohne *-en*), *mit ein Lineal*, *nur noch ein* statt *nur noch eine*.
+- **Im Spiel:** Nebenquest „Die Berichte des Praktikanten“ (Organon, Lager).
+
 ### Gr11 Bezug: Pronomen und Relativpronomen
 - **Regel:** Das Relativpronomen richtet sich in Geschlecht und Zahl nach dem Bezugswort, im Fall nach seiner Rolle im Relativsatz (*die Kunden, denen …*; *die Ärztin, deren …*). Nach *alles, nichts, das Einzige* steht *was*; *wo* nur für Orte.
 - **Probe:** Pfeil vom Pronomen zum Bezugswort ziehen. Gibt es zwei mögliche Ziele, den Satz umbauen.
@@ -286,6 +293,7 @@ MEDIAN ersetzt jede Form durch die *häufigste* – so werden typische Fehler (*
 | Ort | Quest | Regeln | Typen |
 |---|---|---|---|
 | Atemhöhle | Dr. Selma Haddad: Die Probenberichte | Gr1 | umschalten, auswahl, luecke, richtigfalsch |
+| Atemhöhle, Lager (Nebenquest) | Praktikant Olsen: Die Berichte des Praktikanten | Gr12 | auswahl, zuordnen, luecke, umschalten, richtigfalsch |
 | Knochenhalle | Dr. Tomasz Wilk: Das Labortagebuch | Gr10 | umschalten, auswahl, luecke, richtigfalsch |
 | Knochenhalle | Das Kugelgelenk | Gr2 | umschalten, zuordnen, auswahl, luecke, richtigfalsch |
 | Muskelstränge | Ines Carvalho: Die Messberichte | Gr3 | umschalten, zuordnen, auswahl, luecke, richtigfalsch |
@@ -306,6 +314,7 @@ MEDIAN ersetzt jede Form durch die *häufigste* – so werden typische Fehler (*
 | Chefingenieurin Brandt | Die Wartungsanleitung | Gr8 | auswahl, luecke, richtigfalsch |
 | Kommunikationsoffizierin Osei | Wirklichkeit oder Möglichkeit? | Gr9 | zuordnen, luecke, auswahl, richtigfalsch |
 | Kommunikationsoffizierin Osei | Der Bericht an den Systemrat | Gr4 | auswahl, zuordnen, luecke, umschalten, richtigfalsch |
+| Logistikoffizier Diallo (eigene Nebenquest, nicht Teil der Laborbelohnung) | Der Einsatzplan | Sb4, Sb1, Z4 | zuordnen, luecke, auswahl, richtigfalsch, satzzeichen |
 
 Wer alle sechs erledigt, bekommt bei Dr. Lind das **Grammatikmodul** (ein Herz mehr in Kämpfen).
 
@@ -345,6 +354,7 @@ Wer alle sechs erledigt, bekommt bei Dr. Lind das **Grammatikmodul** (ein Herz m
   | Modalsatz | wie? womit? | indem |
   | Lokalsatz | wo? wohin? woher? | wo, wohin, woher |
 
+- **Im Spiel:** Nebenquest „Der Einsatzplan“ (Station, Logistikoffizier Diallo).
 - **Typische Fehler:** *als* und *wenn* verwechselt (*als* = einmalig in der Vergangenheit); *nachdem* mit gleicher Zeitstufe (*Nachdem er isst, …* statt *Nachdem er gegessen hatte, …*).
 
 ### Sb5 Satzgefüge bilden statt Satzreihen

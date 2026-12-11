@@ -8,6 +8,7 @@ import * as THREE from "../../vendor/three.module.min.js";
 import { Teile, KASTEN, ZYL, KEGEL, KUGEL_K } from "./figuren.js";
 import { textur, lichtTextur } from "./texturen.js";
 import { hash } from "../grafik16/pinsel.js";
+import { wasserMaterial, wasserFlaeche, schleierMaterial, spritzer } from "./wasser.js";
 import { E } from "./raster.js";
 import { shuttleBauen } from "./kolonios3d.js";
 import { zustand } from "../zustand.js";
@@ -107,20 +108,6 @@ function wandTextur(stil, saat) {
   maeander(x, 4, 5, 512, 30, stil.fries[1]);
   x.fillStyle = stil.fries[1]; x.fillRect(0, 40, 512, 4);
   x.fillStyle = "rgba(0,0,0,0.25)"; x.fillRect(0, 44, 512, 2);
-  return c;
-}
-
-/** Wasser: helle Wellenlinien auf Türkis. */
-function wasserTextur() {
-  const [c, x] = leinwand(256, 256);
-  const g = x.createLinearGradient(0, 0, 256, 256);
-  g.addColorStop(0, "#38c8c0"); g.addColorStop(1, "#1f8aa6");
-  x.fillStyle = g; x.fillRect(0, 0, 256, 256);
-  x.strokeStyle = "rgba(255,255,255,0.35)"; x.lineWidth = 3;
-  for (let n = 0; n < 26; n++) {
-    const px = hash(n, 4, 9) * 256, py = hash(n, 5, 9) * 256, l = 20 + hash(n, 6, 9) * 40;
-    x.beginPath(); x.moveTo(px, py); x.lineTo(px + l, py); x.stroke();
-  }
   return c;
 }
 
@@ -328,11 +315,12 @@ function rasterDekoBauen(szene, animationen) {
   szene.add(g);
 }
 
-/** Wasserbecken mit Rand, Wasser und (im großen Becken) einem Stufenbrunnen. */
-function beckenBauen(szene, animationen) {
+/** Wasserbecken mit Rand, bewegtem Wasser und (im großen Becken) einem Stufenbrunnen mit Wasserschleier und Spritzern. */
+function beckenBauen(szene, animationen, sonnenRichtung, qualitaet) {
   const h = TERRASSEN.find((x) => x.id === "brunnenhof").h;
-  const wasserT = textur(wasserTextur(), { wiederholen: true });
-  const wasserMat = new THREE.MeshStandardMaterial({ map: wasserT, roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.9, emissive: "#0a4a50", emissiveIntensity: 0.4 });
+  const gross = BECKEN[0];
+  const bx = ((gross.x0 + gross.x1 + 1) / 2) * E, bz = ((gross.y0 + gross.y1 + 1) / 2) * E;
+  const wasserMat = wasserMaterial({ zentren: [[bx, bz]], sonne: sonnenRichtung, sonnenFarbe: "#ffe6c0", flach: "#48c4c0", tief: "#0c5a78", himmel: "#ffc4a0" });
   const t = new Teile();
   for (const b of BECKEN) {
     const x0 = b.x0 * E, x1 = (b.x1 + 1) * E, z0 = b.y0 * E, z1 = (b.y1 + 1) * E;
@@ -345,17 +333,14 @@ function beckenBauen(szene, animationen) {
     // Farbiges Band am Rand
     t.add(KASTEN(), GRUEN, [cx, h + 0.62, z0 + r / 2], [0, 0, 0], [w + 0.02, 0.06, r + 0.02]);
     t.add(KASTEN(), GRUEN, [cx, h + 0.62, z1 - r / 2], [0, 0, 0], [w + 0.02, 0.06, r + 0.02]);
-    const geo = new THREE.PlaneGeometry(w - 2 * r, d - 2 * r).rotateX(-Math.PI / 2);
-    const uv = geo.attributes.uv;
-    for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * (w / 6), uv.getY(k) * (d / 6));
-    const wasser = new THREE.Mesh(geo, wasserMat);
+    // Dunkler Beckengrund, damit das Wasser Tiefe bekommt
+    t.add(KASTEN(), "#0e4a5a", [cx, h + 0.12, cz], [0, 0, 0], [w - 2 * r, 0.04, d - 2 * r]);
+    const wasser = wasserFlaeche(w - 2 * r, d - 2 * r, wasserMat);
     wasser.position.set(cx, h + 0.42, cz);
     szene.add(wasser);
   }
-  animationen.push((zeit) => { wasserT.offset.set(zeit * 0.02, Math.sin(zeit * 0.3) * 0.05); });
+  animationen.push((zeit) => { wasserMat.uniforms.zeit.value = zeit; });
   // Stufenbrunnen im großen Becken
-  const gross = BECKEN[0];
-  const bx = ((gross.x0 + gross.x1 + 1) / 2) * E, bz = ((gross.y0 + gross.y1 + 1) / 2) * E;
   const stufen = [[5, 0.8, BLAU], [3.4, 1.0, OCKER], [2.0, 1.2, ROT]];
   let y = h + 0.4;
   for (const [s, hoehe, f] of stufen) {
@@ -366,20 +351,35 @@ function beckenBauen(szene, animationen) {
   const g = new THREE.Group();
   t.in(g);
   szene.add(g);
-  // Wasserschleier an allen vier Seiten, dazu ein Leuchten
-  const schleierMat = new THREE.MeshBasicMaterial({ color: "#9af0ff", transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false, toneMapped: false });
-  for (let k = 0; k < 4; k++) {
-    const p = new THREE.Mesh(new THREE.PlaneGeometry(1.6, y - h - 0.4), schleierMat);
-    const w = (k * Math.PI) / 2;
-    p.position.set(bx + Math.sin(w) * 2.62, (y + h + 0.4) / 2, bz + Math.cos(w) * 2.62);
-    p.rotation.y = w;
-    szene.add(p);
+  // Wasserschleier an allen vier Seiten jeder Stufe: Streifen, die nach unten ziehen
+  const schleier = schleierMaterial("#c8f8ff");
+  let oben = h + 0.4;
+  for (const [s, hoehe] of stufen) oben += hoehe;
+  const kanten = [[5, h + 0.4, h + 1.2], [3.4, h + 1.2, h + 2.2], [2.0, h + 2.2, h + 3.4]];
+  for (const [s, , y1] of kanten) {
+    for (let k = 0; k < 4; k++) {
+      const hoeheSchleier = y1 - (h + 0.42);
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(s * 0.9, hoeheSchleier), schleier);
+      const w = (k * Math.PI) / 2;
+      const abstand = s / 2 + 0.06 + (5 - s) * 0.02;
+      p.position.set(bx + Math.sin(w) * abstand, h + 0.42 + hoeheSchleier / 2, bz + Math.cos(w) * abstand);
+      p.rotation.y = w;
+      p.renderOrder = 2;
+      szene.add(p);
+    }
   }
+  animationen.push((zeit) => { schleier.uniforms.zeit.value = zeit; });
+  // Spritzer am Fuß des Brunnens
+  const tropfen = spritzer({ x: bx, y: h + 0.45, z: bz, radius: 2.65, anzahl: Math.round(180 * (qualitaet?.partikel ?? 1)) });
+  szene.add(tropfen.punkte);
+  let vorher = 0;
+  animationen.push((zeit) => { tropfen.animieren(zeit, zeit - vorher); vorher = zeit; });
+  // Leuchten über der Quelle
   const schein = new THREE.Sprite(new THREE.SpriteMaterial({ map: textur(lichtTextur("rgba(120,240,255,1)")), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-  schein.position.set(bx, y + 0.6, bz);
+  schein.position.set(bx, oben + 0.6, bz);
   schein.scale.setScalar(4);
   szene.add(schein);
-  animationen.push((zeit) => { schleierMat.opacity = 0.35 + Math.sin(zeit * 5) * 0.1; });
+  animationen.push((zeit) => { schein.material.opacity = 0.8 + Math.sin(zeit * 2.2) * 0.2; });
 }
 
 function regaleBauen(szene) {
@@ -433,8 +433,10 @@ function umgebungBauen(szene, mitte, animationen) {
     { richtung: new THREE.Vector3(-0.55, 0.32, -0.77), farbe: "rgba(255,170,90,1)", groesse: 210, kern: "#fff0d0", r: 22 },
     { richtung: new THREE.Vector3(0.7, 0.42, -0.58), farbe: "rgba(120,240,230,1)", groesse: 110, kern: "#e8fffc", r: 9 },
   ];
+  // Am Himmel stehen die Sonnen tiefer als die Lichtrichtung (Abendstimmung, im Bild gut zu sehen)
+  const sichtbar = (r) => new THREE.Vector3(r.x, r.y * 0.4, r.z).normalize();
   for (const s of sonnen) {
-    const p = s.richtung.clone().normalize().multiplyScalar(760).add(mitte);
+    const p = sichtbar(s.richtung).multiplyScalar(760).add(mitte);
     const schein = new THREE.Sprite(new THREE.SpriteMaterial({ map: textur(lichtTextur(s.farbe)), transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }));
     schein.position.copy(p); schein.scale.setScalar(s.groesse);
     const kern = new THREE.Mesh(new THREE.CircleGeometry(s.r, 32), new THREE.MeshBasicMaterial({ color: s.kern, fog: false, toneMapped: false }));
@@ -503,7 +505,7 @@ function umgebungBauen(szene, mitte, animationen) {
       m.position.y = d.y + Math.sin(zeit * 0.4 + d.schwebe) * 2.5;
     });
   });
-  return { sonnenRichtung: sonnen[0].richtung.clone().normalize() };
+  return { sonnenRichtung: sonnen[0].richtung.clone().normalize(), sonnenPos: sichtbar(sonnen[0].richtung).multiplyScalar(760).add(mitte) };
 }
 
 // ---------- Objekte ----------
@@ -748,10 +750,10 @@ export function orthogonBauen(szene, raster, kontext) {
   szene.background = new THREE.Color("#ffa070");
   szene.fog = new THREE.Fog("#f0a888", 170, 780);
 
-  const { sonnenRichtung } = umgebungBauen(szene, mitte, animationen);
+  const { sonnenRichtung, sonnenPos } = umgebungBauen(szene, mitte, animationen);
   terrassenBauen(szene);
   rasterDekoBauen(szene, animationen);
-  beckenBauen(szene, animationen);
+  beckenBauen(szene, animationen, sonnenRichtung, qualitaet);
   regaleBauen(szene);
   zelteBauen(szene);
   normtafelBauen(szene, animationen);
@@ -779,6 +781,7 @@ export function orthogonBauen(szene, raster, kontext) {
   szene.add(zweite, zweite.target);
 
   return {
+    sonne: { position: sonnenPos, farbe: "#ffc890", staerke: 1 },
     blockZeichen: BLOCKIERT,
     hindernis: (tx, ty) => {
       const z = raster[ty]?.[tx];

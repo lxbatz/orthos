@@ -19,6 +19,7 @@ export const QUESTS = [
   { id: "kolonios_schicht", titel: "Der Schichtbericht", ort: "Kolonios-Gürtel: Komma", fertigkeit: "z", thema: "Aufzählung, Satzreihe, Gegensatz, Nebensatz" },
   { id: "kolonios_diktat1", titel: "Diktat: Das Sprachprotokoll", ort: "Kolonios-Gürtel: Fragezeichen", fertigkeit: "z", thema: "Diktat – mehrere Nebensätze" },
   { id: "kolonios_labor", titel: "Das Messprotokoll", ort: "Kolonios-Gürtel: Fragezeichen", fertigkeit: "z", thema: "Infinitivgruppe, Einschub, Vergleich" },
+  { id: "kolonios_infinitiv", titel: "Die Sicherheitsordnung", ort: "Kolonios-Gürtel: Komma (Nebenquest)", fertigkeit: "z", thema: "Komma bei Infinitivgruppen mit zu" },
   { id: "kolonios_funk", titel: "Der Funkmitschnitt", ort: "Kolonios-Gürtel: Doppelpunkt", fertigkeit: "z", thema: "wörtliche Rede, Doppelpunkt, Anrede" },
   { id: "kolonios_diktat2", titel: "Diktat: Die Warnung", ort: "Kolonios-Gürtel: Doppelpunkt", fertigkeit: "z", thema: "Diktat – wörtliche Rede" },
   { id: "kolonios_boss", titel: "Der Rauschkern", ort: "Kolonios-Gürtel: Ausrufezeichen", fertigkeit: "z", thema: "Endgegner: alle Kommaregeln gemischt" },
@@ -32,6 +33,7 @@ export const QUESTS = [
   { id: "organon_proben", titel: "Die Probenberichte", ort: "Organon: Atemhöhle", fertigkeit: "gr", thema: "Präpositionen und Kasus" },
   { id: "organon_knochen", titel: "Das Labortagebuch", ort: "Organon: Knochenhalle", fertigkeit: "gr", thema: "Deklination: Endungen, n-Deklination" },
   { id: "organon_gelenke", titel: "Das Kugelgelenk", ort: "Organon: Knochenhalle", fertigkeit: "gr", thema: "Feste Präpositionen" },
+  { id: "organon_artikel", titel: "Die Berichte des Praktikanten", ort: "Organon: Atemhöhle, Lager (Nebenquest)", fertigkeit: "gr", thema: "ein und kein: Endungen in allen Fällen" },
   { id: "organon_muskel", titel: "Die Messberichte", ort: "Organon: Muskelstränge", fertigkeit: "gr", thema: "Konjugation: starke und schwache Verben, Imperativ" },
   { id: "organon_reflex", titel: "Der Reflexbogen", ort: "Organon: Muskelstränge", fertigkeit: "gr", thema: "Tempus und Konjunktiv" },
   { id: "organon_nerven", titel: "Die Signalprotokolle", ort: "Organon: Nervenbahnen", fertigkeit: "gr", thema: "Kongruenz: Subjekt und Verb" },
@@ -55,6 +57,7 @@ export const QUESTS = [
   { id: "station_passiv", titel: "Die Wartungsanleitung", ort: "Station: Sprachlabor", fertigkeit: "gr", thema: "Aktiv und Passiv" },
   { id: "station_modi", titel: "Wirklichkeit oder Möglichkeit?", ort: "Station: Sprachlabor", fertigkeit: "gr", thema: "Indikativ, Imperativ, Konjunktiv II" },
   { id: "station_redewiedergabe", titel: "Der Bericht an den Systemrat", ort: "Station: Sprachlabor", fertigkeit: "gr", thema: "Redewiedergabe mit Konjunktiv I" },
+  { id: "station_adverbial", titel: "Der Einsatzplan", ort: "Station: Kommandodeck (Nebenquest)", fertigkeit: "sb", thema: "Adverbialsätze bestimmen, Einleitewörter, Kommas" },
 ];
 
 /** Namen der Texte, die Lernende im Spiel schreiben (zustand.texte). */
@@ -68,6 +71,7 @@ export const BEZUG = {
   kolonios_schicht: "Zeichensetzung Z1–Z4: Aufzählung, Hauptsätze, aber/sondern, Nebensatz",
   kolonios_diktat1: "Zeichensetzung Z5/Z6 im Diktat: eingeschobene und mehrere Nebensätze",
   kolonios_labor: "Zeichensetzung Z7/Z9/Z10: Infinitivgruppe, Einschub, Vergleich mit als/wie",
+  kolonios_infinitiv: "Zeichensetzung Z7: Komma bei Infinitivgruppen – Pflicht nach um/ohne/statt, Nomen oder Hinweiswort",
   kolonios_funk: "Zeichensetzung Z8/Z11/Z15: Anrede, wörtliche Rede, Doppelpunkt",
   kolonios_diktat2: "Zeichensetzung Z11/Z15 im Diktat: wörtliche Rede",
   kolonios_boss: "Zeichensetzung Z1–Z14 gemischt",
@@ -81,6 +85,7 @@ export const BEZUG = {
   organon_proben: "Grammatik Gr1: Präpositionen mit Genitiv, Dativ und Akkusativ (wegen des, seit dem, ohne den)",
   organon_knochen: "Grammatik Gr10: Adjektivendungen, n-Deklination (dem Kollegen), Genitiv statt „dem … sein“",
   organon_gelenke: "Grammatik Gr2: feste Präpositionen nach Verben, Adjektiven und Nomen",
+  organon_artikel: "Grammatik Gr12: ein und kein in allen Fällen (einen, einem, eines, keinen, keinem …)",
   organon_muskel: "Grammatik Gr3: starke und schwache Verben, Partizip II, Vokalwechsel im Präsens und Imperativ",
   organon_reflex: "Grammatik Gr7/Gr9/Gr4: Plusquamperfekt mit nachdem, Konjunktiv II, Konjunktiv I in der indirekten Rede",
   organon_nerven: "Grammatik Gr5: Kongruenz von Subjekt und Verb, seit oder seid",
@@ -102,6 +107,7 @@ export const BEZUG = {
   station_tempus: "Grammatik Gr7/Gr3: Tempusformen, Vorzeitigkeit mit nachdem, Präsens in der Textwiedergabe, starke Verben",
   station_passiv: "Grammatik Gr8: Vorgangs- und Zustandspassiv, „worden“, Passiv mit Modalverb",
   station_modi: "Grammatik Gr9: Indikativ, Imperativ, Konjunktiv II (Irreales, Höflichkeit, würde-Form)",
+  station_adverbial: "Satzbau Sb4/Sb1 und Zeichensetzung Z4: Adverbialsätze bestimmen, passende Einleitewörter, als oder wenn, Kommas",
   station_redewiedergabe: "Grammatik Gr4: indirekte Rede mit Konjunktiv I, Ersatzform, Pronomen, Fragen und Aufforderungen",
 };
 

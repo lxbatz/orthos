@@ -271,7 +271,7 @@ function himmelBauen(szene, mitte, animationen, qualitaet) {
 
   // Sonne (Lichtquelle hinten rechts)
   const sonne = new THREE.Sprite(new THREE.SpriteMaterial({ map: textur(lichtTextur("rgba(255,240,210,1)")), transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }));
-  sonne.position.set(mitte.x + 520, 220, mitte.z + 360);
+  sonne.position.set(mitte.x + 520, 90, mitte.z + 360); // tief am Himmel, damit man sie im Bild sieht (Licht: siehe unten)
   sonne.scale.setScalar(130);
   szene.add(sonne);
 
@@ -320,7 +320,7 @@ function himmelBauen(szene, mitte, animationen, qualitaet) {
   szene.add(brocken);
 
   animationen.push((t) => { planet.rotation.y = t * 0.004; brocken.rotation.y = Math.sin(t * 0.02) * 0.002; });
-  return { sonnenRichtung: sonne.position.clone().sub(mitte).normalize(), planetPos };
+  return { sonnenRichtung: new THREE.Vector3(520, 220, 360).normalize(), sonnenPos: sonne.position.clone(), planetPos };
 }
 
 /** Große Felsformationen in Form von Satzzeichen, die rund um den Spielbereich schweben. */
@@ -667,7 +667,7 @@ export function koloniosBauen(szene, raster, kontext) {
   szene.background = new THREE.Color("#05060d");
   szene.fog = null;
 
-  const { sonnenRichtung, planetPos } = himmelBauen(szene, mitte, animationen, qualitaet);
+  const { sonnenRichtung, sonnenPos, planetPos } = himmelBauen(szene, mitte, animationen, qualitaet);
   formationenBauen(szene, mitte, animationen, B, T);
 
   // Licht: warme Sonne mit Schatten (folgt der Spielfigur), kühles Streulicht, rötlicher Widerschein des Gasriesen
@@ -701,6 +701,7 @@ export function koloniosBauen(szene, raster, kontext) {
   dekoBauen(szene, raster, animationen);
 
   return {
+    sonne: { position: sonnenPos, farbe: "#fff0dc", staerke: 1 },
     blockZeichen: BLOCKIERT,
     hindernis: (tx, ty) => HINDERNIS[raster[ty]?.[tx]] ?? 0,
     objektModell: (o) => {

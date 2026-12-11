@@ -12,7 +12,7 @@ export const INSCHRIFT = [
   {
     typ: "umschalten",
     frage: "Castells Grabungstagebuch hat das Rauschen durcheinandergebracht. Groß oder klein? Tippe die Wörter an, bis alles stimmt.",
-    text: "Seit {montag|*Montag#R4} dokumentieren wir die Inschriften am Tor. Wir fangen {*morgens|Morgens#R4} früh an, weil es am {nachmittag|*Nachmittag#R4} zu heiß wird. Beim {abzeichnen|*Abzeichnen#R2} der Zeichen ist uns {*etwas|Etwas#R2} {merkwürdiges|*Merkwürdiges#R2} aufgefallen: Alle Linien treffen sich im {*rechten|Rechten#R2} Winkel. Das {schwierigste|*Schwierigste#R2} sind die Stellen, die der Sand abgeschliffen hat.",
+    text: "Seit {montag|*Montag|Mondtag|mondtag#R4} dokumentieren wir die Inschriften am Tor. Wir fangen {*morgens|Morgens|morgends|Morgends#R4} früh an, weil es am {nachmittag|*Nachmittag|Nachmitag|nachmitag#R4} zu heiß wird. Beim {abzeichnen|*Abzeichnen|ab zeichnen|Ab zeichnen#R2} der Zeichen ist uns {*etwas|Etwas|etwaß#R2} {merkwürdiges|*Merkwürdiges|Merkwürtiges#R2} aufgefallen: Alle Linien treffen sich im {*rechten|Rechten#R2} Winkel. Das {schwierigste|*Schwierigste|Schwirigste|schwirigste#R2} sind die Stellen, die der Sand abgeschliffen hat.",
     regel: ["R2", "R4"],
     erklaerung: "„Montag“ und „am Nachmittag“ sind Nomen (am = an dem), „morgens“ ist ein Adverb (Endung -s, Frage: wann?). „Beim Abzeichnen“: beim = bei dem, das Verb wird zum Nomen. „etwas Merkwürdiges“: Nach etwas, nichts, viel, alles wird das Adjektiv zum Nomen. „das Schwierigste“: Artikel davor. „rechten“ bleibt klein, denn es beschreibt das Nomen „Winkel“.",
   },
@@ -55,7 +55,7 @@ export const SAEULEN = [
   {
     typ: "umschalten",
     frage: "LOT-4s Wartungsprotokoll ist verrauscht. Einfacher oder doppelter Konsonant? Tippe die Wörter an.",
-    text: "Die Säule an der Ostseite ist um zwei Grad {gekipt|*gekippt#R11}. An der {Stele|*Stelle#R11}, wo sie auf dem Sockel {sizt|*sitzt#R11}, ist die {*Kante|Kannte#R11} abgebrochen. Der {*Schaden|Schadden#R11} ist zum {*Glück|Glük#R11} gering. Für die Reparatur brauche ich einen {Hamer|*Hammer#R11} und genug {*Platz|Plaz#R11} für ein Gerüst.",
+    text: "Die Säule an der Ostseite ist um zwei Grad {gekipt|*gekippt|gekibbt#R11}. An der {Stele|*Stelle#R11}, wo sie auf dem Sockel {sizt|*sitzt|sitst#R11}, ist die {*Kante|Kannte|Kande#R11} abgebrochen. Der {*Schaden|Schadden|Schahden#R11} ist zum {*Glück|Glük|Glükk#R11} gering. Für die Reparatur brauche ich einen {Hamer|*Hammer|Hahmer#R11} und genug {*Platz|Plaz|Plats#R11} für ein Gerüst.",
     regel: "R11",
     erklaerung: "Nach kurzem Vokal folgt ein doppelter Konsonant: gekippt (kippen), Stelle, Hammer. Statt zz steht tz (sitzt, Platz), statt kk steht ck (Glück). Nach langem Vokal (Schaden) und nach n (Kante) wird nicht verdoppelt. „kannte“ ist ein anderes Wort: die Vergangenheit von „kennen“.",
   },
@@ -111,7 +111,7 @@ export const WASSER = [
   {
     typ: "umschalten",
     frage: "Paulsens Wartungsbericht stammt aus einem alten Schreibprogramm. s, ss oder ß? Tippe die Wörter an, bis alles stimmt.",
-    text: "Seit gestern {fliest|fliesst|*fließt#R10} wieder {*Wasser|Waßer#R10} durch die Leitungen. Das {Schloß|*Schloss#R10} am Hauptventil war verrostet, deshalb {muste|mußte|*musste#R10} ich es {aufschweissen|*aufschweißen#R10}. Jetzt {*passt|paßt#R10} der Druck, und das {grosse|*große#R10} Becken füllt sich. Nur der {Abfluß|*Abfluss#R10} im Westen ist noch verstopft.",
+    text: "Seit gestern {fliest|fliesst|*fließt#R10} wieder {*Wasser|Waßer|Waser#R10} durch die Leitungen. Das {Schloß|*Schloss|Schlos#R10} am Hauptventil war verrostet, deshalb {muste|mußte|*musste#R10} ich es {aufschweissen|*aufschweißen|aufschweisen#R10}. Jetzt {*passt|paßt|past#R10} der Druck, und das {grosse|*große|grose#R10} Becken füllt sich. Nur der {Abfluß|*Abfluss|Abflus#R10} im Westen ist noch verstopft.",
     regel: "R10",
     erklaerung: "fließen, aufschweißen, groß: langer Vokal oder Doppellaut (ie, ei, langes o) → ß. Wasser, Schloss, musste, passt, Abfluss: kurzer Vokal → ss. „Schloß, mußte, paßt“ ist alte Schreibung und gilt nicht mehr. „grosse“ ist Schweizer Schreibung – in Deutschland schreibt man „große“.",
   },
@@ -154,7 +154,7 @@ export const KATALOG = [
   {
     typ: "umschalten",
     frage: "Ein Eintrag im Fundkatalog. Das Rauschen hat Endungen und Buchstaben am Wortende vertauscht. Tippe die Wörter an.",
-    text: "Fundstück 112: eine {*eckige|eckiche#R13} Tafel aus rotem Stein. Sie lag {seid|*seit#R14} Jahrhunderten im {Sant|*Sand#R12} neben dem {*Weg|Wek#R12} zum Sanktum. Das {Ergebniss|*Ergebnis#R13} der Reinigung ist {*erstaunlich|erstaunlig#R13}: Die Inschrift ist {vollständich|*vollständig#R13} erhalten.",
+    text: "Fundstück 112: eine {*eckige|eckiche|ekige#R13} Tafel aus rotem Stein. Sie lag {seid|*seit|seidt#R14} Jahrhunderten im {Sant|*Sand|Sandt#R12} neben dem {*Weg|Wek|Weeg#R12} zum Sanktum. Das {Ergebniss|*Ergebnis|Ergebniß#R13} der Reinigung ist {*erstaunlich|erstaunlig|erstaunlisch#R13}: Die Inschrift ist {vollständich|*vollständig|volständig|vollstendig#R13} erhalten.",
     regel: ["R12", "R13", "R14"],
     erklaerung: "eckig, vollständig: Adjektive enden nie auf -ich (verlängern: eckige, vollständige). „erstaunlich“ endet auf -lich (erstaunliche – kein g zu hören). Sand – Sande, Weg – Wege: Erst beim Verlängern hört man d und g. „Ergebnis“ hat im Singular ein s, erst der Plural hat ss. „seit“ gibt eine Zeit an, „seid“ ist eine Form von „sein“ (ihr seid).",
   },
@@ -226,7 +226,7 @@ export const OBLIQUUS = {
     {
       typ: "umschalten",
       frage: "Obliquus verdreht die Inschrift der Normtafel. Stell sie richtig!",
-      text: "Beim {*Schreiben|schreiben#R2} kommt es auf jedes Wort an. Wer {Etwas|*etwas#R2} {wichtiges|*Wichtiges#R2} {mitteillt|*mitteilt#R11}, {*muss|muß#R10} es richtig schreiben.",
+      text: "Beim {*Schreiben|schreiben#R2} kommt es auf jedes Wort an. Wer {Etwas|*etwas|etwaß#R2} {wichtiges|*Wichtiges|Wichtieges#R2} {mitteillt|*mitteilt|miteilt#R11}, {*muss|muß|mus#R10} es richtig schreiben.",
       regel: ["R2", "R10"],
       erklaerung: "„Beim Schreiben“: beim = bei dem → Nomen. „etwas“ ist klein, aber das Adjektiv danach wird zum Nomen: „etwas Wichtiges“. „mitteilt“ hat nur ein l (mitteilen, langes ei). „muss“: kurzes u → ss.",
     },
@@ -268,7 +268,7 @@ export const OBLIQUUS = {
     {
       typ: "umschalten",
       frage: "Obliquus hat das Wartungsprotokoll schief gestellt. Richte die Wörter gerade!",
-      text: "Der {Sant|*Sand#R12} hat die {*Brücke|Brüke#R11} zum Archiv fast {zugeschütet|*zugeschüttet#R11}. Mit einem {*Besen|Bessen#R11} kommen wir nicht weit, wir brauchen einen {*Bagger|Bager#R11}.",
+      text: "Der {Sant|*Sand|Sandt#R12} hat die {*Brücke|Brüke|Brükke#R11} zum Archiv fast {zugeschütet|*zugeschüttet|zugeschütted#R11}. Mit einem {*Besen|Bessen|Behsen#R11} kommen wir nicht weit, wir brauchen einen {*Bagger|Bager|Bakker#R11}.",
       regel: ["R11", "R12"],
       erklaerung: "„Sand“: verlängern (die Sande) – d. „Brücke“: ck nach kurzem ü. „zugeschüttet“: von „schütten“ – kurzes ü, tt. „Bagger“: kurzes a, gg. „Besen“ hat ein langes e – nur ein s.",
     },

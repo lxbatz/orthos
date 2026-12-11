@@ -10,6 +10,8 @@
 //   Beispiel: "Beim {reparieren|*Reparieren#R2} hat sie {*etwas|Etwas#R2} {neues|*Neues#R2} entdeckt."
 //   Auch richtig geschriebene Wörter sind antippbar – man muss also jedes Wort selbst prüfen.
 //
+// Oft gibt es mehr als zwei Schreibweisen (typische Fehler). Ihre Reihenfolge beim Durchschalten wird gemischt.
+//
 // Nach dem ersten Prüfen wird nur gezählt, wie viele Wörter noch falsch sind; ab dem zweiten sind sie markiert.
 
 import { el } from "./fenster.js";
@@ -38,8 +40,19 @@ export function umschaltenLoesung(text) {
   return umschaltenZerlegen(text).map((t) => t.text ?? t.varianten[t.richtig]).join("");
 }
 
+/** Mischt die Schreibweisen hinter der ersten (die erste bleibt, so steht sie im Text). Sonst wäre „einmal tippen“ immer richtig. */
+function mischen(t) {
+  const rest = t.varianten.slice(1).map((v, i) => ({ v, i: i + 1 }));
+  for (let i = rest.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [rest[i], rest[j]] = [rest[j], rest[i]];
+  }
+  const reihe = [{ v: t.varianten[0], i: 0 }, ...rest];
+  return { ...t, varianten: reihe.map((r) => r.v), richtig: reihe.findIndex((r) => r.i === t.richtig) };
+}
+
 export function umschalten(a) {
-  const teile = umschaltenZerlegen(a.text);
+  const teile = umschaltenZerlegen(a.text).map((t) => (t.varianten ? mischen(t) : t));
   const stellen = teile.filter((t) => t.varianten);
   const stand = stellen.map(() => 0);
   const knoepfe = [];
@@ -68,7 +81,7 @@ export function umschalten(a) {
 
   return {
     element: el("div", {},
-      el("div", { class: "fortschritt" }, "Tippe ein unterstrichenes Wort an, um die Schreibweise zu wechseln. Nicht jedes ist falsch!"),
+      el("div", { class: "fortschritt" }, "Tippe ein unterstrichenes Wort an, um durch die Schreibweisen zu schalten. Manche Wörter haben mehrere falsche Formen – und nicht jedes Wort ist falsch!"),
       text, zaehler),
     erstesFeld: knoepfe[0],
     pruefen() {

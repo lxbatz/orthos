@@ -13,12 +13,13 @@ import { bild } from "../ui/bilder.js";
 import { kampf } from "../ui/kampf.js";
 import { istErledigt, erledigen } from "../zustand.js";
 import { LAYOUT } from "./kolonios_layout.js";
-import { LANDUNG, SCHICHT, DIKTAT_SONDE, LABOR, FUNK, DIKTAT_WARNUNG, RAUSCHKERN } from "../inhalte/kolonios.js";
+import { LANDUNG, SCHICHT, DIKTAT_SONDE, LABOR, FUNK, DIKTAT_WARNUNG, RAUSCHKERN, INFINITIV } from "../inhalte/kolonios.js";
 
 const MORENO = "Pilotin Moreno";
 const OKAFOR = "Vorarbeiter Okafor";
 const SORELL = "Dr. Sorell";
 const KADE = "Funkerin Kade";
+const ILVES = "Sicherheitschefin Ilves";
 
 /** Welche Quest schaltet welche Brücke frei? */
 const BRUECKE_NACH = {
@@ -38,7 +39,7 @@ async function figurQuest(welt, { id, sprecher, bildId, frageText, ja, spaeter, 
   if (!istErledigt(id)) {
     erledigen(id);
     welt.aktualisieren();
-    await belohnung({ xp, grund: `Quest abgeschlossen: ${titel.replace(/^Quest: /, "")}`, fanfare: true });
+    await belohnung({ xp, grund: `${/^Nebenquest/.test(titel) ? "Nebenquest" : "Quest"} abgeschlossen: ${titel.replace(/^(Neben)?[Qq]uest: /, "")}`, fanfare: true });
   }
   if (danach) await dialog(sprecher, danach, B);
   welt.aktualisieren();
@@ -95,6 +96,30 @@ async function okafor(welt) {
     titel: "Quest: Der Schichtbericht", untertitel: "Komma-Asteroid · Aufzählung, Satzreihe, Gegensatz, Nebensatz",
     aufgaben: SCHICHT, xp: 50,
     danach: "Der Bericht ist raus, die Brücke nach Westen ist frei. Dr. Sorell forscht auf dem Fragezeichen. Fragen Sie sie, was die Kristalle mit dem Rauschen zu tun haben.",
+  });
+}
+
+// Nebenquest: Sicherheitschefin Ilves auf dem Schweif des Komma-Asteroiden (Infinitivgruppen, Z7)
+async function ilves(welt) {
+  const B = bild("npc_ilves");
+  if (istErledigt("kolonios_infinitiv")) {
+    if (await nachDemSieg(ILVES, "Seit der Rauschkern aus ist, liest jeder im Schacht die Sicherheitsordnung so, wie sie gemeint ist. Kein einziger Unfall diese Woche – das hatten wir lange nicht.", B)) return;
+    await dialog(ILVES, "Die Sicherheitsordnung hängt wieder an jedem Schachteingang. Und jedes Komma steht da, wo es hingehört – vor dem „um“, nicht dahinter.", B);
+    return;
+  }
+  await dialog(ILVES, [
+    "Halt, nicht weiter ohne Helm! … Ach, Sie sind die Verstärkung von der Station. Runa Ilves, ich bin hier für die Sicherheit zuständig.",
+    "Das Rauschen hat meine Sicherheitsordnung zerlegt. Ausgerechnet die Kommas vor „um“, „ohne“ und „statt“ fehlen – und die Leute lesen die Regeln jetzt, wie es ihnen passt.",
+    "Gestern stand am Schacht: „Es ist verboten ohne Helm einzufahren um Zeit zu sparen.“ Was davon ist jetzt verboten – das Einfahren oder das Zeitsparen?",
+  ], B);
+  await figurQuest(welt, {
+    id: "kolonios_infinitiv", sprecher: ILVES, bildId: "npc_ilves",
+    frageText: "Bringen Sie die Kommas in meiner Sicherheitsordnung wieder in Ordnung? Es geht um Infinitivgruppen mit „zu“ – die werden ständig vergessen.",
+    ja: "Ja, Sicherheitsordnung prüfen",
+    spaeter: "Gut. Aber fahren Sie bis dahin nicht ohne Helm ein.",
+    titel: "Nebenquest: Die Sicherheitsordnung", untertitel: "Schweif des Komma-Asteroiden · Infinitivgruppen mit zu",
+    aufgaben: INFINITIV, xp: 50,
+    danach: "Ausgezeichnet. Merken Sie sich: Vor „um“, „ohne“ und „statt“ steht immer ein Komma, nach einem Nomen oder Hinweiswort auch. Im Zweifel setzen Sie es – falsch ist es dann fast nie.",
   });
 }
 
@@ -234,6 +259,11 @@ export default {
       id: "okafor", art: "npc", name: OKAFOR, bild: "npc_okafor", x: 34, y: 50, aktion: okafor,
       hinweis: "Mit Vorarbeiter Okafor sprechen",
       marker: (z) => z.erledigt.kolonios_landung && !z.erledigt.kolonios_schicht,
+    },
+    {
+      id: "ilves", art: "npc", name: ILVES, bild: "npc_ilves", x: 38, y: 57, aktion: ilves,
+      hinweis: "Mit Sicherheitschefin Ilves sprechen",
+      marker: (z) => z.erledigt.kolonios_landung && !z.erledigt.kolonios_infinitiv && "neben",
     },
     {
       id: "terminal_sonde", art: "objekt", name: "Datenterminal", bild: "terminal", zeichen: "?", farbe: "#b48aff", x: 9, y: 51, aktion: terminalSonde,

@@ -10,10 +10,10 @@ Zeichensetzung und Satzbau. Zielgruppe sind Schülerinnen und Schüler auf dem W
 
 | Ort | Bereich | Inhalt |
 |---|---|---|
-| Station Orthos | Einstieg, Sprachlabor | erste Quests; sechs Nebenquests zu Wortarten, Satzgliedern, Tempus, Passiv, Modi und indirekter Rede |
-| Kolonios-Gürtel | Zeichensetzung (Z) | Asteroiden in Form von Satzzeichen, Endgegner Rauschkern |
+| Station Orthos | Einstieg, Sprachlabor | erste Quests; sechs Nebenquests zu Wortarten, Satzgliedern, Tempus, Passiv, Modi und indirekter Rede, dazu Adverbialsätze (Diallo) |
+| Kolonios-Gürtel | Zeichensetzung (Z) | Asteroiden in Form von Satzzeichen, Nebenquest Infinitivgruppen (Ilves), Endgegner Rauschkern |
 | Orthogon | Rechtschreibung (R) | Tempel der rechten Winkel, Endgegner Obliquus |
-| Organon | Grammatik (Gr) und Satzbau (Sb) | lebender Planet: Knochen, Muskeln, Nerven, Wirbelsäule, Endgegner Malformis am Herz |
+| Organon | Grammatik (Gr) und Satzbau (Sb) | lebender Planet: Knochen, Muskeln, Nerven, Wirbelsäule, Nebenquest ein/kein (Olsen), Endgegner Malformis am Herz |
 | Echo | alle Bereiche | Finale im alten Funkarchiv: vier Ebenen (Z, R, Gr, Sb) und MEDIAN |
 
 **MEDIAN** ist eine kybernetische Lebensform, die aus allen gespeicherten Funksprüchen gelernt hat und jeden Text

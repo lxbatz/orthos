@@ -10,7 +10,7 @@ export const PROBEN = [
   {
     typ: "umschalten",
     frage: "Haddads Probenbericht ist vom Parasiten zerfressen. Tippe die Wortgruppen an, bis jede Präposition den richtigen Fall hat.",
-    text: "{Wegen dem feuchten Klima|*Wegen des feuchten Klimas#Gr1} lagern wir alle Proben im Kühlzelt {*gegenüber dem Lager|gegenüber des Lagers#Gr1}. {Innerhalb einem Tag|*Innerhalb eines Tages#Gr1} haben wir zwölf Gewebeproben entnommen. {*Trotz des hohen Drucks|Trotz dem hohen Druck#Gr1} sind alle Behälter dicht geblieben. {Seit des letzten Bebens|*Seit dem letzten Beben#Gr1} wachsen die Wucherungen schneller.",
+    text: "{Wegen dem feuchten Klima|*Wegen des feuchten Klimas|Wegen das feuchte Klima#Gr1} lagern wir alle Proben im Kühlzelt {*gegenüber dem Lager|gegenüber des Lagers|gegenüber das Lager#Gr1}. {Innerhalb einem Tag|*Innerhalb eines Tages|Innerhalb einen Tag#Gr1} haben wir zwölf Gewebeproben entnommen. {*Trotz des hohen Drucks|Trotz dem hohen Druck|Trotz den hohen Druck#Gr1} sind alle Behälter dicht geblieben. {Seit des letzten Bebens|*Seit dem letzten Beben|Seit das letzte Beben#Gr1} wachsen die Wucherungen schneller.",
     regel: "Gr1",
     erklaerung: "wegen, innerhalb und trotz verlangen den Genitiv: des feuchten Klimas, eines Tages, des hohen Drucks. gegenüber und seit verlangen den Dativ: dem Lager, dem letzten Beben. Probe: Die Präposition mit „der Druck“ testen – trotz des Drucks (Genitiv), seit dem Druck (Dativ).",
   },
@@ -55,7 +55,7 @@ export const KNOCHEN = [
   {
     typ: "umschalten",
     frage: "Wilks Labortagebuch hat seine Endungen verloren. Tippe die Wortgruppen an, bis alles stimmt.",
-    text: "Heute habe ich mit {unserem neuen Praktikant|*unserem neuen Praktikanten#Gr10} die siebte Rippe vermessen. Dabei haben wir {einem ungewöhnlichen Riss|*einen ungewöhnlichen Riss#Gr10} entdeckt. Ich habe {dem Kollege|*dem Kollegen#Gr10} im Labor sofort eine Probe geschickt. Der Bericht {*des Assistenten|des Assistents#Gr10} kommt morgen. {Mit freundliche Grüße|*Mit freundlichen Grüßen#Gr10}, T. Wilk",
+    text: "Heute habe ich mit {unserem neuen Praktikant|*unserem neuen Praktikanten|unseren neuen Praktikant#Gr10} die siebte Rippe vermessen. Dabei haben wir {einem ungewöhnlichen Riss|*einen ungewöhnlichen Riss|ein ungewöhnlichen Riss#Gr10} entdeckt. Ich habe {dem Kollege|*dem Kollegen|den Kollege#Gr10} im Labor sofort eine Probe geschickt. Der Bericht {*des Assistenten|des Assistents|des Assistent#Gr10} kommt morgen. {Mit freundliche Grüße|*Mit freundlichen Grüßen|Mit freundlichen Grüße#Gr10}, T. Wilk",
     regel: "Gr10",
     erklaerung: "Praktikant, Kollege und Assistent gehören zur n-Deklination: Außer im Nominativ Singular enden sie auf -(e)n (dem Praktikanten, dem Kollegen, des Assistenten). „entdecken“ verlangt den Akkusativ: einen Riss. Nach „mit“ steht Dativ Plural: mit freundlichen Grüßen.",
   },
@@ -107,7 +107,7 @@ export const GELENKE = [
   {
     typ: "umschalten",
     frage: "Wilks Forschungsantrag hängt fest. Tippe die Präpositionen an, bis jede Verbindung sitzt.",
-    text: "Ich interessiere mich {an|*für#Gr2} den Aufbau der Gelenke. Seit Wochen beschäftige ich mich {*mit|über#Gr2} der Frage, warum sie klemmen. Einige Kollegen üben {Kritik gegen|*Kritik an#Gr2} meiner Methode, aber ich bin {stolz über|*stolz auf#Gr2} meine Ergebnisse. Der Erfolg hängt {*von|an#Gr2} genauen Messungen ab.",
+    text: "Ich interessiere mich {an|*für|über#Gr2} den Aufbau der Gelenke. Seit Wochen beschäftige ich mich {*mit|über|an#Gr2} der Frage, warum sie klemmen. Einige Kollegen üben {Kritik gegen|*Kritik an|Kritik über#Gr2} meiner Methode, aber ich bin {stolz über|*stolz auf|stolz an#Gr2} meine Ergebnisse. Der Erfolg hängt {*von|an|auf#Gr2} genauen Messungen ab.",
     regel: "Gr2",
     erklaerung: "Die festen Verbindungen heißen: sich interessieren für, sich beschäftigen mit, Kritik an, stolz auf, abhängen von. Die Präposition bestimmt auch den Fall: für den Aufbau (Akkusativ), mit der Frage (Dativ).",
   },
@@ -152,7 +152,7 @@ export const MUSKEL = [
   {
     typ: "umschalten",
     frage: "Carvalhos Messbericht ist voller verkrampfter Verbformen. Tippe sie an, bis alles stimmt.",
-    text: "Gestern {rufte|*rief#Gr3} mich Dr. Wilk an und {frägte|*fragte#Gr3} nach den Werten. Ich hatte die Elektroden schon an die Faser {gehangen|*gehängt#Gr3}. Als der Muskel plötzlich zuckte, {erschreckte|*erschrak#Gr3} ich. Das Messgerät {legte|*lag#Gr3} danach die ganze Nacht auf dem Boden. Heute {lest|*liest#Gr3} Wilk meinen Bericht.",
+    text: "Gestern {rufte|*rief|riefte#Gr3} mich Dr. Wilk an und {frägte|*fragte|frägt#Gr3} nach den Werten. Ich hatte die Elektroden schon an die Faser {gehangen|*gehängt|gehangt#Gr3}. Als der Muskel plötzlich zuckte, {erschreckte|*erschrak|erschrock#Gr3} ich. Das Messgerät {legte|*lag|lagte#Gr3} danach die ganze Nacht auf dem Boden. Heute {lest|*liest|liesst#Gr3} Wilk meinen Bericht.",
     regel: "Gr3",
     erklaerung: "rufen ist stark (rief), fragen ist schwach (fragte). Etwas aufhängen: hängte, gehängt – selbst hängen: hing, gehangen. Ohne Objekt: ich erschrak; mit Objekt: ich erschreckte ihn. Etwas hinlegen: legte – irgendwo liegen: lag. lesen wechselt den Vokal: du liest, er liest.",
   },
@@ -215,7 +215,7 @@ export const REFLEX = [
   {
     typ: "umschalten",
     frage: "Das Messprotokoll springt zwischen den Zeitformen. Tippe die Verben an, bis der Bericht einheitlich im Präteritum steht.",
-    text: "Um acht Uhr {*startete|startet#Gr7} die Messung. Der Reiz {erreicht|*erreichte#Gr7} den Muskel nach zwei Sekunden. Nachdem sich der Muskel {entspannt hat|*entspannt hatte#Gr7}, {messten|*maßen#Gr3} wir noch einmal. Die Werte {*waren|sind#Gr7} stabil.",
+    text: "Um acht Uhr {*startete|startet|wird starten#Gr7} die Messung. Der Reiz {erreicht|*erreichte|erreichen#Gr7} den Muskel nach zwei Sekunden. Nachdem sich der Muskel {entspannt hat|*entspannt hatte|entspannt#Gr7}, {messten|*maßen|maßten#Gr3} wir noch einmal. Die Werte {*waren|sind|war#Gr7} stabil.",
     regel: ["Gr7", "Gr3"],
     erklaerung: "Ein Bericht steht im Präteritum: startete, erreichte, waren. Die frühere Handlung im nachdem-Satz steht im Plusquamperfekt: entspannt hatte. „messen“ ist stark: wir maßen, nicht „messten“.",
   },
@@ -253,7 +253,7 @@ export const NERVEN = [
   {
     typ: "umschalten",
     frage: "Bergs Signalprotokoll: Sender und Empfänger passen nicht zusammen. Tippe die Verben an, bis Subjekt und Verb übereinstimmen.",
-    text: "Die Daten der letzten Messung {zeigt|*zeigen#Gr5} ein klares Muster. Im Labor {arbeitet|*arbeiten#Gr5} heute drei Assistenten. Jeder der sechs Knoten {*sendet|senden#Gr5} eigene Signale. {*Seit|Seid#Gr5} gestern ist das Team vollständig. Das Team {*hat|haben#Gr5} alle Knoten überprüft. „{Seit|*Seid#Gr5} ihr bereit?“, fragt Dr. Berg.",
+    text: "Die Daten der letzten Messung {zeigt|*zeigen|zeigte#Gr5} ein klares Muster. Im Labor {arbeitet|*arbeiten|arbeite#Gr5} heute drei Assistenten. Jeder der sechs Knoten {*sendet|senden|sendest#Gr5} eigene Signale. {*Seit|Seid|Seidt#Gr5} gestern ist das Team vollständig. Das Team {*hat|haben|habt#Gr5} alle Knoten überprüft. „{Seit|*Seid|Seidt#Gr5} ihr bereit?“, fragt Dr. Berg.",
     regel: "Gr5",
     erklaerung: "Das Verb richtet sich nach dem Subjekt, nicht nach dem Wort davor: Die Daten (Plural) zeigen. Steht das Subjekt hinter dem Verb, erst suchen: Wer arbeitet? – drei Assistenten → arbeiten. „Jeder“ und „das Team“ sind Singular. „seit“ gibt eine Zeit an, „seid“ ist eine Form von sein (ihr seid).",
   },
@@ -305,7 +305,7 @@ export const SYNAPSE = [
   {
     typ: "umschalten",
     frage: "Die Funken landen beim falschen Bezugswort. Tippe die Pronomen an, bis jede Verbindung stimmt.",
-    text: "Das Forschungsteam, {die|*das#Gr11} hier arbeitet, misst jede Nacht. Die Proben, {den|*denen#Gr11} wir Farbstoff zugesetzt haben, leuchten jetzt. Alles, {das|*was#Gr11} wir messen, landet im Archiv. Das Protokoll, {wo|*in dem#Gr11} alle Werte stehen, ist beschädigt.",
+    text: "Das Forschungsteam, {die|*das|dass#Gr11} hier arbeitet, misst jede Nacht. Die Proben, {den|*denen|die#Gr11} wir Farbstoff zugesetzt haben, leuchten jetzt. Alles, {das|*was|dass#Gr11} wir messen, landet im Archiv. Das Protokoll, {wo|*in dem|in das#Gr11} alle Werte stehen, ist beschädigt.",
     regel: "Gr11",
     erklaerung: "das Forschungsteam → das (Neutrum Singular). die Proben, denen wir … zugesetzt haben (Dativ Plural). Nach „alles“, „nichts“ und nach Superlativen steht „was“. „wo“ verwendet man für Orte, nicht für ein Protokoll: in dem.",
   },
@@ -341,7 +341,7 @@ export const WIRBEL = [
   {
     typ: "umschalten",
     frage: "VITAs Behandlungsprotokoll: Die Wirbel sitzen schief. Tippe die Satzteile an, bis jedes Verb an seinem Platz steht.",
-    text: "Der Organismus braucht Ruhe, weil sein Puls {ist zu hoch|*zu hoch ist#Sb1}. Deshalb {wir behandeln|*behandeln wir#Sb2} ihn vorsichtig. Gestern haben wir {entfernt drei Wucherungen|*drei Wucherungen entfernt#Sb8}. Morgen {rufe an ich Dr. Haddad|*rufe ich Dr. Haddad an#Sb8}, denn sie {*kennt den Patienten|den Patienten kennt#Sb1} am besten.",
+    text: "Der Organismus braucht Ruhe, weil sein Puls {ist zu hoch|*zu hoch ist|zu ist hoch#Sb1}. Deshalb {wir behandeln|*behandeln wir#Sb2} ihn vorsichtig. Gestern haben wir {entfernt drei Wucherungen|*drei Wucherungen entfernt|drei entfernt Wucherungen#Sb8}. Morgen {rufe an ich Dr. Haddad|*rufe ich Dr. Haddad an|ich rufe Dr. Haddad an#Sb8}, denn sie {*kennt den Patienten|den Patienten kennt#Sb1} am besten.",
     regel: ["Sb1", "Sb2", "Sb8"],
     erklaerung: "Nach „weil“ steht das Verb am Ende (zu hoch ist), nach „denn“ nicht (kennt den Patienten). Nach „deshalb“ folgt sofort das Verb (behandeln wir). Zweiteilige Prädikate bilden eine Klammer: haben … entfernt, rufe … an.",
   },
@@ -442,7 +442,7 @@ export const MALFORMIS = {
     {
       typ: "umschalten",
       frage: "Malformis frisst die Endungen einer Dankesnachricht. Stell sie wieder her!",
-      text: "Wir danken {dem Kollege|*dem Kollegen#Gr10} und {*dem Praktikanten|dem Praktikant#Gr10} für {*die schnelle|der schnellen#Gr10} Hilfe.",
+      text: "Wir danken {dem Kollege|*dem Kollegen|den Kollege#Gr10} und {*dem Praktikanten|dem Praktikant|den Praktikant#Gr10} für {*die schnelle|der schnellen|die schnellen#Gr10} Hilfe.",
       regel: "Gr10",
       erklaerung: "Kollege und Praktikant gehören zur n-Deklination: dem Kollegen, dem Praktikanten. „danken für“ verlangt den Akkusativ: für die schnelle Hilfe.",
     },
@@ -536,3 +536,63 @@ export const MALFORMIS = {
     },
   ],
 };
+
+/** Praktikant Olsen, Lager (Nebenquest): Die Berichte des Praktikanten – ein und kein in allen Fällen */
+export const ARTIKEL = [
+  {
+    typ: "auswahl",
+    frage: "Olsen hat in seiner Zusammenfassung einen Satz dreimal geschrieben. Welche Fassung ist richtig?",
+    optionen: [
+      "Dr. Wilk schreibt in seinem Bericht einen Satz, der keinem Leser auffällt.",
+      "Dr. Wilk schreibt in seinem Bericht ein Satz, der keinem Leser auffällt.",
+      "Dr. Wilk schreibt in seinem Bericht einen Satz, der keinen Leser auffällt.",
+    ],
+    richtig: 0,
+    erklaerung: "Was schreibt Wilk? → Akkusativ. „der Satz“ ist maskulin, im Akkusativ heißt es „den Satz“ – also auch „einen Satz“. Wem fällt der Satz auf? → Dativ: „dem Leser“, also „keinem Leser“. Probe: „ein/kein“ durch „der“ ersetzen. Die Endung von „den/dem“ kehrt bei „einen/einem“ zurück.",
+    regel: "Gr12",
+  },
+  {
+    typ: "zuordnen",
+    frage: "Welche Form gehört in welchen Satz? Ordne zu. Zwei Formen bleiben übrig.",
+    paare: [
+      ["Wir brauchen ___ neuen Scanner.", "einen"],
+      ["Wir arbeiten noch mit ___ alten Scanner.", "einem"],
+      ["Die Anzeige ___ alten Scanners flackert.", "eines"],
+      ["Auf dem Tisch liegt ___ Scanner.", "ein"],
+      ["Leider haben wir ___ Ersatzscanner mehr.", "keinen"],
+    ],
+    ablenker: ["einer", "keines"],
+    erklaerung: "„der Scanner“ ist maskulin. Wen oder was brauchen wir? → Akkusativ: einen (den). Mit wem? → Dativ: einem (dem). Wessen Anzeige? → Genitiv: eines (des). Wer oder was liegt da? → Nominativ: ein (der). Wen oder was haben wir nicht? → Akkusativ: keinen (den).",
+    regel: "Gr12",
+  },
+  {
+    typ: "luecke",
+    frage: "Olsens Tagesbericht hat Lücken. Wähle für jede Lücke die passende Form.",
+    text: "Gestern habe ich {einen} neuen Gewebeschnitt untersucht. Mit {einem} feinen Skalpell habe ich {eine} Probe entnommen. Die Farbe {eines} Gewebes verrät viel über seinen Zustand. Dr. Wilk hat mir {keinen} Hinweis gegeben, sondern mit {einer} Kollegin über meine Ergebnisse gesprochen. Bisher habe ich {keinem|einem} Besucher meine Proben gezeigt.",
+    auswahl: true,
+    ablenker: ["ein", "keines", "keine"],
+    erklaerung: "untersuchen + Akkusativ: den Schnitt → einen Schnitt. mit + Dativ: dem Skalpell → einem Skalpell. entnehmen + Akkusativ: die Probe → eine Probe. Wessen Farbe? Genitiv: des Gewebes → eines Gewebes. geben + Akkusativ: den Hinweis → keinen Hinweis. mit + Dativ: der Kollegin → einer Kollegin. zeigen + Dativ (wem?): dem Besucher → keinem Besucher.",
+    regel: "Gr12",
+  },
+  {
+    typ: "umschalten",
+    frage: "Malformis hat die Endungen in Olsens Bericht vertauscht. Tippe die Wörter an, bis jede Form stimmt.",
+    text: "Heute habe ich {ein|*einen|einem|eines#Gr12} Bericht für Dr. Wilk geschrieben. Darin beschreibe ich {*einen|ein|einem#Gr12} Riss in {eine|*einer|einen|einem#Gr12} Rippe. Leider hatte ich {keinen|*kein|keinem|keine#Gr12} Messband dabei. Deshalb habe ich mit {ein|*einem|einen|einer#Gr12} Lineal gemessen. Dr. Wilk sagt, das sei {kein|*keine|keinen|keiner#Gr12} gute Methode. Dann hat er mir {einen|ein|*eines|einem#Gr12} seiner Messbänder geliehen.",
+    regel: "Gr12",
+    erklaerung: "„der Bericht“: schreiben + Akkusativ → einen. „der Riss“: beschreiben + Akkusativ → einen. „in“ + Dativ (wo?) bei „die Rippe“ → einer. „das Messband“: Akkusativ Neutrum hat keine Endung → kein. „mit“ + Dativ, „das Lineal“ → einem. „die Methode“ im Nominativ → keine. „eines seiner Messbänder“: Hier steht „ein“ ohne eigenes Nomen und wird zum Pronomen – Neutrum im Akkusativ: eines (oder kurz: eins).",
+  },
+  {
+    typ: "richtigfalsch",
+    frage: "Olsen prüft seine Sätze ein letztes Mal. Stimmen die Formen?",
+    aussagen: [
+      ["Ich brauche ein neuen Objektträger.", false],
+      ["In einem der Labore brennt noch Licht.", true],
+      ["Mit ein bisschen Glück finden wir den Riss heute.", true],
+      ["Wir haben keine Probe mehr übrig, nur noch ein.", false],
+      ["Das ist das Ergebnis eines langen Versuchs.", true],
+      ["Von den drei Mikroskopen funktioniert keins mehr.", true],
+    ],
+    erklaerung: "„der Objektträger“ ist maskulin, im Akkusativ: einen neuen Objektträger. „ein bisschen“ ist eine feste Wendung und wird nicht gebeugt. Steht „ein“ ohne Nomen, braucht es die Endung des Pronomens: „nur noch eine“ (die Probe). „keins“ ist die Kurzform von „keines“ (das Mikroskop) und richtig. „eines langen Versuchs“ ist Genitiv.",
+    regel: "Gr12",
+  },
+];

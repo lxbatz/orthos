@@ -6,6 +6,7 @@ import { EffectComposer } from "../../vendor/three-addons/postprocessing/EffectC
 import { RenderPass } from "../../vendor/three-addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "../../vendor/three-addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "../../vendor/three-addons/postprocessing/OutputPass.js";
+import { Sonnenlicht } from "./sonnenlicht.js";
 import { KARTEN } from "../welt/karten.js";
 import { zustand, ortSetzen } from "../zustand.js";
 import { ton } from "../ton.js";
@@ -157,6 +158,9 @@ export class Spiel3D {
     this.composer.addPass(this.renderPass);
     this.bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.32, 0.45, 0.82);
     this.composer.addPass(this.bloom);
+    // Lichtstrahlen und Linsenreflexe der Sonne (nur Karten, die eine Sonne melden)
+    this.sonnenlicht = new Sonnenlicht();
+    this.composer.addPass(this.sonnenlicht.pass);
     this.composer.addPass(new OutputPass());
     this.composer.setSize(w, h);
   }
@@ -984,6 +988,7 @@ export class Spiel3D {
     if (this.q.bloom && karte.bau.bloom !== false) {
       if (!this.composer) this.composerBauen();
       if (this.renderPass.scene !== karte.szene) this.renderPass.scene = karte.szene;
+      this.sonnenlicht.aktualisieren(this.kamera, karte.bau.sonne, this.behaelter.clientWidth, this.behaelter.clientHeight, dt);
       this.composer.render(dt);
     } else {
       this.renderer.render(karte.szene, this.kamera);

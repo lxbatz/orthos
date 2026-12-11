@@ -262,6 +262,12 @@ export const REGELN = {
     probe: "Pfeil vom Pronomen zum Bezugswort ziehen: Passt es? Gibt es zwei mögliche Ziele, den Satz umbauen.",
     beispiel: "Das Team, das die Messung leitet, schickt alles, was es findet, an die Ärztin, deren Labor im Osten liegt.",
   },
+  Gr12: {
+    titel: "ein und kein: die richtige Endung",
+    regel: "„ein“ und „kein“ bekommen je nach Fall und Geschlecht eine Endung. Maskulin: ein – einen – einem – eines. Feminin: eine – eine – einer – einer. Neutrum: ein – ein – einem – eines. „kein“ geht genauso und hat einen Plural (keine, keinen, keiner). Ohne Nomen werden sie zum Pronomen: einer, eine, eines/eins.",
+    probe: "„ein/kein“ durch „der/die/das“ ersetzen: den Satz → einen Satz, dem Leser → einem Leser, des Gewebes → eines Gewebes.",
+    beispiel: "Der Autor schreibt einen Satz, der keinem Leser auffällt.",
+  },
   Sb8: {
     titel: "Satzklammer und vollständige Sätze",
     regel: "Zweiteilige Prädikate bilden eine Klammer: Das gebeugte Verb steht an zweiter Stelle, der zweite Teil (Partizip, Infinitiv, Vorsilbe) am Ende. Ein vollständiger Satz braucht ein Subjekt und ein gebeugtes Verb; ein Nebensatz allein ist kein Satz. Nach „Der Grund ist …“ folgt ein dass-Satz, kein weil-Satz.",

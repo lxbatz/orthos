@@ -98,6 +98,10 @@ function hauptziele(z) {
 function nebenziele(z) {
   const e = (id) => Boolean(z.erledigt[id]);
   if (!e("station_ende")) return [];
+  // Nebenquests in den Welten, sobald man dort ist
+  const welten = [];
+  if (e("kolonios_landung")) welten.push({ text: "Nebenquest: Bring Sicherheitschefin Ilves' Sicherheitsordnung in Ordnung (Infinitivgruppen, Schweif des Komma-Asteroiden).", erledigt: e("kolonios_infinitiv") });
+  if (e("organon_start")) welten.push({ text: "Nebenquest: Geh mit Praktikant Olsen seine Berichte durch (ein und kein, Lager in der Atemhöhle).", erledigt: e("organon_artikel") });
   const liste = [
     ["station_wortarten", "Nebenquest: Trainiere Dr. Linds Wortscanner (Wortarten, Südwesten)."],
     ["station_satzglieder", "Nebenquest: Prüfe Navigator Falks Kursanweisungen (Satzglieder, am Fenster)."],
@@ -105,9 +109,10 @@ function nebenziele(z) {
     ["station_passiv", "Nebenquest: Schreib Chefingenieurin Brandts Wartungsanleitung um (Passiv, Südosten)."],
     ["station_modi", "Nebenquest: Sortiere Oseis Funksprüche (Modi, Westen)."],
   ].map(([id, text]) => ({ text, erledigt: e(id) }));
+  liste.push({ text: "Nebenquest: Prüfe Logistikoffizier Diallos Einsatzplan (Adverbialsätze, Mitte des Decks).", erledigt: e("station_adverbial") });
   if (e("station_modi")) liste.push({ text: "Nebenquest: Schreib mit Osei den Bericht an den Systemrat (indirekte Rede).", erledigt: e("station_redewiedergabe") });
   if (["station_wortarten", "station_satzglieder", "station_tempus", "station_passiv", "station_modi", "station_redewiedergabe"].every(e)) {
     liste.push({ text: "Nebenquest: Hol dir bei Dr. Lind deine Belohnung ab.", erledigt: e("station_sprachlabor") });
   }
-  return liste;
+  return [...liste, ...welten];
 }

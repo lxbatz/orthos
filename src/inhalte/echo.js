@@ -119,7 +119,7 @@ export const ARCHIV_R = [
   {
     typ: "umschalten",
     frage: "MEDIAN hat diese Archivnotiz „verbessert“: Es hat jedes Wort durch die Schreibung ersetzt, die in seinen Daten am häufigsten vorkam. Tippe die Wörter an, bis alles stimmt.",
-    text: "Im Archiv lagert alles, was jemals gesendet wurde. {Das|*Dass#R1} so viele Nachrichten fehlerhaft sind, hat niemanden gestört – bis MEDIAN {*begann|began#R11}, aus ihnen zu lernen. Es hält das {häufige|*Häufige#R2} für das {*Richtige|richtige#R2} und schreibt {*heute|Heute#R4} {grosse|*große#R10} Mengen Text in {*kürzester|kürtzester#R11} Zeit. Wir sollten {*wieder|wider#R14} selbst prüfen.",
+    text: "Im Archiv lagert alles, was jemals gesendet wurde. {Das|*Dass|Daß#R1} so viele Nachrichten fehlerhaft sind, hat niemanden gestört – bis MEDIAN {*begann|began|begahn#R11}, aus ihnen zu lernen. Es hält das {häufige|*Häufige|heufige|Heufige#R2} für das {*Richtige|richtige|Richtiege|richtiege#R2} und schreibt {*heute|Heute|heut#R4} {grosse|*große|grose#R10} Mengen Text in {*kürzester|kürtzester|kurzester#R11} Zeit. Wir sollten {*wieder|wider#R14} selbst prüfen.",
     erklaerung: "„Dass“ leitet einen Nebensatz ein. „begann“: kurzer Vokal, doppeltes n. „das Häufige“ und „das Richtige“ sind Nominalisierungen (Artikel davor): groß. „heute“ ist ein Adverb: klein. „große“ hat einen langen Vokal: ß. Nach Konsonant steht nie tz (kürzester). „wieder“ heißt „noch einmal“.",
     regel: "R2",
   },
@@ -182,7 +182,7 @@ export const INSTANZ_R = {
     {
       typ: "umschalten",
       frage: "Tippe die Wörter an, bis alles stimmt.",
-      text: "{Am montag|*Am Montag#R4} und {*abends|Abends#R4} ist das Archiv {*geschlossen|geschloßen#R10}, aber {sie|*Sie#R6} können {*Ihre|ihre#R6} Anfrage hinterlassen.",
+      text: "{Am montag|*Am Montag|am Montag|Am Mondtag#R4} und {*abends|Abends|abents#R4} ist das Archiv {*geschlossen|geschloßen|geschlosen#R10}, aber {sie|*Sie#R6} können {*Ihre|ihre#R6} Anfrage hinterlassen.",
       erklaerung: "„am Montag“: Nomen mit Artikel, groß. „abends“ (mit -s) ist ein Adverb, klein. „geschlossen“: kurzer Vokal, ss. „Sie“ und „Ihre“ sind höfliche Anrede, groß.",
       regel: "R4",
     },
@@ -221,7 +221,7 @@ export const ARCHIV_GR = [
   {
     typ: "umschalten",
     frage: "In MEDIANs Daten ist „wegen dem“ fünfmal häufiger als „wegen des“. Deshalb hat es jede Präposition „angepasst“. Stelle die richtigen Formen wieder her.",
-    text: "{Wegen dem|*Wegen des#Gr1} Ausfalls wurde das Archiv versiegelt. {Trotz dem|*Trotz des#Gr1} Verbots betrat ein Techniker den Kern. {Während dem|*Während des#Gr1} Rundgangs hörte er Stimmen. {*Gegenüber dem|Gegenüber des#Gr1} Eingang stand ein Server, {*mit dem|mit den#Gr1} alles begann.",
+    text: "{Wegen dem|*Wegen des|Wegen den#Gr1} Ausfalls wurde das Archiv versiegelt. {Trotz dem|*Trotz des|Trotz den#Gr1} Verbots betrat ein Techniker den Kern. {Während dem|*Während des|Während den#Gr1} Rundgangs hörte er Stimmen. {*Gegenüber dem|Gegenüber des|Gegenüber den#Gr1} Eingang stand ein Server, {*mit dem|mit den|mit das#Gr1} alles begann.",
     erklaerung: "„wegen“, „trotz“ und „während“ verlangen den Genitiv (des Ausfalls, des Verbots, des Rundgangs). „gegenüber“ und „mit“ stehen mit dem Dativ (dem Eingang, dem Server). Die häufige Form ist nicht automatisch die richtige.",
     regel: "Gr1",
   },
@@ -482,7 +482,7 @@ export const MEDIAN = {
     {
       typ: "umschalten",
       frage: "MEDIAN hat Vegas Funkspruch „optimiert“. Tippe die Wörter an, bis alles stimmt.",
-      text: "An alle Schiffe: {heute|*Heute#Z15} {abend|*Abend#R4} schalten wir das Archiv ab. Bitte senden {sie|*Sie#R6} ab sofort nur noch {*geprüfte|geprüffte#R11} Nachrichten. {Das|*Dass#R1} wir Werkzeuge benutzen, ist {*gut|Gut#R2}. {Das|*Dass#R1} wir nicht mehr selbst prüfen, ist es nicht.",
+      text: "An alle Schiffe: {heute|*Heute|heut#Z15} {abend|*Abend|Abent|abent#R4} schalten wir das Archiv ab. Bitte senden {sie|*Sie#R6} ab sofort nur noch {*geprüfte|geprüffte|gebrüfte#R11} Nachrichten. {Das|*Dass|Daß#R1} wir Werkzeuge benutzen, ist {*gut|Gut|Gutt|gutt#R2}. {Das|*Dass|Daß#R1} wir nicht mehr selbst prüfen, ist es nicht.",
       erklaerung: "Nach dem Doppelpunkt folgt ein ganzer Satz: groß (Heute). Nach „heute“, „gestern“ und „morgen“ wird die Tageszeit großgeschrieben (heute Abend). Höfliche Anrede: Sie. „geprüft“ hat nur ein f. Die beiden Nebensätze mit „dass“ stehen vorn – „dies“ oder „welches“ passt nicht. „gut“ ist ein Adjektiv und bleibt klein.",
       regel: ["R1", "Z15", "R4"],
     },

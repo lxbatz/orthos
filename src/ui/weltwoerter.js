@@ -11,10 +11,10 @@ export const WELTWOERTER = [
   "Kolonios-Gürtel", "Kolonios", "Punkt-Asteroid", "Komma-Asteroid", "Fragezeichen-Asteroid", "Doppelpunkt-Asteroiden", "Ausrufezeichen-Asteroid",
   "Orthogon", "Orthogonen", "Normtafel", "Organon",
   // Figuren
-  "Vega", "Tarek", "Moreno", "Ilka Moreno", "Okafor", "Bram Okafor", "Sorell", "Kade", "Rauschkern",
+  "Vega", "Tarek", "Moreno", "Ilka Moreno", "Okafor", "Bram Okafor", "Sorell", "Kade", "Rauschkern", "Ilves", "Runa Ilves",
   "Castell", "Mira Castell", "LOT-4", "Paulsen", "Nakamura", "Aiko Nakamura", "Obliquus",
-  "Lind", "Yara Lind", "Falk", "Brandt", "Osei", "Systemrat", "MEDIAN", "Echo",
-  "Haddad", "Selma Haddad", "Wilk", "Tomasz Wilk", "Carvalho", "Ines Carvalho", "Dr. Berg", "Linnea Berg", "VITA", "Malformis",
+  "Lind", "Yara Lind", "Falk", "Brandt", "Osei", "Diallo", "Amadou Diallo", "Systemrat", "MEDIAN", "Echo",
+  "Haddad", "Selma Haddad", "Wilk", "Tomasz Wilk", "Carvalho", "Ines Carvalho", "Dr. Berg", "Linnea Berg", "VITA", "Malformis", "Olsen", "Mats Olsen",
   // Besondere Dinge
   "Medipack", "Medipacks", "Störfilter", "Crewausweis",
 ];

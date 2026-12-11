@@ -143,7 +143,7 @@ export function hoertextElement(h) {
     if (spielt) { hoerenStoppen(); return; }
     if ((gehoert.get(h) ?? 0) >= max) return;
     spielt = true;
-    leiser(true);
+    leiser(true, { wache: !h.datei });
     const ok = abspielen(h, () => {
       if (!spielt) return;
       spielt = false;

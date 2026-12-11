@@ -12,7 +12,7 @@ import { bild } from "../ui/bilder.js";
 import { heldenpassFormular } from "../ui/heldenpass.js";
 import { zustand, istErledigt, erledigen, heldSetzen, geben } from "../zustand.js";
 import { FUNKSPRUCH, LOGBUCH } from "../inhalte/station.js";
-import { WORTARTEN, SATZGLIEDER, TEMPUS, PASSIV, MODI, REDEWIEDERGABE } from "../inhalte/sprachlabor.js";
+import { WORTARTEN, SATZGLIEDER, TEMPUS, PASSIV, MODI, REDEWIEDERGABE, ADVERBIAL } from "../inhalte/sprachlabor.js";
 
 const VEGA = "Kommandantin Vega";
 const TAREK = "Funkoffizier Tarek";
@@ -20,6 +20,7 @@ const LIND = "Dr. Yara Lind";
 const FALK = "Navigator Falk";
 const BRANDT = "Chefingenieurin Brandt";
 const OSEI = "Kommunikationsoffizierin Osei";
+const DIALLO = "Logistikoffizier Diallo";
 
 /** Die Nebenquests des Sprachlabors (Reihenfolge wie in der Aufgabenliste). */
 export const LABOR_QUESTS = ["station_wortarten", "station_satzglieder", "station_tempus", "station_passiv", "station_modi", "station_redewiedergabe"];
@@ -392,6 +393,26 @@ async function osei(welt) {
   });
 }
 
+// Zusätzliche Nebenquest (nicht Teil der Sprachlabor-Belohnung): Logistikoffizier Diallo und der Einsatzplan
+async function diallo(welt) {
+  const B = bild("npc_diallo");
+  if (!laborOffen(zustand)) return laborGesperrt(DIALLO, B);
+  if (istErledigt("station_adverbial")) {
+    await dialog(DIALLO, "Der Einsatzplan läuft wie ein Uhrwerk. Jeder weiß, wann, warum und wozu – und unter welcher Bedingung er besser im Bett bleibt.", B);
+    return;
+  }
+  await nebenquest(welt, {
+    id: "station_adverbial", sprecher: DIALLO, bild: B,
+    frageText: "Amadou Diallo, Logistik. Ein Einsatzplan besteht eigentlich nur aus Nebensätzen: wann, warum, wozu, unter welcher Bedingung. Das Rauschen hat die Einleitewörter vertauscht – und jetzt steht da „obwohl“, wo „weil“ gemeint war. Helfen Sie mir beim Sortieren?",
+    ja: "Ja, den Einsatzplan prüfen", spaeter: "Kein Problem. Sobald Sie Zeit haben, bin ich hier.",
+    titel: "Der Einsatzplan", untertitel: "Station · Adverbialsätze: temporal, kausal, konditional, final, konzessiv, konsekutiv …", aufgaben: ADVERBIAL, xp: 50,
+    danach: [
+      "Hervorragend. Ein Plan, in dem „weil“ und „obwohl“ verwechselt werden, ist schlimmer als gar keiner.",
+      "Übrigens: In Ihren Aufsätzen ist es genauso. Wer begründet, braucht „weil“ oder „da“; wer einräumt, braucht „obwohl“. Das richtige Einleitewort ist schon die halbe Argumentation.",
+    ],
+  });
+}
+
 export default {
   id: "station",
   name: "Station Orthos – Kommandodeck",
@@ -449,6 +470,11 @@ export default {
       id: "osei", art: "npc", name: OSEI, bild: "npc_osei", x: 9, y: 8, aktion: osei,
       hinweis: "Mit Kommunikationsoffizierin Osei sprechen",
       marker: (z) => laborOffen(z) && !z.erledigt.station_redewiedergabe && "neben",
+    },
+    {
+      id: "diallo", art: "npc", name: DIALLO, bild: "npc_diallo", x: 19, y: 11, aktion: diallo,
+      hinweis: "Mit Logistikoffizier Diallo sprechen",
+      marker: (z) => laborOffen(z) && !z.erledigt.station_adverbial && "neben",
     },
   ],
 };

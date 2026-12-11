@@ -272,3 +272,65 @@ export const RAUSCHKERN = {
     },
   ],
 };
+
+/** Sicherheitschefin Ilves, Schweif des Komma-Asteroiden (Nebenquest): Die Sicherheitsordnung – Infinitivgruppen mit zu */
+export const INFINITIV = [
+  {
+    typ: "auswahl",
+    frage: "In der Sicherheitsordnung ist ein Komma verrutscht. Welche Regel ist richtig geschrieben?",
+    optionen: [
+      "Niemand fährt in den Schacht ein, ohne einen Helm zu tragen.",
+      "Niemand fährt in den Schacht ein ohne, einen Helm zu tragen.",
+      "Niemand fährt in den Schacht ein ohne einen Helm, zu tragen.",
+    ],
+    richtig: 0,
+    erklaerung: "„ohne einen Helm zu tragen“ ist eine Infinitivgruppe, die mit „ohne“ beginnt – das Komma ist Pflicht. Es steht vor der ganzen Gruppe, also vor „ohne“. „ohne“ gehört zur Gruppe und wird nie vom Rest abgetrennt.",
+    regel: "Z7",
+  },
+  {
+    typ: "zuordnen",
+    frage: "Warum steht hier ein Komma? Ordne jedem Satz den passenden Grund zu. Ein Grund bleibt übrig.",
+    paare: [
+      ["Die Crew trägt Atemmasken, um sich vor dem Staub zu schützen.", "Die Gruppe beginnt mit um, ohne, statt, anstatt, außer oder als."],
+      ["Die Anweisung, den Notausgang frei zu halten, gilt für alle.", "Die Gruppe hängt von einem Nomen ab."],
+      ["Wir denken daran, die Filter täglich zu wechseln.", "Ein Hinweiswort (daran, darauf, es …) kündigt die Gruppe an."],
+      ["Okafor versucht, den Bohrer zu reparieren.", "Keine Pflicht: Das Komma darf stehen, es muss aber nicht."],
+    ],
+    ablenker: ["Ein Nebensatz mit dem gebeugten Verb am Ende folgt."],
+    erklaerung: "Pflicht ist das Komma in drei Fällen: Die Gruppe beginnt mit um/ohne/statt/anstatt/außer/als, sie hängt von einem Nomen ab („die Anweisung, … zu halten“), oder ein Hinweiswort weist auf sie hin („daran, … zu wechseln“). In „Okafor versucht(,) den Bohrer zu reparieren“ trifft nichts davon zu – das Komma ist erlaubt. Ein Nebensatz kommt in keinem der Sätze vor: In Infinitivgruppen gibt es kein gebeugtes Verb.",
+    regel: "Z7",
+  },
+  {
+    typ: "richtigfalsch",
+    frage: "Die Bergleute haben Aushänge geschrieben. Sind die Kommas richtig gesetzt?",
+    aussagen: [
+      ["Es ist verboten den Förderkorb ohne Erlaubnis zu benutzen.", false],
+      ["Statt die Pumpe abzuschalten, öffnete er das Notventil.", true],
+      ["Die Techniker arbeiten um, die Frist einzuhalten auch nachts.", false],
+      ["Der Plan, neue Stützen einzubauen, wurde gestern angenommen.", true],
+      ["Uns blieb nichts anderes übrig, als auf den Schlepper zu warten.", true],
+      ["Sie hat sich darauf verlassen das Ventil rechtzeitig zu schließen.", false],
+    ],
+    erklaerung: "Satz 1: Das Hinweiswort „es“ kündigt die Gruppe an – „Es ist verboten, den Förderkorb … zu benutzen.“ Satz 3: Das Komma steht vor „um“, und die eingeschobene Gruppe wird auch hinten abgetrennt: „Die Techniker arbeiten, um die Frist einzuhalten, auch nachts.“ Satz 6: „darauf“ ist ein Hinweiswort – „…, darauf verlassen, das Ventil … zu schließen.“ Bei Satz 4 hängt die Gruppe vom Nomen „Plan“ ab und steht mitten im Satz: zwei Kommas.",
+    regel: "Z7",
+  },
+  {
+    typ: "satzzeichen",
+    frage: "Das Rauschen hat alle Kommas aus der Sicherheitsordnung gelöscht. Setze sie wieder ein – aber nur dort, wo sie hingehören.",
+    text: "Es ist allen Personen untersagt{,#Z7} den Schacht ohne Helm zu betreten. Wer einfährt{,#Z4} hat die Pflicht{,#Z7} sich vorher im Schichtbuch einzutragen. Um Unfälle zu vermeiden{,#Z7} prüfen wir jeden Morgen die Stützen. Statt{#Z7} defekte Lampen zu reparieren{,#Z7} tauschen wir sie sofort aus. Niemand verlässt die Grube{,#Z7} ohne{#Z7} seine Ausrüstung abzugeben.",
+    regel: "Z7",
+    erklaerung: "„untersagt, … zu betreten“: Das Hinweiswort „es“ macht das Komma zur Pflicht. „die Pflicht, sich … einzutragen“ hängt von einem Nomen ab. „Um …“, „Statt …“ und „ohne …“ leiten Infinitivgruppen ein: Komma vor der ganzen Gruppe bzw. nach ihr, wenn sie vorne steht – aber nie direkt hinter um, statt oder ohne. „Wer einfährt“ ist ein Nebensatz (Verb am Ende).",
+  },
+  {
+    typ: "auswahl",
+    frage: "Ein Komma kann die Bedeutung ändern. Welcher Satz bedeutet: Kade soll die Messdaten verschicken?",
+    optionen: [
+      "Ilves empfiehlt Kade, die Messdaten zu verschicken.",
+      "Ilves empfiehlt, Kade die Messdaten zu verschicken.",
+      "Ilves empfiehlt Kade die Messdaten, zu verschicken.",
+    ],
+    richtig: 0,
+    erklaerung: "Steht „Kade“ vor dem Komma, gehört der Name zu „empfiehlt“: Ilves empfiehlt Kade etwas – nämlich, die Daten zu verschicken. Steht „Kade“ hinter dem Komma, gehört der Name zur Infinitivgruppe: Jemand soll Kade die Daten schicken. Das Komma trennt die Gruppe vom Rest ab, deshalb zeigt es, wer handelt. Der dritte Satz trennt „zu verschicken“ mitten aus der Gruppe heraus – das ist falsch.",
+    regel: "Z7",
+  },
+];

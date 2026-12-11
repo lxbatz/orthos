@@ -17,13 +17,14 @@ import { bild } from "../ui/bilder.js";
 import { kampf } from "../ui/kampf.js";
 import { istErledigt, erledigen } from "../zustand.js";
 import { RASTER, MEMBRANEN, WUCHER } from "./organon_layout.js";
-import { PROBEN, KNOCHEN, GELENKE, MUSKEL, REFLEX, NERVEN, SYNAPSE, WIRBEL, DIKTAT_SIGNAL, MALFORMIS } from "../inhalte/organon.js";
+import { PROBEN, KNOCHEN, GELENKE, MUSKEL, REFLEX, NERVEN, SYNAPSE, WIRBEL, DIKTAT_SIGNAL, MALFORMIS, ARTIKEL } from "../inhalte/organon.js";
 
 const HADDAD = "Dr. Selma Haddad";
 const WILK = "Dr. Tomasz Wilk";
 const CARVALHO = "Ines Carvalho";
 const BERG = "Dr. Linnea Berg";
 const VITA = "VITA";
+const OLSEN = "Praktikant Olsen";
 
 /** Welche Quest öffnet welche Membran? */
 const MEMBRAN_NACH = {
@@ -43,7 +44,7 @@ async function figurQuest(welt, { id, sprecher, bildId, frageText, ja, spaeter, 
   if (neu) {
     erledigen(id);
     welt.aktualisieren();
-    await belohnung({ xp, grund: `Quest abgeschlossen: ${titel.replace(/^(Quest|Diktat): /, "")}`, fanfare: true });
+    await belohnung({ xp, grund: `${/^Nebenquest/.test(titel) ? "Nebenquest" : "Quest"} abgeschlossen: ${titel.replace(/^(Quest|Nebenquest|Diktat): /, "")}`, fanfare: true });
   }
   if (danach) await dialog(sprecher, danach, B);
   welt.aktualisieren();
@@ -85,6 +86,33 @@ async function haddad(welt) {
     danach: [
       "Sehen Sie? Die Wucherungen hier schrumpfen schon. Und die Membran zur Knochenhalle hat sich geöffnet.",
       "Gehen Sie durch die Ader nach Norden. Dort wartet Dr. Wilk.",
+    ],
+  });
+}
+
+// Nebenquest im Lager: Praktikant Olsen und seine Berichte (ein und kein, Gr12)
+async function olsen(welt) {
+  const B = bild("npc_olsen");
+  if (istErledigt("organon_artikel")) {
+    if (await nachDemSieg(OLSEN, "Dr. Wilk hat meinen neuen Bericht gelesen und nur einen einzigen Satz angestrichen. Einen! Mit „-en“! Ich glaube, er war beeindruckt.", B)) return;
+    await dialog(OLSEN, "Ich lese jetzt jeden Satz zweimal: einmal für den Inhalt, einmal für die Endungen. Wen oder was? Einen. Wem? Einem. Es funktioniert wirklich.", B);
+    return;
+  }
+  await dialog(OLSEN, [
+    "Oh, hallo! Mats Olsen, ich bin der Praktikant. Der neue. Der, dem Dr. Wilk gerade seine Berichte zurückgegeben hat. Alle.",
+    "Er sagt, meine Sätze seien inhaltlich gut, aber „Der Praktikant schreibt ein Bericht“ sei kein Deutsch. Ich höre den Unterschied nicht einmal!",
+    "Und seit Malformis an den Nerven nagt, wird alles noch schlimmer: Die Endungen springen in meinen Notizen einfach hin und her.",
+  ], B);
+  await figurQuest(welt, {
+    id: "organon_artikel", sprecher: OLSEN, bildId: "npc_olsen",
+    frageText: "Würden Sie meine Berichte mit mir durchgehen? Es geht immer um „ein“ und „kein“: einen, einem, eines, keinen, keinem …",
+    ja: "Ja, Berichte durchgehen",
+    spaeter: "Klar, kein Problem. Ich schreibe solange keinen … keine … ach, egal.",
+    titel: "Nebenquest: Die Berichte des Praktikanten", untertitel: "Lager · ein und kein in allen Fällen",
+    aufgaben: ARTIKEL, xp: 50,
+    danach: [
+      "Jetzt verstehe ich es: Ich muss „ein“ nur durch „der“ ersetzen. Den Bericht – einen Bericht. Dem Leser – einem Leser.",
+      "Ich schreibe Dr. Wilk gleich einen neuen Bericht. Einen! Danke!",
     ],
   });
 }
@@ -301,6 +329,11 @@ export default {
       id: "haddad", art: "npc", name: HADDAD, bild: "npc_haddad", x: 31, y: 120, aktion: haddad,
       hinweis: "Mit Dr. Haddad sprechen",
       marker: (z) => !z.erledigt.organon_proben,
+    },
+    {
+      id: "olsen", art: "npc", name: OLSEN, bild: "npc_olsen", x: 26, y: 122, aktion: olsen,
+      hinweis: "Mit Praktikant Olsen sprechen",
+      marker: (z) => !z.erledigt.organon_artikel && "neben",
     },
     {
       id: "wilk", art: "npc", name: WILK, bild: "npc_wilk", x: 34, y: 99, aktion: wilk,
