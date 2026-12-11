@@ -14,14 +14,10 @@ Hintergrundmusik von Orthos. Alle Stücke stammen von [OpenGameArt.org](https://
 | `kampf.ogg` | Bosskämpfe | Fast fight / battle music | Ville Nousiainen (mutkanto) | https://opengameart.org/content/fast-fight-battle-music |
 | `endboss.mp3` | Kampf gegen MEDIAN | Chase | Adiutorium | https://opengameart.org/content/chase-2 |
 | `ende.ogg` | Abschluss nach dem Finale | Observing The Star (aus *Another space background track*) | yd | https://opengameart.org/content/another-space-background-track |
-| `sieg.mp3` | Sieg über einen Boss | Victory | celestialghost8 | OpenGameArt.org *(Lizenz und Link noch eintragen)* |
-| `sieg_endboss.ogg` | Sieg über MEDIAN (Finale) | Victory jingle | Spring Spring | OpenGameArt.org *(Lizenz und Link noch eintragen)* |
+| `sieg.mp3` | Sieg über einen Boss | Victory | celestialghost8 | https://opengameart.org/content/victory |
+| `sieg_endboss.ogg` | Sieg über MEDIAN (Finale) | Sega Mega Drive/Genesis Victory Jingle | Spring Spring (Julie Damsgaard) | https://opengameart.org/content/sega-mega-drivegenesis-victory-jingle |
 
 Die Station ist ursprünglich eine MIDI-Datei. Browser spielen MIDI nicht ab, darum liegt hier eine MP3-Fassung (mit dem General-MIDI-Klangsatz FluidR3 erzeugt, die Stille am Anfang gekürzt).
-
-## Noch offen
-
-- Für die beiden Sieges-Jingles fehlen noch Lizenz und Link der OpenGameArt-Seite.
 
 ## Technik
 
