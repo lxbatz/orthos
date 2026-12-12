@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orthos Making-of</title>
+<meta name="description" content="Wie das Lernspiel „Orthos“ für Rechtschreibung, Grammatik, Zeichensetzung und Satzbau entstanden ist: Rollen, Prompts, Meilensteine, Umbauten und Grenzen.">
+<link rel="stylesheet" href="../fonts/schriften.css">
+<style>
+  /* Layout wie beim Making-of von Eldoria: dunkles Titelbild, darunter ein Lesetext mit Inhaltsleiste links,
+     Prompts als Zitatkarten mit Datum, Bilder in voller Spaltenbreite. Farben im Stil der Raumstation. */
+  :root {
+    color-scheme: light;
+    --bg: #eef2f5;
+    --flaeche: #ffffff;
+    --flaeche-2: #e2e9ee;
+    --tinte: #0f1a24;
+    --tinte-2: #45586a;
+    --linie: #cfd9e1;
+    --akzent: #0a7186;
+    --akzent-weich: #d6eef3;
+    --nacht: #080b11;
+    --nacht-text: #e8f0f5;
+    --nacht-akzent: #7ae4f4;
+    --display: "Exo 2", "Segoe UI", system-ui, sans-serif;
+    --logo: "Orbitron", "Exo 2", system-ui, sans-serif;
+    --text: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+    --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0b1018; --flaeche: #131c27; --flaeche-2: #1b2633; --tinte: #e8f0f5; --tinte-2: #a9b8c4;
+      --linie: #26354a; --akzent: #7ae4f4; --akzent-weich: #12303a; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0b1018; --flaeche: #131c27; --flaeche-2: #1b2633; --tinte: #e8f0f5; --tinte-2: #a9b8c4;
+    --linie: #26354a; --akzent: #7ae4f4; --akzent-weich: #12303a; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--tinte); font: 400 17px/1.65 var(--text); }
+  img { max-width: 100%; display: block; }
+  a { color: var(--akzent); text-underline-offset: 3px; }
+  a:focus-visible { outline: 3px solid var(--akzent); outline-offset: 2px; border-radius: 3px; }
+
+  /* Titelbild */
+  .titel {
+    position: relative; background: var(--nacht); color: var(--nacht-text); overflow: hidden;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 72px 56px;
+  }
+  .titel::before {
+    content: ""; position: absolute; inset: 0; background-image: var(--titelbild); background-size: cover; background-position: center 40%;
+    opacity: .55;
+  }
+  .titel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, #080b1155 0%, #080b11cc 62%, #080b11 100%); }
+  .titel-innen { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; display: grid; gap: 18px; }
+  .ueberzeile { font: 500 13px/1.3 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--nacht-akzent); margin: 0; }
+  .titel h1 { font: 600 clamp(38px, 7vw, 76px)/1.02 var(--logo); margin: 0; letter-spacing: .06em; text-wrap: balance; }
+  .titel h1 span { display: block; font: 600 .4em/1.2 var(--display); color: var(--nacht-akzent); letter-spacing: .08em; margin-top: 12px; }
+  .titel p.lead { max-width: 62ch; font-size: 19px; margin: 0; color: #d4e0e8; }
+  .eckdaten { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 8px 0 0; padding: 0; list-style: none; font: 500 14px/1.4 var(--mono); color: #b9c9d4; }
+  .eckdaten b { display: block; font: 600 26px/1.1 var(--display); color: var(--nacht-text); }
+
+  /* Seite */
+  .seite {
+    max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 48px 80px;
+  }
+  @media (max-width: 900px) { .seite { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+  nav.inhalt { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); align-self: start; font-size: 14px; }
+  nav.inhalt h2 { font: 500 12px/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--tinte-2); margin: 0 0 10px; }
+  nav.inhalt ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; counter-reset: k; }
+  nav.inhalt li { counter-increment: k; }
+  nav.inhalt a { color: var(--tinte-2); text-decoration: none; display: grid; grid-template-columns: 26px 1fr; }
+  nav.inhalt a::before { content: counter(k, decimal-leading-zero); font: 500 12px/1.9 var(--mono); color: var(--akzent); }
+  nav.inhalt a:hover { color: var(--tinte); }
+  @media (max-width: 900px) {
+    nav.inhalt { position: static; background: var(--flaeche); border: 1px solid var(--linie); border-radius: 10px; padding: 14px 16px; }
+    nav.inhalt ol { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  }
+
+  article { min-width: 0; display: grid; gap: 72px; }
+  section { display: grid; gap: 18px; scroll-margin-top: 20px; }
+  section > * { margin: 0; }
+  h2 { font: 600 clamp(26px, 3.4vw, 36px)/1.15 var(--display); margin: 0; text-wrap: balance; }
+  h2 .zeit { display: block; font: 500 13px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--akzent); margin-bottom: 8px; }
+  h3 { font: 600 20px/1.3 var(--display); margin: 8px 0 0; text-wrap: balance; }
+  p, li { max-width: 68ch; }
+  ul.punkte { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+
+  /* Prompt-Karten */
+  figure.prompt { margin: 0; background: var(--flaeche); border: 1px solid var(--linie); border-left: 3px solid var(--akzent); border-radius: 4px 12px 12px 4px; padding: 18px 20px; max-width: 72ch; }
+  figure.prompt figcaption { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; font: 500 12.5px/1.4 var(--mono); color: var(--tinte-2); margin-bottom: 8px; }
+  figure.prompt figcaption .wer { color: var(--akzent); letter-spacing: .06em; text-transform: uppercase; }
+  figure.prompt blockquote { margin: 0; font-size: 16px; white-space: pre-line; }
+  figure.prompt.antwort { background: var(--flaeche-2); border-left-style: dashed; }
+  figure.prompt.antwort figcaption .wer { color: var(--tinte-2); }
+
+  /* Bilder */
+  figure.bild { margin: 0; display: grid; gap: 8px; }
+  figure.bild img { border-radius: 10px; border: 1px solid var(--linie); width: 100%; height: auto; background: var(--flaeche-2); }
+  figure.bild figcaption, .paar figcaption { font-size: 14px; color: var(--tinte-2); max-width: 72ch; }
+  figure.hoch img { width: auto; max-width: min(100%, 340px); }
+  .paar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
+  .paar > figure { margin: 0; display: grid; gap: 6px; align-content: start; }
+  .paar img { border-radius: 10px; border: 1px solid var(--linie); width: 100%; height: auto; }
+  .paar .marke { font: 500 12px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--akzent); }
+  @media (max-width: 640px) { .paar { grid-template-columns: minmax(0, 1fr); } }
+
+  /* Team */
+  .team { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .person { background: var(--flaeche); border: 1px solid var(--linie); border-radius: 12px; padding: 18px; display: grid; gap: 10px; align-content: start; }
+  .person header { display: grid; grid-template-columns: 72px 1fr; gap: 14px; align-items: center; }
+  .person img { width: 72px; height: 72px; image-rendering: pixelated; border-radius: 8px; border: 2px solid var(--akzent); }
+  .person .platzhalter { width: 72px; height: 72px; border-radius: 8px; border: 2px solid var(--akzent); display: grid; place-items: center; font-size: 34px; background: var(--flaeche-2); }
+  .person h3 { margin: 0; font: 600 18px/1.25 var(--display); }
+  .person .rolle { font: 500 12px/1.35 var(--mono); color: var(--tinte-2); letter-spacing: .04em; }
+  .person ul { margin: 0; padding-left: 1.1em; font-size: 15px; display: grid; gap: 4px; }
+
+  /* Zeitstrahl */
+  ol.zeitstrahl { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-left: 2px solid var(--linie); }
+  ol.zeitstrahl li { position: relative; padding: 0 0 22px 22px; max-width: none; }
+  ol.zeitstrahl li::before { content: ""; position: absolute; left: -7px; top: 7px; width: 12px; height: 12px; border-radius: 2px; transform: rotate(45deg); background: var(--bg); border: 2px solid var(--akzent); }
+  ol.zeitstrahl li.gross::before { background: var(--akzent); }
+  ol.zeitstrahl time { font: 500 13px/1.5 var(--mono); color: var(--akzent); display: block; }
+  ol.zeitstrahl b { display: block; }
+  ol.zeitstrahl span { color: var(--tinte-2); font-size: 15px; display: block; max-width: 68ch; }
+
+  /* Welten */
+  .welten { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .welt { background: var(--flaeche); border: 1px solid var(--linie); border-radius: 12px; padding: 14px 16px; display: grid; gap: 4px; align-content: start; font-size: 15px; }
+  .welt b { font: 600 17px/1.3 var(--display); }
+  .welt .kuerzel { font: 600 12px/1.3 var(--mono); color: var(--akzent); letter-spacing: .08em; text-transform: uppercase; }
+
+  /* Grenzen */
+  .grenzen { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .grenze { background: var(--flaeche); border: 1px solid var(--linie); border-radius: 12px; padding: 16px 18px; display: grid; gap: 6px; align-content: start; }
+  .grenze h3 { margin: 0; font-size: 17px; }
+  .grenze p { font-size: 15px; color: var(--tinte-2); }
+  .grenze .loesung { color: var(--tinte); }
+  .grenze .loesung::before { content: "Lösung im Spiel: "; font-weight: 700; color: var(--akzent); }
+
+  .zahlen { width: 100%; max-width: 520px; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+  .zahlen th, .zahlen td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--linie); }
+  .zahlen td:last-child, .zahlen th:last-child { text-align: right; }
+  .zahlen tfoot td { font-weight: 700; border-bottom: 0; }
+  .tabelle { overflow-x: auto; }
+  .hinweis { background: var(--akzent-weich); border-radius: 10px; padding: 14px 18px; font-size: 15.5px; max-width: 72ch; }
+  footer.ende { border-top: 1px solid var(--linie); padding-top: 24px; font-size: 14.5px; color: var(--tinte-2); display: grid; gap: 8px; }
+  code { font: 14px var(--mono); background: var(--flaeche-2); padding: 1px 5px; border-radius: 4px; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+</head>
+<body>
+<header class="titel" style="--titelbild: url('bilder/orthogon_sonne.jpg')">
+  <div class="titel-innen">
+    <p class="ueberzeile">Ein Lernspiel für den Deutschunterricht · Making-of</p>
+    <h1>Orthos <span>Wie das Spiel entstanden ist</span></h1>
+    <p class="lead">In sechs Tagen ist aus dem DSD-Rollenspiel <i>Eldoria</i> ein zweites Spiel geworden: ein Science-Fiction-Abenteuer, in dem Schülerinnen und Schüler auf dem Weg zum Fachabitur Rechtschreibung, Grammatik, Zeichensetzung und Satzbau üben. Programmiert hat es Claude Code, eine KI. Die Idee, die Welten und die fachliche Prüfung kamen von einer Lehrkraft. Hier steht, wie das ablief, was schnell ging und wo es Grenzen gibt.</p>
+    <ul class="eckdaten" aria-label="Eckdaten">
+      <li><b>6 Tage</b>7. bis 12. Dezember 2026</li>
+      <li><b>30</b>Commits im Repository</li>
+      <li><b>194</b>selbst geschriebene Aufgaben</li>
+      <li><b>45</b>Regelkarten</li>
+      <li><b>5 Orte</b>Station, 3 Welten, Mond Echo</li>
+    </ul>
+  </div>
+</header>
+
+<div class="seite">
+  <nav class="inhalt" aria-label="Inhalt">
+    <h2>Inhalt</h2>
+    <ol>
+      <li><a href="#team">Wer was gemacht hat</a></li>
+      <li><a href="#anfang">Ein Spin-off von Eldoria</a></li>
+      <li><a href="#katalog">Der Fehlerkatalog</a></li>
+      <li><a href="#arbeitsweise">Wie gearbeitet wurde</a></li>
+      <li><a href="#meilensteine">Meilensteine</a></li>
+      <li><a href="#welten">Drei Welten und ein Mond</a></li>
+      <li><a href="#median">MEDIAN: ein bisschen KI-Kritik</a></li>
+      <li><a href="#aufgaben">Neue Aufgabentypen</a></li>
+      <li><a href="#klang">Klang</a></li>
+      <li><a href="#nachsteuern">Durchspielen und nachsteuern</a></li>
+      <li><a href="#grafik">Wasser und Licht</a></li>
+      <li><a href="#lernende">Für Lernende gebaut</a></li>
+      <li><a href="#grenzen">Grenzen und Abstriche</a></li>
+      <li><a href="#fazit">Was wir mitnehmen</a></li>
+    </ol>
+  </nav>
+
+  <article>
+    <!-- Team -->
+    <section id="team">
+      <h2><span class="zeit">Die Beteiligten</span>Wer was gemacht hat</h2>
+      <p>Bei <i>Orthos</i> war die Arbeitsteilung dieselbe wie bei <i>Eldoria</i>: Ein Mensch entscheidet, was das Spiel sein soll, und spielt es immer wieder durch. Claude Code baut, testet und macht Vorschläge. Neu war, dass die fachliche Prüfung diesmal ganz bei der Lehrkraft lag. Bei einem Spiel über sprachliche Richtigkeit muss jeder Beispielsatz stimmen.</p>
+      <div class="team">
+        <div class="person">
+          <header><img src="bilder/avatar_batzke.png" alt="Pixel-Avatar von Alexander Batzke"><div><h3>Alexander Batzke</h3><div class="rolle">Idee, Game Direction und fachliche Leitung</div></div></header>
+          <ul>
+            <li>hatte die Idee für das Spin-off und hat das Science-Fiction-Setting gewählt</li>
+            <li>hat die Welten entworfen: Asteroiden in Form von Satzzeichen, einen Tempel aus rechten Winkeln und einen lebenden Planeten</li>
+            <li>hat die vier Laufbahnen der Crew und den Endgegner als „kybernetische Lebensform“ vorgegeben</li>
+            <li>hat eigene Arbeitsblätter als Grundlage bereitgestellt und jede Welt fachlich geprüft</li>
+            <li>hat die Musik auf OpenGameArt.org ausgesucht und die Lizenzen geklärt</li>
+            <li>hat rund 25 Aufträge an Claude Code formuliert, die meisten nach dem eigenen Durchspielen</li>
+          </ul>
+        </div>
+        <div class="person">
+          <header><img src="bilder/avatar_claude.png" alt="Das Claude-Logo als Pixelbild"><div><h3>Claude Code</h3><div class="rolle">Programmierung, Grafik, Questdesign, Texte</div></div></header>
+          <ul>
+            <li>hat das Grundgerüst aus <i>Eldoria</i> übernommen und umgebaut, im Browser mit Three.js</li>
+            <li>hat die fünf Orte, alle Figuren, Bossgegner und Pixel-Porträts per Programm gebaut</li>
+            <li>hat aus dem Unterrichtsmaterial den Fehlerkatalog gemacht und alle Aufgaben und Regelkarten selbst geschrieben</li>
+            <li>hat drei neue Aufgabentypen programmiert: Satzzeichen setzen, Diktat und Umschalten</li>
+            <li>hat die Soundeffekte im Browser erzeugt und jede Änderung automatisch getestet</li>
+          </ul>
+        </div>
+        <div class="person">
+          <header><div class="platzhalter" aria-hidden="true">🎵</div><div><h3>Musik</h3><div class="rolle">OpenGameArt.org, CC0</div></div></header>
+          <ul>
+            <li>cynicmusic, Tozan, Centurion_of_war, yd, Brandon Morris, Nikke, Ville Nousiainen (mutkanto), Adiutorium, celestialghost8 und Spring Spring (Julie Damsgaard)</li>
+            <li>alle Stücke frei verwendbar; Claude Code hat Lautstärken angeglichen und die Stationsmusik aus einer MIDI-Datei in MP3 umgewandelt</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Anfang -->
+    <section id="anfang">
+      <h2><span class="zeit">7. Dezember</span>Ein Spin-off von Eldoria</h2>
+      <p>Drei Wochen nach dem Start von <i>Eldoria</i> lief das DSD-Spiel stabil im Unterricht. An einem Sonntagmittag kam die Frage, ob sich das Gerüst noch für etwas anderes eignet:</p>
+      <figure class="prompt">
+        <figcaption><span class="wer">Herr Batzke</span><time datetime="2026-12-07T12:02">7.12.2026, 12:02</time></figcaption>
+        <blockquote>Ich würde gerne auf der Basis dieses Spiels ein Spin-off für den normalen Deutschunterricht entwickeln. Das grafische und mechanische Grundgerüst kann so bleiben, nur die Aufgaben würden sich verändern. […] Dies soll also nicht für die Deutsch als Zweitsprache Schülerinnen und Schüler, sondern für die „normalen“ Schülerinnen und Schüler sein, die Fachabitur oder Abitur machen und leider große Probleme mit der sprachlichen Richtigkeit haben. Klassische Übungen scheinen nicht mehr zu wirken, eine Gamifizierung könnte helfen.</blockquote>
+      </figure>
+      <p>Claude Code schlug vor, ein eigenes Repository anzulegen statt eines zweiten Modus in <i>Eldoria</i>, und die Aufgaben nicht nach Prüfungsteilen, sondern nach den Korrekturzeichen zu ordnen, die Lernende aus ihren Klausuren kennen: R, Gr, Z und Sb. Eigentlich war nur von neuen Aufgaben die Rede. Doch eine Viertelstunde später stand fest, dass auch die Welt neu wird:</p>
+      <figure class="prompt">
+        <figcaption><span class="wer">Herr Batzke</span><time datetime="2026-12-07T12:15">7.12.2026, 12:15</time></figcaption>
+        <blockquote>Weißt du was, wir machen wirklich eine neue Welt. Dadurch lerne ich auch immer noch mehr dazu, was mit Claude Code möglich ist. Ich würde gerne diesmal das ganze in ein Science-Fiction Szenario übertragen. Statt verschiedener Fantasy-Mittelalter-Reiche gibt es nun eine Raumbasis, verschiedene Planeten und Raumschiffe. […]</blockquote>
+      </figure>
+      <p>Für den Namen machte Claude Code fünf Vorschläge. Sein eigener Favorit war <i>Klartext</i>: Ein kosmisches Rauschen verstümmelt alle Funksprüche, und die Crew bringt sie wieder in Klartext. Gewählt wurde ein anderer:</p>
+      <figure class="prompt">
+        <figcaption><span class="wer">Herr Batzke</span><time datetime="2026-12-07T12:17">7.12.2026, 12:17</time></figcaption>
+        <blockquote>Ich finde Orthos super, weil es Sci-Fi klingt. Ich lege das Repo an.</blockquote>
+      </figure>
+      <p><i>Orthos</i> kommt vom griechischen Wort für „richtig, gerade“, das auch in „Orthografie“ steckt. Die Idee mit dem Rauschen blieb und wurde zur Geschichte: Im Orthos-System kommt nur eine fehlerfreie Nachricht sicher an. Jede Aufgabe ist eine Reparatur, ob Funkspruch, Logbuch oder Navigationsanweisung. Zwanzig Minuten nach der Namenswahl war das Grundgerüst kopiert. Figuren, Kampf, Spielstand, Sprungcodes und Grafikstufen funktionierten vom ersten Moment an.</p>
+      <div class="paar">
+        <figure><span class="marke">Vorher</span><img src="bilder/eldoria.jpg" alt="Eldoria: eine Heldin im Fantasy-Dorf" loading="lazy"><figcaption><i>Eldoria</i>, das DSD-Rollenspiel</figcaption></figure>
+        <figure><span class="marke">Nachher</span><img src="bilder/start.jpg" alt="Der Startbildschirm von Orthos" loading="lazy"><figcaption><i>Orthos</i>, gleiches Gerüst, neue Welt</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- Fehlerkatalog -->
+    <section id="katalog">
+      <h2><span class="zeit">7. Dezember</span>Der Fehlerkatalog als Grundlage</h2>
+      <p>Was bei <i>Eldoria</i> die offiziellen Prüfungsunterlagen waren, ist bei <i>Orthos</i> ein Fehlerkatalog. Am Nachmittag kam das Material:</p>
+      <figure class="prompt">
+        <figcaption><span class="wer">Herr Batzke</span><time datetime="2026-12-07T14:28">7.12.2026, 14:28</time></figcaption>
+        <blockquote>Hier ist das Übungsmaterial. Ich habe eigenes und fremdes markiert.</blockquote>
+      </figure>
+      <p>Darunter waren eigene Arbeitsblätter zu den Kommaregeln, zu Adverbialsätzen und ein „Rad der Gelenkwörter“, dazu gescannte Übungsblätter aus Verlagsmaterial. Claude Code hat daraus <code>docs/fehlerkatalog.md</code> geschrieben: Jede Fehlerart bekommt eine Kennung (zum Beispiel <b>Z7</b> für das Komma bei Infinitivgruppen), eine Regel in einem Satz, eine Probe, typische Fehler und ein eigenes Beispiel. Seitdem gilt: Vor jeder neuen Aufgabe wird dieser Katalog gelesen, und jede Aufgabe nennt ihre Regel.</p>
+      <p class="hinweis"><b>Urheberrecht:</b> Aus dem fremden Material ist kein einziger Satz ins Spiel gelangt. Übernommen wurden nur Fehlertypen und Aufgabenformen. Alle Sätze hat Claude Code neu geschrieben, passend zur Geschichte und mit Wörtern aus Ausbildung und Beruf. Die Scans selbst liegen nicht im Repository, das öffentlich ist.</p>
+      <p>Aus dem Katalog wurden die <b>Regelkarten</b>: Wer einen Fehler macht, sieht unter der Rückmeldung die passende Regel mit Probe und Beispiel. Das soll verhindern, dass man sich durch Raten bis zur Lösung klickt.</p>
+      <figure class="bild">
+        <img src="bilder/regelkarte.jpg" alt="Eine Auswahlaufgabe mit falscher Antwort und darunter die Regelkarte Z7 zur Infinitivgruppe" loading="lazy">
+        <figcaption>Nach einem Fehler erscheint die Regelkarte, hier Z7: das Komma vor „um … zu“</figcaption>
+      </figure>
+    </section>
+
+    <!-- Arbeitsweise -->
+    <section id="arbeitsweise">
+      <h2><span class="zeit">Der Prozess</span>Wie gearbeitet wurde</h2>
+      <p>Der Ablauf war derselbe wie bei <i>Eldoria</i>: Idee oder Beobachtung, bei großen Dingen erst ein Konzept, dann eine Entscheidung, dann Bau, automatischer Test und Veröffentlichung. Danach wird gespielt. Zwei Dinge waren anders.</p>
+      <h3>Im selben Chat bleiben</h3>
+      <figure class="prompt">
+        <figcaption><span class="wer">Herr Batzke</span><time datetime="2026-12-07T14:44">7.12.2026, 14:44</time></figcaption>
+        <blockquote>Bleiben wir für die Entwicklung in diesem Chat? Ich fände das sinnvoll wegen Rückbezügen auf Eldoria.</blockquote>
+      </figure>
+      <p>Beide Spiele wurden deshalb in einer einzigen Sitzung weiterentwickelt. Das hatte Vorteile: Verbesserungen ließen sich direkt übertragen, etwa die Leistungsoptimierungen, und Claude Code wusste, was in <i>Eldoria</i> schon gut funktioniert hatte. Es gab aber auch eine kleine Verwechslung. Claude Code nannte die geheime Liste der Sprungcodes „Klartext“, also die unverschlüsselte Fassung. Das führte zu einer berechtigten Rückfrage:</p>
+      <figure class="prompt">
+        <figcaption><span class="wer">Herr Batzke</span><time datetime="2026-12-09T08:48">9.12.2026, 08:48</time></figcaption>
+        <blockquote>Wieso heißt das denn jetzt Klartext? Wir hatten uns doch auf Orthos geeinigt.</blockquote>
+      </figure>
+      <h3>Lange Aufträge, große Schritte</h3>
+      <p>Weil das Gerüst schon stand, konnten die Aufträge größer werden. Der längste kam am zweiten Tag, mit fünf Wünschen auf einmal: Dashboard ohne Passwort, die Rechtschreibwelt, Nebenquests auf der Station, ein Intro und ein Endgegner.</p>
+      <figure class="prompt">
+        <figcaption><span class="wer">Herr Batzke</span><time datetime="2026-12-08T12:48">8.12.2026, 12:48</time></figcaption>
+        <blockquote>Grundsätzlich soll dieses Spiel komplett ohne Lehrerinteraktion auskommen. Wenn sie es nicht nutzen, sind sie selber Schuld (Konditionalsatz ;-)). […] Ich würde als nächstes mit dem Planeten der Rechtschreibung weitermachen: „Orthogon“. Ein Planet mit einem antiken Tempel, wo alles aus rechten Winkeln besteht (wegen Orthographie und orthogonal). Klingt erstmal einfach umzusetzen, aber bestimmt kannst du da noch kreativ werden. […] Wir brauchen auch noch einen Endboss wie Morgrath. Vielleicht eine Art Kybernetische Lebensform, die das Rauschen erzeugt. Gleich noch so eine kleine KI-Kritik, was von dir aus mega meta wäre.
+Puh. Das war viel. Stream of consciousness.
+Um es mit Captain Picards Worten zu sagen: Engage!</blockquote>
+      </figure>
+      <p>Claude Code teilte den Auftrag in Etappen und arbeitete sie nacheinander ab: Lernstand und Dashboard, Orthogon mit allen Quests und Endgegner, das Sprachlabor mit sechs Nebenquests, ein Intro über alle Welten und das Finale auf dem Mond Echo. Nach knapp anderthalb Stunden war alles gebaut und getestet.</p>
+    </section>
+
+    <!-- Meilensteine -->
+    <section id="meilensteine">
+      <h2><span class="zeit">Chronik</span>Meilensteine</h2>
+      <ol class="zeitstrahl">
+        <li class="gross"><time>7. Dezember, mittags</time><b>Idee, Name, Grundgerüst</b><span>Spin-off beschlossen, Science-Fiction gewählt, <i>Orthos</i> getauft, <i>Eldoria</i> als Gerüst kopiert, Fehlerkatalog aus dem Unterrichtsmaterial</span></li>
+        <li><time>7. Dezember, abends</time><b>Crew und Kolonios-Gürtel</b><span>Vier Laufbahnen mit Uniformen und Alien-Merkmalen, Dienstgrade statt Heldenstufen, die Aufgabentypen Satzzeichen und Diktat, die Zeichensetzungswelt mit Quests, Gegnern und dem Rauschkern, Sprungcodes</span></li>
+        <li class="gross"><time>8. Dezember, mittags</time><b>Orthogon, Sprachlabor, Intro, Finale</b><span>Lernstand im Spiel und Dashboard ohne Passwort; der Tempel der Rechtschreibung mit Obliquus; sechs Nebenquests zum Sprachsystem; ein Kameraflug als Intro; der Mond Echo mit MEDIAN</span></li>
+        <li><time>8. Dezember, abends</time><b>Organon</b><span>Der lebende Planet der Grammatik, mit Satzbau und Bezug in eigenen Zonen und dem Parasiten Malformis</span></li>
+        <li><time>9. Dezember</time><b>Klang</b><span>Soundeffekte im Raumschiff-Stil, Hintergrundmusik für jeden Ort, erste Notizen aus dem Durchspielen</span></li>
+        <li><time>11. Dezember</time><b>Zweite Testrunde</b><span>QR-Code für Handys; drei neue Nebenquests; schwerere Umschalt-Aufgaben; bewegtes Wasser, Lichtstrahlen und Linsenreflexe; Sieges-Jingles</span></li>
+        <li class="gross"><time>12. Dezember</time><b>Eigene Tastatur und Making-of</b><span>Eine Bildschirmtastatur ohne Wortvorschläge für Handy und Tablet</span></li>
+      </ol>
+    </section>
+
+    <!-- Welten -->
+    <section id="welten">
+      <h2><span class="zeit">7. und 8. Dezember</span>Drei Welten und ein Mond</h2>
+      <p>Jede Welt steht für einen Fehlerbereich, und jede hat ein Bild, das zum Thema passt. Die Bilder kamen alle von Herrn Batzke, oft schon mit Details zur Gestaltung.</p>
+      <div class="welten">
+        <div class="welt"><span class="kuerzel">Z · Zeichensetzung</span><b>Kolonios-Gürtel</b>Asteroiden in Form von Satzzeichen, verbunden durch Laserbrücken</div>
+        <div class="welt"><span class="kuerzel">R · Rechtschreibung</span><b>Orthogon</b>ein Tempel, in dem alles aus rechten Winkeln besteht</div>
+        <div class="welt"><span class="kuerzel">Gr und Sb · Grammatik, Satzbau</span><b>Organon</b>ein lebender Planet mit Knochen, Muskeln und Nerven</div>
+        <div class="welt"><span class="kuerzel">Alle Bereiche</span><b>Mond Echo</b>ein altes Funkarchiv, darin MEDIAN</div>
+      </div>
+      <h3>Kolonios-Gürtel</h3>
+      <figure class="prompt">
+        <figcaption><span class="wer">Herr Batzke</span><time datetime="2026-12-07T19:05">7.12.2026, 19:05</time></figcaption>
+        <blockquote>Die Zeichensetzungswelt ist der Kolonios Gürtel. Ein Asteroidengürtel wie die Ringe des Saturns. Die schwebenden Inseln aus Lythara sind also wieder da. Die Asteroiden haben die Form verschiedener Satzzeichen. Im Hintergrund schweben diese Felsformationen. Vor einem Gasriesen. […]
+Die Klasse ist vom Niveau her eine Fachabitur-Klasse 13 in Nordrhein-Westfalen. Das bedeutet für das ganze Spiel auch, dass der Ton etwas erwachsener sein kann und die Texte komplizierter bzw. komplexer sein dürfen.</blockquote>
+      </figure>
+      <p>Im selben Auftrag standen die vier Laufbahnen der Crew, mit einer Waffe für die kleinen Gegner: Wissenschaft mit Laser-Skalpell, Technik mit Energieball, Taktik mit Laserpistole und Kommunikation mit Schockwelle. Haut- und Haarfarbe sind frei wählbar, „gibt ja schließlich auch Aliens“. Aus den Heldenstufen wurden Dienstgrade, vom Neuzugang bis zum Kommandanten.</p>
+      <div class="paar">
+        <figure><img src="bilder/kolonios.jpg" alt="Der Kolonios-Gürtel: begehbare Asteroiden vor einem Gasriesen, verbunden durch Laserbrücken" loading="lazy"><figcaption>Vom Punkt über das Komma bis zum Ausrufezeichen</figcaption></figure>
+        <figure><img src="bilder/rauschkern.jpg" alt="Der Rauschkern, eine schwebende Maschine mit Ringen, auf dem Ausrufezeichen-Asteroiden" loading="lazy"><figcaption>Der Rauschkern, Endgegner der Zeichensetzung</figcaption></figure>
+      </div>
+      <h3>Orthogon</h3>
+      <p>„Klingt erstmal einfach umzusetzen“, stand im Auftrag. Rechte Winkel allein wären langweilig gewesen. Claude Code baute deshalb Terrassen in kräftigen Farben, Mäanderbänder und Säulen. Dazu kommen Bauteile, die das Rauschen schief gestellt hat und die sich aufrichten, sobald eine Quest gelöst ist. Der Endgegner Obliquus ist ein Wesen aus bunten Würfeln, von denen keiner gerade steht.</p>
+      <div class="paar">
+        <figure><img src="bilder/orthogon.jpg" alt="Orthogon: Tempelterrassen in kräftigen Farben" loading="lazy"><figcaption>Orthogon, der Tempel der rechten Winkel</figcaption></figure>
+        <figure><img src="bilder/obliquus.jpg" alt="Der Endgegner Obliquus aus schiefen bunten Würfeln" loading="lazy"><figcaption>Obliquus, der Endgegner der Rechtschreibung</figcaption></figure>
+      </div>
+      <h3>Organon</h3>
+      <figure class="prompt">
+        <figcaption><span class="wer">Herr Batzke</span><time datetime="2026-12-08T18:05">8.12.2026, 18:05</time></figcaption>
+        <blockquote>Kommen wir zur Grammatikwelt:
+Sie ist organisch. Ein lebender Organismus mit Adern, pulsierenden Organen, Muskeln und Knochen. Weil die Grammatik sozusagen das Grundgerüst des Sprachsystems ist. Wir nennen die Welt dann auch Organon (griechisch für Werkzeug). Hier geht es vor allem um Konjugation und Deklination.
+Ich weiß nicht genau, ob wir noch eine eigene Welt für Satzbau brauchen oder diese Fehler sowie Bezugsfehler hier auch einbauen wollen, was meinst du?</blockquote>
+      </figure>
+      <p>Claude Code riet von einer eigenen Satzbau-Welt ab. Ein Organismus funktioniert nur, wenn alles zusammenhängt, und Kongruenz, Bezug und Verbstellung sind im Text oft ein und derselbe Fehler. Der Vorschlag: Zonen für Knochen (Deklination), Muskeln (Konjugation), Nerven (Kongruenz und Bezug) und die Wirbelsäule (Satzbau), am Herz ein Parasit, der falsche Formen wuchern lässt. Die Antwort kam nach fünf Minuten: „Mach es genau so! Tolle Ideen!“</p>
+      <div class="paar">
+        <figure><img src="bilder/organon.jpg" alt="Organon: Muskelstränge und leuchtende Adern" loading="lazy"><figcaption>Organon, die Muskelstränge</figcaption></figure>
+        <figure><img src="bilder/malformis.jpg" alt="Der Parasit Malformis am Herz von Organon" loading="lazy"><figcaption>Malformis, der Parasit am Herz</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- MEDIAN -->
+    <section id="median">
+      <h2><span class="zeit">8. Dezember</span>MEDIAN: ein bisschen KI-Kritik</h2>
+      <p>Der Wunsch war eine „kybernetische Lebensform, die das Rauschen erzeugt“, und dazu „eine kleine KI-Kritik, was von dir aus mega meta wäre“. Claude Code entwarf MEDIAN: eine Maschine im alten Funkarchiv auf dem Mond Echo, die aus allen gespeicherten Funksprüchen gelernt hat. Sie glättet jeden Text zur <i>wahrscheinlichsten</i> Fassung, und dazu gehören auch die häufigsten Fehler. „Wegen dem“ kommt öfter vor als „wegen des“, also ist es für MEDIAN richtig.</p>
+      <p>Das Finale zeigt damit nebenbei, warum „klingt richtig“ und „ist richtig“ nicht dasselbe sind und warum man Werkzeuge nur sinnvoll nutzen kann, wenn man die Regeln selbst kennt. Auf vier Ebenen des Archivs kämpft man gegen je eine Instanz von MEDIAN, eine für jeden Fehlerbereich, bevor es in den Kern geht.</p>
+      <figure class="prompt">
+        <figcaption><span class="wer">Herr Batzke</span><time datetime="2026-12-08T18:05">8.12.2026, 18:05</time></figcaption>
+        <blockquote>Richtig klasse. Vor allem die Idee mit Echo und MEDIAN!</blockquote>
+      </figure>
+      <div class="paar">
+        <figure><img src="bilder/echo.jpg" alt="Der Mond Echo mit dem Krater und dem alten Funkarchiv" loading="lazy"><figcaption>Der Mond Echo</figcaption></figure>
+        <figure><img src="bilder/median.jpg" alt="MEDIAN im Kern des Funkarchivs" loading="lazy"><figcaption>MEDIAN im Kern des Archivs</figcaption></figure>
+      </div>
+      <div class="paar">
+        <figure><img src="bilder/intro_1.jpg" alt="Die erste Tafel des Intros" loading="lazy"><figcaption>Das Intro erzählt die Geschichte in Tafeln …</figcaption></figure>
+        <figure><img src="bilder/intro_2.jpg" alt="Eine spätere Tafel des Intros mit Kameraflug" loading="lazy"><figcaption>… und fliegt dabei über alle Welten</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- Aufgaben -->
+    <section id="aufgaben">
+      <h2><span class="zeit">Das Herzstück</span>Neue Aufgabentypen</h2>
+      <p>Die Aufgabentypen aus <i>Eldoria</i> waren für das Verstehen gedacht. Für sprachliche Richtigkeit brauchte es Aufgaben, in denen man selbst korrigiert. Drei Typen sind neu:</p>
+      <ul class="punkte">
+        <li><b>Satzzeichen setzen:</b> Man tippt zwischen die Wörter und setzt Kommas, Punkte, Doppelpunkte oder Anführungszeichen. Jede Lücke kennt ihre eigene Regel. Wo ein Komma nur erlaubt ist, zählt beides.</li>
+        <li><b>Diktat:</b> Der Browser liest einen Text vor, ganz oder Satz für Satz. Die Auswertung zeigt fehlende, überflüssige und falsche Zeichen wie bei einer Korrektur.</li>
+        <li><b>Umschalten:</b> Unterstrichene Wörter lassen sich antippen und durch verschiedene Schreibweisen schalten. Nicht jedes Wort ist falsch.</li>
+      </ul>
+      <div class="paar">
+        <figure><img src="bilder/aufgabe_satzzeichen.jpg" alt="Aufgabe Satzzeichen setzen: ein Schichtbericht ohne Kommas" loading="lazy"><figcaption>Satzzeichen setzen: Okafors Schichtbericht</figcaption></figure>
+        <figure><img src="bilder/aufgabe_diktat.jpg" alt="Aufgabe Diktat mit Knöpfen zum Vorlesen und einem Schreibfeld" loading="lazy"><figcaption>Diktat am Datenterminal</figcaption></figure>
+      </div>
+      <figure class="bild">
+        <img src="bilder/aufgabe_umschalten.jpg" alt="Aufgabe Umschalten: ein Bericht mit unterstrichenen Artikelwörtern" loading="lazy">
+        <figcaption>Umschalten: Wer schreibt hier „ein Bericht“ statt „einen Bericht“?</figcaption>
+      </figure>
+      <div class="tabelle">
+        <table class="zahlen">
+          <caption class="hinweis" style="caption-side: bottom; text-align: left; background: none; padding: 8px 0 0;">Stand 12. Dezember 2026, ohne die Aufgaben der Kämpfe gegen kleine Gegner</caption>
+          <thead><tr><th>Aufgabentyp</th><th>Anzahl</th></tr></thead>
+          <tbody>
+            <tr><td>Auswahl (A/B/C)</td><td>73</td></tr>
+            <tr><td>Richtig/Falsch</td><td>34</td></tr>
+            <tr><td>Lückentext</td><td>25</td></tr>
+            <tr><td>Umschalten</td><td>23</td></tr>
+            <tr><td>Satzzeichen setzen</td><td>16</td></tr>
+            <tr><td>Zuordnen</td><td>13</td></tr>
+            <tr><td>Diktat</td><td>5</td></tr>
+            <tr><td>Sätze ordnen</td><td>5</td></tr>
+          </tbody>
+          <tfoot><tr><td>Zusammen</td><td>194</td></tr></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- Klang -->
+    <section id="klang">
+      <h2><span class="zeit">9. Dezember</span>Klang</h2>
+      <figure class="prompt">
+        <figcaption><span class="wer">Herr Batzke</span><time datetime="2026-12-09T15:58">9.12.2026, 15:58</time></figcaption>
+        <blockquote>Ich hätte sie gerne etwas spaciger. Das Klicken auf die Buttons soll klingen, wie das Bedienen von Computern in einem Science-Fiction Film. Außerdem kannst du gerne noch ein Soundeffekt für Level Up entwerfen, ich habe dazu keinen passenden Sound gefunden.</blockquote>
+      </figure>
+      <p>Die Soundeffekte sind keine Dateien. Der Browser erzeugt sie während des Spiels selbst, aus Schwingungen, die sich gegenseitig verformen. So zirpen die Knöpfe wie eine Raumschiffkonsole, und der Aufstieg im Dienstgrad bekommt einen eigenen Klang. Die Musik hat Herr Batzke auf OpenGameArt.org ausgesucht und in einen Ordner im Repository hochgeladen, mit der Zuordnung im Dateinamen. Claude Code hat Lautstärken angeglichen und jedem Ort sein Stück gegeben.</p>
+      <p>Zwei Hürden gab es: Die Stationsmusik begann mit zwanzig Sekunden Stille, so dass man auf der Station zunächst nichts hörte. Claude Code wandelte sie aus der MIDI-Fassung neu um und kürzte die Stille. Beim zweiten Durchspielen fehlte die Bossmusik in Orthogon. Die wahrscheinliche Ursache: Nach dem Diktat kurz vor dem Boss blieb die Musik gedämpft, weil manche Browser das Ende der Vorlesestimme nicht melden. Seitdem prüft das Spiel selbst, ob die Stimme noch spricht.</p>
+    </section>
+
+    <!-- Nachsteuern -->
+    <section id="nachsteuern">
+      <h2><span class="zeit">9. bis 12. Dezember</span>Durchspielen und nachsteuern</h2>
+      <p>Nach jeder Welt wurde gespielt, und die Notizen kamen gesammelt zurück. Die wichtigste Rückmeldung betraf einen fachlichen Fehler, den Claude Code selbst gemacht hatte:</p>
+      <figure class="prompt">
+        <figcaption><span class="wer">Herr Batzke</span><time datetime="2026-12-09T21:48">9.12.2026, 21:48</time></figcaption>
+        <blockquote>Ich komme gerade aus dem Kolon-Gürtel. Habe alle Aufgaben erledigt und den Boss besiegt. […]
+Seit wann muss denn zwischen die wörtliche Rede und rief kein Komma mehr? Ist das neu? „Wir müssen fort!“, rief Vega. So kenne ich das.</blockquote>
+      </figure>
+      <p>Die Lehrkraft hatte recht. Das Komma nach der wörtlichen Rede steht auch dann, wenn sie mit Ausrufe- oder Fragezeichen endet. Claude Code korrigierte die Aufgabe, die Regelkarte und den Fehlerkatalog. Im selben Durchgang bekamen alle Figuren neue Sätze nach dem Sieg über den Endgegner, damit man spürt, dass man etwas geleistet hat.</p>
+      <p>Die zweite Testrunde brachte eine lange Liste:</p>
+      <figure class="prompt">
+        <figcaption><span class="wer">Herr Batzke</span><time datetime="2026-12-11T20:07">11.12.2026, 20:07</time></figcaption>
+        <blockquote>Den Aufgabentyp, wo man einen Text hat, und die unterstrichenen Wörter durchschalten muss, finde ich etwas leicht. Hier könnten noch mehr falsche Antworten auftauchen, bislang sind es immer nur zwei, also 50:50 Chance. […]
+Ich hätte als Aufgabe gerne dort noch etwas zu Artikeln und ihren Deklinationen. Ein, kein, eines, keines, einem, keinem, einen, keinen.
+Man glaubt nicht, wie häufig man in Klausuren so etwas liest wie: „Der Autor schreibt ein Satz.“ Furchtbar.</blockquote>
+      </figure>
+      <ul class="punkte">
+        <li><b>Schwerere Umschalt-Aufgaben:</b> Fast jedes Wort hat jetzt drei oder vier Formen, alle aus den typischen Fehlern des Katalogs, etwa „ein ungewöhnlichen Riss“, „Trotz den“ oder „riefte“. Die Reihenfolge wird bei jedem Versuch gemischt.</li>
+        <li><b>Drei neue Nebenquests:</b> Sicherheitschefin Ilves im Kolonios-Gürtel (Komma bei Infinitivgruppen), Logistikoffizier Diallo auf der Station (alle Arten von Adverbialsätzen) und Praktikant Olsen in Organon, der Wilk seine Berichte mit „ein Bericht“ abgegeben hat.</li>
+        <li><b>Eine neue Regelkarte</b> für <i>ein</i> und <i>kein</i> mit der Probe „durch der/die/das ersetzen: den Satz → einen Satz“.</li>
+      </ul>
+      <figure class="bild">
+        <img src="bilder/ilves.jpg" alt="Sicherheitschefin Ilves auf dem Schweif des Komma-Asteroiden" loading="lazy">
+        <figcaption>Sicherheitschefin Ilves: Ihre Sicherheitsordnung braucht die Kommas vor „um“, „ohne“ und „statt“</figcaption>
+      </figure>
+    </section>
+
+    <!-- Grafik -->
+    <section id="grafik">
+      <h2><span class="zeit">11. Dezember</span>Wasser und Licht</h2>
+      <p>Zur zweiten Testrunde gehörten auch zwei Grafikwünsche. Als Maßstab diente ein anderes Projekt von Herrn Batzke:</p>
+      <figure class="prompt">
+        <figcaption><span class="wer">Herr Batzke</span><time datetime="2026-12-11T20:07">11.12.2026, 20:07</time></figcaption>
+        <blockquote>Im Flurfunk Spiel hat der Springbrunnen richtige Wellen. (Wassereffekte sind immer ein Indikator für gute Grafik). […]
+Vor allem Lichteffekte bieten sich hier im Sci-Fi Szenario an. Lens-Flair z.B. oder dynamische Lichtstrahlen.</blockquote>
+      </figure>
+      <p>Das Wasser im Brunnenhof von Orthogon ist seitdem ein eigenes kleines Programm für die Grafikkarte: Wellenringe laufen vom Brunnen nach außen, am Grund flackert ein Lichtnetz, die Oberfläche spiegelt den Himmel und glitzert in der Sonne. Dazu kommen fallende Wasserschleier und spritzende Tropfen. Auf der höchsten Grafikstufe werfen die Sonnen von Orthogon und dem Kolonios-Gürtel Lichtstrahlen und Linsenreflexe wie eine Filmkamera. Steht ein Gebäude oder Asteroid davor, verblassen sie.</p>
+      <div class="paar">
+        <figure><img src="bilder/brunnen.jpg" alt="Der Brunnen in Orthogon mit Wellen, Lichtnetz und Wasserschleier" loading="lazy"><figcaption>Der Brunnenhof in Orthogon</figcaption></figure>
+        <figure><img src="bilder/kolonios_sonne.jpg" alt="Die Sonne im Kolonios-Gürtel mit Halo und Lichtstreif" loading="lazy"><figcaption>Linsenreflexe im Kolonios-Gürtel</figcaption></figure>
+      </div>
+      <figure class="prompt">
+        <figcaption><span class="wer">Herr Batzke</span><time datetime="2026-12-12T09:30">12.12.2026, 09:30</time></figcaption>
+        <blockquote>Die Lensflair Effekte sind toll! JJ Abrams wäre stolz.</blockquote>
+      </figure>
+    </section>
+
+    <!-- Für Lernende -->
+    <section id="lernende">
+      <h2><span class="zeit">Ein anderer Einsatz</span>Für Lernende gebaut, nicht für die Lehrkraft</h2>
+      <p><i>Eldoria</i> läuft im Unterricht, mit Lehrerzimmer, Lehrercodes und Abgabe der Spielstände. <i>Orthos</i> ist ein freiwilliges Übungsangebot. Daraus folgten andere Entscheidungen:</p>
+      <ul class="punkte">
+        <li><b>Lernstand im Spiel:</b> Die Taste L zeigt, welche Fehlerbereiche schon sitzen und wo es noch hakt. Das ausführliche Dashboard hat kein Passwort mehr, damit Lernende ihren eigenen Spielstand auswerten können.</li>
+        <li><b>Sprachlabor auf der Station:</b> Wer mehr über das Sprachsystem wissen will, findet Nebenquests zu Wortarten, Satzgliedern, Tempus, Aktiv und Passiv, Modi, indirekter Rede und Adverbialsätzen.</li>
+        <li><b>Mit dem Handy:</b> ein QR-Code führt direkt ins Spiel.</li>
+        <li><b>Keine Hilfe durch die Handytastatur:</b> Beim Spielen auf dem Handy fiel auf, dass die Tastatur Wörter vorschlägt. Bei einem Diktat ist das eine große Hilfe. Weil sich die Vorschläge nicht zuverlässig abschalten lassen, hat <i>Orthos</i> jetzt eine eigene Tastatur, ohne Vorschläge, Autokorrektur und automatische Großschreibung. In <i>Eldoria</i> bleibt die Handytastatur bewusst, denn „es geht ja da in erster Linie ums Deutschlernen und nicht ums richtig Schreiben“.</li>
+      </ul>
+      <div class="paar">
+        <figure><img src="bilder/station.jpg" alt="Das Kommandodeck der Station Orthos mit Kommandantin Vega" loading="lazy"><figcaption>Das Kommandodeck der Station mit Kommandantin Vega</figcaption></figure>
+        <figure class="hoch"><img src="bilder/tastatur.jpg" alt="Ein Diktat auf dem Handy mit der eigenen Bildschirmtastatur" loading="lazy"><figcaption>Die eigene Tastatur auf dem Handy</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- Grenzen -->
+    <section id="grenzen">
+      <h2><span class="zeit">Ehrlich bilanziert</span>Grenzen und Abstriche</h2>
+      <p>Vieles ging schneller als bei <i>Eldoria</i>. Manches bleibt trotzdem schwierig.</p>
+      <div class="grenzen">
+        <div class="grenze"><h3>Die KI macht auch fachliche Fehler</h3><p>Bei der Regel zum Komma nach wörtlicher Rede lag Claude Code falsch, und das in einem Spiel über richtiges Schreiben. Gefunden hat es die Lehrkraft beim Spielen.</p><p class="loesung">Jede Welt wird von einem Menschen durchgespielt und fachlich geprüft. Fehler werden in Aufgabe, Regelkarte und Katalog zugleich behoben.</p></div>
+        <div class="grenze"><h3>Robotische Diktate</h3><p>Die Diktate liest die Sprachausgabe des Browsers vor. Das klingt künstlich, und manche Browser brechen lange Texte ab.</p><p class="loesung">Jeder Satz lässt sich einzeln und langsam abspielen.</p></div>
+        <div class="grenze"><h3>Raten bleibt möglich</h3><p>Bei Auswahlaufgaben kann man mit etwas Glück richtig liegen. Bei den Umschalt-Aufgaben lag die Chance anfangs bei 50:50.</p><p class="loesung">Mehr falsche Formen, gemischte Reihenfolge, Regelkarten nach jedem Fehler und weniger Punkte für spätere Versuche.</p></div>
+        <div class="grenze"><h3>Keine Bewertung freier Texte</h3><p>Selbst geschriebene Texte zu bewerten, hätte einen KI-Dienst mit Anmeldung gebraucht.</p><p class="loesung">Diktate, Satzzeichen und Umschalten prüfen genau, was richtig ist. Freie Texte bleiben dem Unterricht vorbehalten.</p></div>
+        <div class="grenze"><h3>Tests ohne Augen und Ohren</h3><p>Claude Code testet in einem Browser ohne Grafikkarte und Lautsprecher. Dass die Bossmusik fehlte, fiel nur beim Spielen auf.</p><p class="loesung">Automatische Durchläufe für jede Welt, dazu das Durchspielen durch die Lehrkraft.</p></div>
+        <div class="grenze"><h3>Lichteffekte kosten Leistung</h3><p>Lichtstrahlen und Linsenreflexe brauchen eine starke Grafikkarte.</p><p class="loesung">Sie laufen nur auf der Stufe „Hoch“. Schul-PCs mit eingebauter Grafik starten auf „Mittel“; das neue Wasser gibt es auf allen Stufen.</p></div>
+        <div class="grenze"><h3>Lizenzen nicht selbst prüfbar</h3><p>OpenGameArt.org sperrt automatische Abrufe. Claude Code konnte die Lizenzen der Musik nicht selbst nachlesen.</p><p class="loesung">Herr Batzke hat Lizenz und Link jedes Stücks geliefert; sie stehen im Repository und in den Credits.</p></div>
+        <div class="grenze"><h3>Ein Spielstand pro Gerät</h3><p>Der Fortschritt liegt im Browser. Wer das Gerät wechselt, muss ihn mitnehmen.</p><p class="loesung">Speichern als Datei und Laden auf dem anderen Gerät, wie bei <i>Eldoria</i>.</p></div>
+      </div>
+    </section>
+
+    <!-- Fazit -->
+    <section id="fazit">
+      <h2><span class="zeit">Zum Schluss</span>Was wir mitnehmen</h2>
+      <ul class="punkte">
+        <li><b>Ein gutes Gerüst spart Wochen.</b> <i>Eldoria</i> brauchte zwölf Tage, <i>Orthos</i> sechs. Grafik, Kampf, Spielstand und Testwerkzeuge waren schon da; gebaut werden mussten vor allem Inhalte und Welten.</li>
+        <li><b>Die fachliche Grundlage kommt zuerst.</b> Der Fehlerkatalog stand am ersten Tag. Seitdem hat jede Aufgabe eine Regel, und jede Regel eine Probe.</li>
+        <li><b>Ein klares Bild ist der beste Auftrag.</b> „Asteroiden in Form von Satzzeichen“ oder „ein Tempel aus rechten Winkeln“ ergaben in einem Schritt eine ganze Welt.</li>
+        <li><b>Gute Ideen dürfen gemeinsam entstehen.</b> Die Lehrkraft gab den Endgegner als „kybernetische Lebensform“ vor, Claude Code machte daraus MEDIAN. Bei Organon war es umgekehrt: Der Vorschlag kam von Claude Code, die Entscheidung von der Lehrkraft.</li>
+        <li><b>Fachlich prüfen bleibt Menschensache.</b> Eine KI, die Regeln erklärt, kann sich bei einer Regel irren. Gerade in einem Spiel über richtiges Schreiben muss jemand mit Fachwissen jede Welt durchspielen.</li>
+        <li><b>Selbst spielen, am besten auf dem Gerät der Lernenden.</b> Die Wortvorschläge der Handytastatur hätte kein automatischer Test gefunden.</li>
+      </ul>
+      <footer class="ende">
+        <p>Dieses Making-of hat Claude Code auf Wunsch von Herrn Batzke geschrieben, auf Grundlage des Projektverlaufs: der Prompts, der Commits im Repository und der Projektdokumentation. Die zitierten Prompts sind wörtlich übernommen, Auslassungen sind mit […] markiert, Anführungszeichen typografisch gesetzt. Die Uhrzeiten sind deutsche Zeit.</p>
+        <p>Spielen: <a href="https://lxbatz.github.io/orthos/">lxbatz.github.io/orthos</a> · Quellcode: <a href="https://github.com/lxbatz/orthos">github.com/lxbatz/orthos</a> · Das Schwesterprojekt: <a href="https://lxbatz.github.io/dsd_spiel/making-of/">Making-of von <i>Eldoria</i></a></p>
+        <p>Orthos · Idee, Game Direction und fachliche Leitung: Alexander Batzke · Programmierung, Grafik, Questdesign, Texte: Claude Code · Musik: OpenGameArt.org (CC0)</p>
+      </footer>
+    </section>
+  </article>
+</div>
+</body>
+</html>

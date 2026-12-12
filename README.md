@@ -61,3 +61,5 @@ Das technische Grundgerüst stammt aus *Die Chroniken von Eldoria*, einem Rollen
 Idee, Game Direction und fachliche Leitung: Alexander Batzke. Programmierung, Grafik und Texte: Claude Code.
 
 Musik: OpenGameArt.org (CC0), Interpreten und Links in [`Sound/README.md`](Sound/README.md).
+
+Making-of (wie das Spiel entstanden ist, mit Prompts, Meilensteinen und Grenzen): [`making-of/index.html`](making-of/index.html), online unter https://lxbatz.github.io/orthos/making-of/
