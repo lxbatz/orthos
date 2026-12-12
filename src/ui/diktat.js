@@ -16,6 +16,7 @@
 import { el } from "./fenster.js";
 import { satzzeichenZerlegen } from "./satzzeichen.js";
 import { leiser } from "../musik.js";
+import { tastaturAnbinden } from "./tastatur.js";
 import { hoerenStoppen } from "./hoeren.js";
 
 const TOKEN = /\.{3}|…|[\p{L}\p{N}]+(?:[-'’][\p{L}\p{N}]+)*|[^\s\p{L}\p{N}]/gu;
@@ -186,7 +187,8 @@ export function diktat(a) {
   const hinweis = el("div", { class: "fortschritt", hidden: true });
 
   // ----- Eingabe -----
-  const feld = el("textarea", { class: "diktat-feld", rows: Math.min(10, 3 + Math.ceil(wortZahl / 14)), spellcheck: "false", autocomplete: "off", autocapitalize: "sentences", "aria-label": "Dein Diktat" });
+  // Ohne Wortvorschläge, Autokorrektur und automatische Großschreibung (auf Touchgeräten mit eigener Tastatur)
+  const feld = tastaturAnbinden(el("textarea", { class: "diktat-feld", rows: Math.min(10, 3 + Math.ceil(wortZahl / 14)), "aria-label": "Dein Diktat" }));
   const einfuegen = (z) => {
     const s = feld.selectionStart ?? feld.value.length, e = feld.selectionEnd ?? s;
     feld.value = feld.value.slice(0, s) + z + feld.value.slice(e);

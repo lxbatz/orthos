@@ -38,6 +38,7 @@
 //   (z) => ({ typ: "auswahl", frage: `… ${z.held.beruf} …`, … })
 
 import { el, zeigen, knopf, fokus } from "./fenster.js";
+import { tastaturAnbinden } from "./tastatur.js";
 import { mischen, woerterZaehlen } from "../hilfen.js";
 import { hatEffekt, textSpeichern, zustand, questErgebnis } from "../zustand.js";
 import { TEXTE } from "../inhalte/texte.js";
@@ -202,6 +203,7 @@ function luecke(a) {
         size: Math.max(6, loesungen[0].length + 2),
       });
       leiste.merken(feld);
+      tastaturAnbinden(feld);
     }
     felder.push({ feld, loesungen });
     teile.push(feld);
@@ -515,7 +517,7 @@ function freitext(a) {
   const leiste = umlautLeiste();
   const vorlage = typeof a.vorlage === "function" ? a.vorlage(zustand) : a.vorlage;
   const vorher = zustand.texte[a.id]?.text ?? vorlage ?? "";
-  const feld = el("textarea", { class: "freitext", spellcheck: "false", placeholder: "Schreibe hier deinen Text …" });
+  const feld = tastaturAnbinden(el("textarea", { class: "freitext", spellcheck: "false", placeholder: "Schreibe hier deinen Text …" }));
   feld.value = vorher;
   leiste.merken(feld);
   const zaehler = el("div", { class: "wortzahl" });

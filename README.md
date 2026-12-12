@@ -53,6 +53,7 @@ Dann `http://localhost:8000/` im Browser öffnen.
 
 - **Dashboard** (`tools/dashboard.html`, ohne Passwort): wertet Spielstand-Dateien aus – für Lernende allein oder für eine ganze Klasse. Im Spiel zeigt „📊 Lernstand“ (Taste L) eine Kurzfassung.
 - **Lehrercodes** (`tools/lehrercodes.html`): Codes für XP-Belohnungen im Unterricht.
+- **Handy und Tablet:** In Diktaten und Lückentexten erscheint eine eigene Bildschirmtastatur (QWERTZ mit Umlauten und Satzzeichen). Sie macht keine Wortvorschläge, korrigiert nicht automatisch und schreibt Satzanfänge nicht von selbst groß – die Gerätetastatur würde das tun.
 
 ## Herkunft
 

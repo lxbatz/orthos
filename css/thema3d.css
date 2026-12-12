@@ -113,3 +113,31 @@ body.kino #hud, body.kino .kompass, body.kino #joystick, body.kino #aktion-knopf
 .aussehen .wahl.gewaehlt { background: rgba(122, 228, 244, .2); border-color: var(--akzent-text); color: var(--akzent-text); }
 .aussehen .farbfeld { border-color: #fff5; }
 .aussehen .farbfeld.gewaehlt { outline-color: var(--akzent-text); }
+
+/* Eigene Bildschirmtastatur (Handy und Tablet, src/ui/tastatur.js): ohne Wortvorschläge */
+#tastatur {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  background: linear-gradient(rgba(20, 30, 44, .98), rgba(8, 12, 20, .99));
+  border-top: 2px solid var(--rahmen); box-shadow: 0 -6px 24px rgba(0, 0, 0, .5);
+  user-select: none; -webkit-user-select: none; touch-action: manipulation;
+}
+#tastatur[hidden] { display: none; }
+.tt-reihe { display: flex; gap: 4px; justify-content: center; margin: 4px auto; max-width: 720px; }
+.tt-taste {
+  flex: 1 1 0; min-width: 0; height: 44px; padding: 0;
+  font: 600 19px var(--titelschrift); color: var(--hell);
+  background: rgba(255, 255, 255, .09); border: 1px solid rgba(63, 184, 208, .45); border-radius: 5px;
+}
+.tt-taste.tt-funktion { flex: 1.5 1 0; font-size: 14px; color: var(--akzent-text); background: rgba(63, 184, 208, .12); }
+.tt-taste.tt-leer { flex: 5 1 0; font-size: 13px; color: var(--hell-2); }
+.tt-taste.tt-an { background: rgba(122, 228, 244, .35); color: #fff; }
+.tt-taste.tt-fest { background: #7ae4f4; color: #061018; }
+.tt-taste.tt-druck { background: rgba(122, 228, 244, .55); transform: scale(.96); }
+body.mit-tastatur #overlay { bottom: var(--tastatur-hoehe, 220px); }
+body.mit-tastatur #fenster { max-height: calc(100% - 8px); }
+body.mit-tastatur .umlaute { display: none; } /* Umlaute und Zeichen hat die Tastatur selbst */
+@media (max-height: 500px) {
+  .tt-taste { height: 34px; font-size: 16px; }
+  .tt-reihe { margin: 2px auto; gap: 3px; }
+}
