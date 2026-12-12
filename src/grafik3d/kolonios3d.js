@@ -41,6 +41,18 @@ function regolithTextur() {
 }
 
 /** Gasriese: Wolkenbänder in Ocker, Creme und Rostbraun mit einem großen Sturm. */
+/** Wolkenbänder des Gasriesen: helle, unscharfe Streifen auf durchsichtigem Grund. */
+function wolkenbandTextur() {
+  const [c, x] = leinwand(512, 256);
+  x.clearRect(0, 0, 512, 256);
+  for (let k = 0; k < 260; k++) {
+    const y = hash(k, 1, 43) * 256, l = 40 + hash(k, 2, 43) * 200, d = 1 + hash(k, 3, 43) * 4;
+    x.fillStyle = `rgba(${hash(k, 4, 43) > 0.4 ? "255,236,210" : "150,80,50"},${0.12 + hash(k, 5, 43) * 0.25})`;
+    x.fillRect(hash(k, 6, 43) * 512, y, l, d);
+  }
+  return c;
+}
+
 function gasriesenTextur() {
   const [c, x] = leinwand(512, 256);
   const farben = ["#c8915a", "#e8d2a8", "#b0683a", "#d8b07a", "#8a4a2e", "#f0dcb8", "#c07a48", "#a85a36"];
@@ -319,7 +331,17 @@ function himmelBauen(szene, mitte, animationen, qualitaet) {
   brocken.count = k;
   szene.add(brocken);
 
-  animationen.push((t) => { planet.rotation.y = t * 0.004; brocken.rotation.y = Math.sin(t * 0.02) * 0.002; });
+  // Wolkenschicht über dem Gasriesen: dreht sich gegen den Planeten, so sieht man die Bänder ziehen
+  const wolken = new THREE.Mesh(new THREE.SphereGeometry(192.5, 64, 32),
+    new THREE.MeshBasicMaterial({ map: textur(wolkenbandTextur(), { wiederholen: true }), transparent: true, opacity: 0.55, depthWrite: false, fog: false }));
+  wolken.position.copy(planetPos);
+  wolken.rotation.copy(planet.rotation);
+  szene.add(wolken);
+  animationen.push((t) => {
+    planet.rotation.y = t * 0.035;
+    wolken.rotation.y = -t * 0.02;
+    brocken.rotation.y = Math.sin(t * 0.02) * 0.002;
+  });
   return { sonnenRichtung: new THREE.Vector3(520, 220, 360).normalize(), sonnenPos: sonne.position.clone(), planetPos };
 }
 
@@ -341,10 +363,20 @@ function formationenBauen(szene, mitte, animationen, B, T) {
     szene.add(f);
     liste.push(f);
   });
+  // Die Satzzeichen treiben: Sie schweben auf und ab, drehen sich um sich selbst und taumeln leicht
+  const achse = new THREE.Vector3(), dreh = new THREE.Quaternion(), taumel = new THREE.Quaternion();
+  liste.forEach((f, i) => {
+    f.userData.basis = f.quaternion.clone();
+    f.userData.tempo = (0.12 + hash(i, 7, 71) * 0.22) * (i % 2 ? 1 : -1);
+    f.userData.achse = new THREE.Vector3(hash(i, 8, 71) - 0.5, 1, hash(i, 9, 71) - 0.5).normalize();
+  });
   animationen.push((t) => {
     for (const f of liste) {
-      f.position.y = f.userData.y + Math.sin(t * 0.25 + f.userData.p) * 1.2;
-      f.rotation.z = f.userData.rz + Math.sin(t * 0.08 + f.userData.p) * 0.1;
+      const u = f.userData;
+      f.position.y = u.y + Math.sin(t * 0.4 + u.p) * 2.6;
+      dreh.setFromAxisAngle(u.achse, t * u.tempo + u.p);
+      taumel.setFromAxisAngle(achse.set(0, 0, 1), Math.sin(t * 0.3 + u.p) * 0.25);
+      f.quaternion.copy(u.basis).multiply(dreh).multiply(taumel);
     }
   });
 }

@@ -195,10 +195,9 @@ function rasterDekoBauen(szene, animationen) {
         L(KASTEN(), farbe, [cx, h + 1.08, cz], [0, 0, 0], [2.0, 0.08, 0.12]);
         L(KASTEN(), farbe, [cx, h + 1.08, cz], [0, 0, 0], [0.12, 0.08, 2.0]);
       } else if (z === "w") {
-        const r = rampeBei(tx + 1, ty) ?? rampeBei(tx - 1, ty);
-        const oben = bodenHoehe(cx, cz) + 0.9;
-        t.add(KASTEN(), "#242834", [cx, oben / 2 - 3, cz], [0, 0, 0], [1.9, oben + 6, 2.0]);
-        L(KASTEN(), farbeVon(r ? ebeneBei(tx, r.y1 + 1) : eb), [cx, oben + 0.05, cz], [0, 0, 0], [0.4, 0.1, 2.0]);
+        // Unterbau der Rampenwange bis knapp unter die schräge Oberkante (die Wange selbst entsteht unten je Rampe)
+        const unten = Math.min(bodenHoehe(cx, ty * E + 0.01), bodenHoehe(cx, (ty + 1) * E - 0.01));
+        t.add(KASTEN(), "#242834", [cx, (unten - 6) / 2, cz], [0, 0, 0], [1.9, unten + 6, 2.0]);
       } else if (z === "S") {
         server.push([cx, h, cz, farbe, tx * 7 + ty]);
       } else if (z === "K") {
@@ -215,10 +214,16 @@ function rasterDekoBauen(szene, animationen) {
   for (const r of RAMPEN) {
     const x0 = r.x0 * E, x1 = (r.x1 + 1) * E, zN = r.y0 * E, zS = (r.y1 + 1) * E;
     const laenge = Math.hypot(zS - zN, r.hOben - r.hUnten), winkel = Math.atan2(r.hOben - r.hUnten, zS - zN);
-    t.add(KASTEN(), "#2c313e", [(x0 + x1) / 2, (r.hOben + r.hUnten) / 2 - 0.15, (zN + zS) / 2], [winkel, 0, 0], [x1 - x0, 0.3, laenge], { art: "glanz" });
+    t.add(KASTEN(), "#2c313e", [(x0 + x1) / 2, (r.hOben + r.hUnten) / 2 - 0.15, (zN + zS) / 2], [-winkel, 0, 0], [x1 - x0, 0.3, laenge], { art: "glanz" });
     for (let k = 1; k < 8; k++) {
       const a = k / 8;
-      L(KASTEN(), farbeVon(ebeneBei(r.x0, r.y1)), [(x0 + x1) / 2, r.hUnten + (r.hOben - r.hUnten) * a + 0.03, zN + (zS - zN) * a], [winkel, 0, 0], [x1 - x0 - 0.6, 0.02, 0.12]);
+      L(KASTEN(), farbeVon(ebeneBei(r.x0, r.y1)), [(x0 + x1) / 2, r.hUnten + (r.hOben - r.hUnten) * a + 0.03, zN + (zS - zN) * a], [-winkel, 0, 0], [x1 - x0 - 0.6, 0.02, 0.12]);
+    }
+    // Wangen links und rechts: schräge Balken parallel zur Rampe, oben mit Leuchtstreifen
+    for (const wx of [r.x0 - 1, r.x1 + 1]) {
+      const cx = wx * E + E / 2;
+      t.add(KASTEN(), "#242834", [cx, (r.hOben + r.hUnten) / 2 + 0.2, (zN + zS) / 2], [-winkel, 0, 0], [1.9, 1.6, laenge + 0.4]);
+      L(KASTEN(), farbeVon(ebeneBei(r.x0, r.y1 + 1)), [cx, (r.hOben + r.hUnten) / 2 + 1.03, (zN + zS) / 2], [-winkel, 0, 0], [0.4, 0.1, laenge + 0.4]);
     }
     // Unterbau unter der Rampe
     t.add(KASTEN(), "#1a1d26", [(x0 + x1) / 2, (r.hUnten - 6) / 2 - 0.2, (zN + zS) / 2], [0, 0, 0], [x1 - x0 - 0.2, r.hUnten + 6, zS - zN - 0.2]);

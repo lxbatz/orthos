@@ -412,7 +412,8 @@ export class Spiel3D {
     this.laufZiel = null;
     this.kamera.position.set(welt(sx), startY + this.hoehe, welt(sy) + this.abstand);
     ortSetzen(id, spawn);
-    musik(karte.def.musik ?? null);
+    // Musik der Karte: fester Name oder Funktion des Spielstands (z. B. die Station nach dem Finale)
+    musik((typeof karte.def.musik === "function" ? karte.def.musik(zustand) : karte.def.musik) ?? null);
     this.ersteAktualisierung = true;
     this.aktualisieren();
     this.ersteAktualisierung = false;
@@ -461,6 +462,8 @@ export class Spiel3D {
       marker.visible = obj.interaktiv && Boolean(markerWert);
       marker.userData.farbe?.(markerWert === "neben");
     }
+    // Die Karte selbst kann auf den Spielstand reagieren (z. B. Feierstimmung auf der Station)
+    karte.bau.zustandGeaendert?.(zustand, this.ersteAktualisierung);
     if (this.held && this.heldKey !== this.heldSchluessel()) this.heldBauen();
   }
 

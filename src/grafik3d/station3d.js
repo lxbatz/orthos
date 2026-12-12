@@ -59,7 +59,11 @@ function wandTexturen() {
   const [l, lx] = leinwand(128, 256);
   lx.fillStyle = "#000"; lx.fillRect(0, 0, 128, 256);
   lx.fillStyle = "#3ad8ff"; lx.fillRect(0, 154, 128, 6);
-  return { farbe: c, leuchten: l };
+  // Goldene Fassung für die Feier nach dem Finale
+  const [gl, gx] = leinwand(128, 256);
+  gx.fillStyle = "#000"; gx.fillRect(0, 0, 128, 256);
+  gx.fillStyle = "#ffc860"; gx.fillRect(0, 154, 128, 6);
+  return { farbe: c, leuchten: l, gold: gl };
 }
 
 /** Bildschirm einer Konsole: Wellenlinien und Zeilen wie ein Funkprotokoll. */
@@ -116,7 +120,8 @@ export function stationBauen(szene, raster, kontext) {
   szene.fog = new THREE.Fog("#04060c", 60, 420);
 
   // Licht: kühles Grundlicht, eine Hauptlampe mit Schatten, farbige Akzente
-  szene.add(new THREE.HemisphereLight("#a8c8ff", "#202838", 1.2));
+  const himmelLicht = new THREE.HemisphereLight("#a8c8ff", "#202838", 1.2);
+  szene.add(himmelLicht);
   const haupt = new THREE.DirectionalLight("#e8f0ff", 2.0);
   haupt.position.copy(mitte).add(new THREE.Vector3(-14, 30, 18));
   haupt.target.position.copy(mitte);
@@ -186,13 +191,79 @@ export function stationBauen(szene, raster, kontext) {
   }));
 
   // Ein paar Punktlichter für Akzente (cyan an den Säulen)
-  let lichter = 0;
+  const punktLichter = [];
   raster.forEach((zeile, ty) => [...zeile].forEach((ch, tx) => {
-    if (ch !== "L" || lichter >= qualitaet.kerzenlichter) return;
-    const l = new THREE.PointLight("#6ae0ff", 6, 12, 2); l.position.set(welt(tx), 2.4, welt(ty)); szene.add(l); lichter++;
+    if (ch !== "L" || punktLichter.length >= qualitaet.kerzenlichter) return;
+    const l = new THREE.PointLight("#6ae0ff", 6, 12, 2); l.position.set(welt(tx), 2.4, welt(ty)); szene.add(l); punktLichter.push(l);
   }));
 
   weltraumBauen(szene, mitte, animationen);
+
+  // Nach dem Sieg über MEDIAN (echo_bericht): Die Station feiert. Wärmeres, helleres Licht, goldene Leuchtstreifen,
+  // bunte Säulen, eine Lichterkette an den Wänden und ein Hologramm-Banner über dem Kommandodeck.
+  const feier = { an: false, wert: 0, ziel: 0, deko: null };
+  const kalt = { himmel: new THREE.Color("#a8c8ff"), boden: new THREE.Color("#202838"), licht: new THREE.Color("#e8f0ff") };
+  const warm = { himmel: new THREE.Color("#fff0d8"), boden: new THREE.Color("#4a3a30"), licht: new THREE.Color("#fff2dc") };
+  const streifenKalt = wandMat.emissiveMap, streifenGold = textur(wt.gold);
+  const farbe = new THREE.Color();
+  const dekoBauen = () => {
+    const g = new THREE.Group();
+    // Lichterkette: kleine leuchtende Kugeln knapp unter der Decke entlang aller Wände
+    const punkte = [];
+    for (let x = 1.5; x < B - 1; x += 1.6) { punkte.push([x, E + 0.15], [x, T - E - 0.15]); }
+    for (let z = E + 1.5; z < T - E; z += 1.6) { punkte.push([E + 0.15, z], [B - E - 0.15, z]); }
+    const kette = new THREE.InstancedMesh(new THREE.SphereGeometry(0.11, 8, 6), new THREE.MeshBasicMaterial({ toneMapped: false }), punkte.length);
+    const m = new THREE.Matrix4();
+    punkte.forEach(([x, z], i) => {
+      kette.setMatrixAt(i, m.makeTranslation(x, 3.55 + Math.sin(i * 0.9) * 0.12, z));
+      kette.setColorAt(i, farbe.setHSL((i * 0.13) % 1, 0.9, 0.62));
+    });
+    g.add(kette);
+    // Hologramm-Banner über dem Deck
+    const [c, x] = leinwand(1024, 160);
+    x.fillStyle = "rgba(10,30,40,0.55)"; x.fillRect(0, 0, 1024, 160);
+    x.strokeStyle = "#7ae4f4"; x.lineWidth = 6; x.strokeRect(6, 6, 1012, 148);
+    x.fillStyle = "#e8fbff"; x.font = "600 64px Orbitron, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle";
+    x.fillText("FUNKSTILLE BEENDET", 512, 62);
+    x.fillStyle = "#ffd27a"; x.font = "600 36px 'Exo 2', sans-serif";
+    x.fillText("Danke, Crew – jede Nachricht kommt wieder klar an", 512, 120);
+    const banner = new THREE.Mesh(new THREE.PlaneGeometry(14, 2.2), new THREE.MeshBasicMaterial({ map: textur(c), transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
+    banner.position.set(B / 2, 5.2, T / 2 - 4);
+    g.add(banner);
+    szene.add(g);
+    return { g, kette, punkte, banner };
+  };
+  animationen.push((t, dt = 0.016) => {
+    if (feier.wert === feier.ziel && !feier.an) return;
+    feier.wert += Math.sign(feier.ziel - feier.wert) * Math.min(Math.abs(feier.ziel - feier.wert), (dt || 0.016) * 0.6);
+    const w = feier.wert;
+    himmelLicht.color.lerpColors(kalt.himmel, warm.himmel, w);
+    himmelLicht.groundColor.lerpColors(kalt.boden, warm.boden, w);
+    himmelLicht.intensity = 1.2 + w * 1.6;
+    haupt.color.lerpColors(kalt.licht, warm.licht, w);
+    haupt.intensity = 2.0 + w * 1.4;
+    const gold = w > 0.5 ? streifenGold : streifenKalt;
+    if (wandMat.emissiveMap !== gold) { wandMat.emissiveMap = gold; wandMat.needsUpdate = true; }
+    // Säulen und ihre Lichter wechseln langsam die Farbe
+    farbe.setHSL((t * 0.05) % 1, 0.75, 0.62);
+    saeuleLicht.color.set("#7ae8ff").lerp(farbe, w);
+    for (const l of punktLichter) { l.color.set("#6ae0ff").lerp(farbe, w); l.intensity = 6 + w * 6; l.distance = 12 + w * 6; }
+    if (feier.deko) {
+      feier.deko.g.visible = w > 0.01;
+      const { kette, punkte, banner } = feier.deko;
+      punkte.forEach((_, i) => kette.setColorAt(i, farbe.setHSL((i * 0.13 + t * 0.12) % 1, 0.9, 0.45 + 0.25 * (0.5 + 0.5 * Math.sin(t * 3 + i)))));
+      kette.instanceColor.needsUpdate = true;
+      banner.material.opacity = w * (0.85 + Math.sin(t * 2.2) * 0.1);
+      banner.position.y = 5.2 + Math.sin(t * 0.8) * 0.12;
+    }
+  });
+  const feiern = (z, sofort) => {
+    const an = Boolean(z.erledigt?.echo_bericht);
+    if (an && !feier.deko) feier.deko = dekoBauen();
+    feier.an = an;
+    feier.ziel = an ? 1 : 0;
+    if (sofort) feier.wert = feier.ziel;
+  };
 
   return {
     blockZeichen: BLOCK,
@@ -203,6 +274,7 @@ export function stationBauen(szene, raster, kontext) {
     objektModell: (o) => (o.bild === "funkkonsole" ? { modell: funkkonsoleBauen(animationen) } : o.bild === "schleuse" ? { modell: schleuseBauen(animationen) } : null),
     zusatz: [],
     licht: () => {},
+    zustandGeaendert: feiern,
     kamera: { hoehe: 3.2, abstand: 6.6, maxHoehe: 7 },
   };
 }

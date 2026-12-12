@@ -261,7 +261,7 @@ export default {
       marker: (z) => z.erledigt.kolonios_landung && !z.erledigt.kolonios_schicht,
     },
     {
-      id: "ilves", art: "npc", name: ILVES, bild: "npc_ilves", x: 38, y: 57, aktion: ilves,
+      id: "ilves", art: "npc", name: ILVES, bild: "npc_ilves", x: 36, y: 54, aktion: ilves,
       hinweis: "Mit Sicherheitschefin Ilves sprechen",
       marker: (z) => z.erledigt.kolonios_landung && !z.erledigt.kolonios_infinitiv && "neben",
     },

@@ -197,8 +197,7 @@ async function echoGespraech(welt, B) {
       "Auf der Station, im Kolonios-Gürtel, auf Orthogon, auf Organon und auf Echo warten noch Aufgaben, die du wiederholen kannst. Dein Lernstand (Taste L) zeigt dir, wo deine Baustellen sind.",
       "Danke fürs Spielen – und denk daran: Prüfen musst du selbst.",
     ]);
-    musik("station");
-    return;
+    return; // Die Abschlussmusik bleibt: Nach dem Sieg ist sie die Musik der Station
   }
   if (!istErledigt("echo_auftrag")) {
     await dialog(VEGA, [
@@ -416,7 +415,8 @@ async function diallo(welt) {
 export default {
   id: "station",
   name: "Station Orthos – Kommandodeck",
-  musik: "station",
+  // Nach dem Finale (Bericht bei Vega) läuft auf der Station die fröhlichere Abschlussmusik
+  musik: (z) => (z.erledigt.echo_bericht ? "ende" : "station"),
   raster: RASTER,
   spawns: { start: [15, 16], schleuse: [15, 16] },
   objekte: [
