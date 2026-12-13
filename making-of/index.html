@@ -158,10 +158,10 @@
   <div class="titel-innen">
     <p class="ueberzeile">Ein Lernspiel für den Deutschunterricht · Making-of</p>
     <h1>Orthos <span>Wie das Spiel entstanden ist</span></h1>
-    <p class="lead">In sechs Tagen ist aus dem DSD-Rollenspiel <i>Eldoria</i> ein zweites Spiel geworden: ein Science-Fiction-Abenteuer, in dem Schülerinnen und Schüler auf dem Weg zum Fachabitur Rechtschreibung, Grammatik, Zeichensetzung und Satzbau üben. Programmiert hat es Claude Code, eine KI. Die Idee, die Welten und die fachliche Prüfung kamen von einer Lehrkraft. Hier steht, wie das ablief, was schnell ging und wo es Grenzen gibt.</p>
+    <p class="lead">In sechs Tagen ist aus dem DSD-Rollenspiel <i>Eldoria</i> ein zweites Spiel geworden: ein Science-Fiction-Abenteuer, in dem Schülerinnen und Schüler auf dem Weg zum Fachabitur Rechtschreibung, Grammatik, Zeichensetzung und Satzbau üben. Programmiert hat es Claude Code, eine KI. Die Idee, die Welten und die fachliche Prüfung kamen von einer Lehrkraft. Am siebten Tag bekam es mit Blender und berechneten Oberflächen den grafischen Feinschliff. Hier steht, wie das ablief, was schnell ging und wo es Grenzen gibt.</p>
     <ul class="eckdaten" aria-label="Eckdaten">
-      <li><b>6 Tage</b>7. bis 12. Dezember 2026</li>
-      <li><b>32</b>Commits im Repository</li>
+      <li><b>7 Tage</b>7. bis 13. Dezember 2026</li>
+      <li><b>39</b>Commits im Repository</li>
       <li><b>194</b>selbst geschriebene Aufgaben</li>
       <li><b>45</b>Regelkarten</li>
       <li><b>5 Orte</b>Station, 3 Welten, Mond Echo</li>
@@ -184,6 +184,7 @@
       <li><a href="#klang">Klang</a></li>
       <li><a href="#nachsteuern">Durchspielen und nachsteuern</a></li>
       <li><a href="#grafik">Wasser und Licht</a></li>
+      <li><a href="#feinschliff">Blender und Relief</a></li>
       <li><a href="#lernende">Für Lernende gebaut</a></li>
       <li><a href="#grenzen">Grenzen und Abstriche</a></li>
       <li><a href="#fazit">Was wir mitnehmen</a></li>
@@ -204,7 +205,8 @@
             <li>hat die vier Laufbahnen der Crew und den Endgegner als „kybernetische Lebensform“ vorgegeben</li>
             <li>hat eigene Arbeitsblätter als Grundlage bereitgestellt und jede Welt fachlich geprüft</li>
             <li>hat die Musik auf OpenGameArt.org ausgesucht und die Lizenzen geklärt</li>
-            <li>hat rund 25 Aufträge an Claude Code formuliert, die meisten nach dem eigenen Durchspielen</li>
+            <li>hat seine Erfahrungen mit Blender aus dem Spiel <i>Flurfunk</i> weitergegeben</li>
+            <li>hat rund 30 Aufträge an Claude Code formuliert, die meisten nach dem eigenen Durchspielen</li>
           </ul>
         </div>
         <div class="person">
@@ -214,6 +216,7 @@
             <li>hat die fünf Orte, alle Figuren, Bossgegner und Pixel-Porträts per Programm gebaut</li>
             <li>hat aus dem Unterrichtsmaterial den Fehlerkatalog gemacht und alle Aufgaben und Regelkarten selbst geschrieben</li>
             <li>hat drei neue Aufgabentypen programmiert: Satzzeichen setzen, Diktat und Umschalten</li>
+            <li>hat Körper und Objekte per Skript in Blender modelliert und die Oberflächen mit Relief berechnet</li>
             <li>hat die Soundeffekte im Browser erzeugt und jede Änderung automatisch getestet</li>
           </ul>
         </div>
@@ -306,6 +309,7 @@ Um es mit Captain Picards Worten zu sagen: Engage!</blockquote>
         <li><time>11. Dezember</time><b>Zweite Testrunde</b><span>QR-Code für Handys; drei neue Nebenquests; schwerere Umschalt-Aufgaben; bewegtes Wasser, Lichtstrahlen und Linsenreflexe; Sieges-Jingles</span></li>
         <li><time>12. Dezember, morgens</time><b>Eigene Tastatur und Making-of</b><span>Eine Bildschirmtastatur ohne Wortvorschläge für Handy und Tablet</span></li>
         <li class="gross"><time>12. Dezember, abends</time><b>Letzte Testrunde</b><span>Die Station feiert nach dem Finale, die Rampen auf Echo sind repariert, im Kolonios-Gürtel dreht sich der Gasriese, und die Felsen treiben</span></li>
+        <li class="gross"><time>13. Dezember</time><b>Feinschliff mit Blender und Relief</b><span>Körperhüllen und Ruheanimationen für alle Figuren der Spielwelt, Objekte aus Blender, Oberflächen mit Normal Maps in allen Welten</span></li>
       </ol>
     </section>
 
@@ -487,6 +491,63 @@ Vor allem Lichteffekte bieten sich hier im Sci-Fi Szenario an. Lens-Flair z.B. o
       </figure>
     </section>
 
+    <!-- Feinschliff -->
+    <section id="feinschliff">
+      <h2><span class="zeit">13. Dezember</span>Feinschliff: Blender und Relief</h2>
+      <p>Am siebten Tag ging es nur noch um das Aussehen. Den Anfang machte ein Werkzeug, mit dem Herr Batzke in einem anderen Projekt schon Erfahrungen gesammelt hatte:</p>
+      <figure class="prompt">
+        <figcaption><span class="wer">Herr Batzke</span><time datetime="2026-12-13T12:54">13.12.2026, 12:54</time></figcaption>
+        <blockquote>So. Jetzt geht's an die Feinarbeit.
+Schau doch mal bitte, ob und inwiefern du in der Lage bist (den Skill besitzt) Objekte und Figuren im Spiel mit Blender noch ein wenig schicker zu gestalten. Im "Flurfunk" Spiel habe ich damit einiges angepasst. […] Die eigene Spielfigur muss damit nicht gestaltet werden, damit sie individuell anpassbar bleibt.</blockquote>
+      </figure>
+      <p>Blender ist ein freies 3D-Programm. Claude Code bedient es ohne Bildschirm über Python-Skripte, die im Repository liegen. Herr Batzke schickte dazu seine Notizen aus <i>Flurfunk</i>: was dort funktioniert hatte und welche Fehler man vermeiden sollte.</p>
+      <ul class="punkte">
+        <li><b>Körper aus einem Guss:</b> Die Figuren der Spielwelt bestanden aus einzelnen Kugeln und Zylindern. Jetzt haben alle 20 eine durchgehende Körperhülle mit Händen, die sich mit den vorhandenen Bewegungen mitbiegt. Die eigene Figur bleibt aus Einzelteilen, damit man sie frei gestalten kann.</li>
+        <li><b>Ruheanimationen:</b> Wer steht, atmet, verlagert das Gewicht und schaut sich um. Ab und zu machen die Figuren eine kleine Geste, die zu ihrem Beruf passt: auf die Uhr sehen, die Arme verschränken, ins Funkgerät sprechen.</li>
+        <li><b>Objekte:</b> Kisten, Konsolen, Schleuse, Shuttle, Container, Antennen, Zelte, Serverschränke und Laser-Emitter sind in Blender gebaut, mit gerundeten Kanten und eingebackenen Schatten in den Ecken.</li>
+        <li><b>Ein Vorzeichen zu viel:</b> Beim Spielen fiel Herrn Batzke auf, dass die Daumen hinten saßen. Im Skript lag der Daumen an der falschen Kante der Handfläche. Ein umgedrehtes Vorzeichen genügte, aber auf den Testbildern hatte es niemand bemerkt.</li>
+      </ul>
+      <figure class="bild">
+        <img src="bilder/blender_crew.jpg" alt="Kommandantin Vega und weitere Crewmitglieder auf dem Kommandodeck, mit runden Körpern, Händen und Uniformen aus Stoff" loading="lazy">
+        <figcaption>Kommandantin Vega und die Crew mit Körperhüllen aus Blender</figcaption>
+      </figure>
+      <h3>Texturen und Relief</h3>
+      <figure class="prompt">
+        <figcaption><span class="wer">Herr Batzke</span><time datetime="2026-12-13T14:44">13.12.2026, 14:44</time></figcaption>
+        <blockquote>Im Folgenden wollte ich fragen, ob du in der Lage bist, Texturen zu erzeugen. […] Das meiste sind jedoch gefüllte Farbflächen. Kann man da noch was machen? Ich denke auch an Bump Mapping, um die ganze Welt noch plastischer zu machen. Bevor du loslegst, erläutere erstmal, was geht.</blockquote>
+      </figure>
+      <p>Claude Code erklärte zuerst, was möglich ist und was nicht, und schlug einen Probelauf auf der Station vor. Die Texturen werden nicht gemalt, sondern beim Laden aus Rauschen und Formen berechnet. Zu jeder Farbtextur entsteht eine <b>Normal Map</b>, die heutige Form des Bump Mappings: Sie sagt dem Licht, wie die Oberfläche an jeder Stelle geneigt ist. So werfen Fugen, Nieten und Kraterränder Licht und Schatten, obwohl die Fläche eigentlich flach ist. Eine zweite Karte bestimmt, wo eine Fläche glänzt und wo sie matt ist.</p>
+      <div class="paar">
+        <figure><span class="marke">Vorher</span><img src="bilder/relief_station_vorher.jpg" alt="Das Kommandodeck mit glatten, gleichförmigen Bodenplatten" loading="lazy"><figcaption>Die Station mit einfacher Bodentextur</figcaption></figure>
+        <figure><span class="marke">Nachher</span><img src="bilder/relief_station_nachher.jpg" alt="Das Kommandodeck mit Riffelblech, Lüftungsgittern, Wartungsklappen und Nieten" loading="lazy"><figcaption>Riffelblech, Gitter und Klappen mit Relief</figcaption></figure>
+      </div>
+      <figure class="prompt">
+        <figcaption><span class="wer">Herr Batzke</span><time datetime="2026-12-13T16:10">13.12.2026, 16:10</time></figcaption>
+        <blockquote>Das sieht ja hammer aus!! Super!! Überall umsetzen, bitte!!</blockquote>
+      </figure>
+      <p>Danach bekam jede Welt eigene Oberflächen:</p>
+      <ul class="punkte">
+        <li><b>Kolonios-Gürtel:</b> Regolith mit Kratern, Kraterwällen und Kieseln; Felsen mit Poren und Rissen.</li>
+        <li><b>Orthogon:</b> Fliesen mit Fugen und gefasten Kanten, Mauerquader, ein erhabener Mäanderfries, körniger Stein, Zeltplanen und Sand mit Windrippeln.</li>
+        <li><b>Organon:</b> Die Zellen des Gewebes wölben sich, die Adern treten genau dort hervor, wo sie leuchten, und die Vertiefungen glänzen feucht. Knochen sind porös, Muskeln haben Faserrillen.</li>
+        <li><b>Echo:</b> Metallplatten mit Fugen, erhabene, blanke Leiterbahnen und Wandpaneele mit eingelassenen Lüftungsschlitzen.</li>
+      </ul>
+      <div class="paar">
+        <figure><span class="marke">Vorher</span><img src="bilder/relief_kolonios_vorher.jpg" alt="Ein Asteroid im Kolonios-Gürtel mit gesprenkelter, flacher Oberfläche" loading="lazy"><figcaption>Der Landeplatz im Kolonios-Gürtel</figcaption></figure>
+        <figure><span class="marke">Nachher</span><img src="bilder/relief_kolonios_nachher.jpg" alt="Derselbe Asteroid mit Kratern, Kraterwällen und Kieseln" loading="lazy"><figcaption>Regolith mit Kratern und Kieseln</figcaption></figure>
+      </div>
+      <div class="paar">
+        <figure><img src="bilder/relief_orthogon.jpg" alt="Die Fliesen im Vorhof von Orthogon mit Fugen und Kanten, dahinter ein Zelt" loading="lazy"><figcaption>Orthogon: Fliesen, Mauern und Zeltplane</figcaption></figure>
+        <figure><img src="bilder/relief_echo.jpg" alt="Die Ebenen auf Echo mit Metallplatten und leuchtenden Leiterbahnen" loading="lazy"><figcaption>Echo: Platten und Leiterbahnen</figcaption></figure>
+      </div>
+      <figure class="bild">
+        <img src="bilder/relief_organon.jpg" alt="Die Knochenhalle in Organon mit gewölbten Zellen und hervortretenden Adern am Boden" loading="lazy">
+        <figcaption>Organon: Gewebe mit Zellen und Adern, poröse Knochen</figcaption>
+      </figure>
+      <p>Für Dinge ohne Texturkoordinaten, also die Blender-Modelle und die Figuren, wird eine kleine Detailtextur aus drei Richtungen zugleich aufgelegt. So reicht je eine Kachel für Metall, Stein, Gestein, Zeltplane und Uniformstoff. Die Farben bleiben, wie sie sind; nur Licht und Glanz ändern sich.</p>
+      <p>Ein automatischer Testlauf fand noch einen Stolperstein: Im Intro-Überflug wurde das Spiel plötzlich sehr langsam. Die Höhenkarte für Organon wurde Linie für Linie mit einem Weichzeichner gemalt. Das verlängerte im Testbrowser einen Schritt des Intros von 7 auf 26 Sekunden. Jetzt wird nur einmal am Ende weichgezeichnet.</p>
+    </section>
+
     <!-- Für Lernende -->
     <section id="lernende">
       <h2><span class="zeit">Ein anderer Einsatz</span>Für Lernende gebaut, nicht für die Lehrkraft</h2>
@@ -512,8 +573,9 @@ Vor allem Lichteffekte bieten sich hier im Sci-Fi Szenario an. Lens-Flair z.B. o
         <div class="grenze"><h3>Robotische Diktate</h3><p>Die Diktate liest die Sprachausgabe des Browsers vor. Das klingt künstlich, und manche Browser brechen lange Texte ab.</p><p class="loesung">Jeder Satz lässt sich einzeln und langsam abspielen.</p></div>
         <div class="grenze"><h3>Raten bleibt möglich</h3><p>Bei Auswahlaufgaben kann man mit etwas Glück richtig liegen. Bei den Umschalt-Aufgaben lag die Chance anfangs bei 50:50.</p><p class="loesung">Mehr falsche Formen, gemischte Reihenfolge, Regelkarten nach jedem Fehler und weniger Punkte für spätere Versuche.</p></div>
         <div class="grenze"><h3>Keine Bewertung freier Texte</h3><p>Selbst geschriebene Texte zu bewerten, hätte einen KI-Dienst mit Anmeldung gebraucht.</p><p class="loesung">Diktate, Satzzeichen und Umschalten prüfen genau, was richtig ist. Freie Texte bleiben dem Unterricht vorbehalten.</p></div>
-        <div class="grenze"><h3>Tests ohne Augen und Ohren</h3><p>Claude Code testet in einem Browser ohne Grafikkarte und Lautsprecher. Dass die Bossmusik fehlte und die Rampen auf Echo falsch herum geneigt waren, fiel nur beim Spielen auf.</p><p class="loesung">Automatische Durchläufe für jede Welt, dazu das Durchspielen durch die Lehrkraft.</p></div>
+        <div class="grenze"><h3>Tests ohne Augen und Ohren</h3><p>Claude Code testet in einem Browser ohne Grafikkarte und Lautsprecher. Dass die Bossmusik fehlte, die Rampen auf Echo falsch herum geneigt waren und die Daumen der Figuren hinten saßen, fiel nur beim Spielen auf.</p><p class="loesung">Automatische Durchläufe für jede Welt, dazu das Durchspielen durch die Lehrkraft.</p></div>
         <div class="grenze"><h3>Lichteffekte kosten Leistung</h3><p>Lichtstrahlen und Linsenreflexe brauchen eine starke Grafikkarte.</p><p class="loesung">Sie laufen nur auf der Stufe „Hoch“. Schul-PCs mit eingebauter Grafik starten auf „Mittel“; das neue Wasser gibt es auf allen Stufen.</p></div>
+        <div class="grenze"><h3>Relief nur auf Standbildern gesehen</h3><p>Normal Maps kosten Grafikspeicher und Rechenzeit. Claude Code sieht ihre Wirkung nur auf Standbildern aus einem Browser ohne Grafikkarte. Wie das Licht beim Bewegen über die Flächen wandert, sieht erst, wer spielt.</p><p class="loesung">Relief gibt es nur auf „Hoch“ und „Mittel“, Handys behalten die einfachen Texturen. Die Wirkung beurteilt die Lehrkraft auf echten Geräten.</p></div>
         <div class="grenze"><h3>Lizenzen nicht selbst prüfbar</h3><p>OpenGameArt.org sperrt automatische Abrufe. Claude Code konnte die Lizenzen der Musik nicht selbst nachlesen.</p><p class="loesung">Herr Batzke hat Lizenz und Link jedes Stücks geliefert; sie stehen im Repository und in den Credits.</p></div>
         <div class="grenze"><h3>Ein Spielstand pro Gerät</h3><p>Der Fortschritt liegt im Browser. Wer das Gerät wechselt, muss ihn mitnehmen.</p><p class="loesung">Speichern als Datei und Laden auf dem anderen Gerät, wie bei <i>Eldoria</i>.</p></div>
       </div>
@@ -523,7 +585,7 @@ Vor allem Lichteffekte bieten sich hier im Sci-Fi Szenario an. Lens-Flair z.B. o
     <section id="fazit">
       <h2><span class="zeit">Zum Schluss</span>Was wir mitnehmen</h2>
       <ul class="punkte">
-        <li><b>Ein gutes Gerüst spart Wochen.</b> <i>Eldoria</i> brauchte zwölf Tage, <i>Orthos</i> sechs. Grafik, Kampf, Spielstand und Testwerkzeuge waren schon da; gebaut werden mussten vor allem Inhalte und Welten.</li>
+        <li><b>Ein gutes Gerüst spart Wochen.</b> <i>Eldoria</i> brauchte zwölf Tage, <i>Orthos</i> sechs und einen Tag Feinschliff. Grafik, Kampf, Spielstand und Testwerkzeuge waren schon da; gebaut werden mussten vor allem Inhalte und Welten.</li>
         <li><b>Die fachliche Grundlage kommt zuerst.</b> Der Fehlerkatalog stand am ersten Tag. Seitdem hat jede Aufgabe eine Regel, und jede Regel eine Probe.</li>
         <li><b>Ein klares Bild ist der beste Auftrag.</b> „Asteroiden in Form von Satzzeichen“ oder „ein Tempel aus rechten Winkeln“ ergaben in einem Schritt eine ganze Welt.</li>
         <li><b>Gute Ideen dürfen gemeinsam entstehen.</b> Die Lehrkraft gab den Endgegner als „kybernetische Lebensform“ vor, Claude Code machte daraus MEDIAN. Bei Organon war es umgekehrt: Der Vorschlag kam von Claude Code, die Entscheidung von der Lehrkraft.</li>
