@@ -36,71 +36,71 @@ export const AUSSEHEN = {
     haut: "#c98b5e", haare: "#1e1a22", frisur: "dutt", uniform: true,
     kleid: "#26324e", akzent: "#38d0e0", hose: "#1c2438", stiefel: "#14161c",
   },
-  npc_tarek: {
+  npc_tarek: { koerper: "m",
     haut: "#e2b48c", haare: "#3a2a1e", frisur: "kurz", bart: "kurz", bartfarbe: "#3a2a1e", uniform: true, extra: "funk",
     kleid: "#3a4458", akzent: "#f0a030", hose: "#262c3a", stiefel: "#14161c",
   },
   // Organon: Forschungsgruppe im lebenden Planeten (Laborkleidung: Weiß, Bordeaux, Petrol)
-  npc_olsen: {
+  npc_olsen: { koerper: "m",
     haut: "#f4d8c0", haare: "#e8d07a", frisur: "lockig", uniform: true, extra: "buch",
     kleid: "#e2e4de", akzent: "#4a8ac8", hose: "#3a4a5a", stiefel: "#1e1e24",
   },
-  npc_haddad: {
+  npc_haddad: { koerper: "w",
     haut: "#b88660", haare: "#1e1614", frisur: "lang", uniform: true, extra: "skalpell",
     kleid: "#ecebe6", akzent: "#a8283a", hose: "#2e2a34", stiefel: "#1a161c",
   },
-  npc_wilk: {
+  npc_wilk: { koerper: "m",
     haut: "#f0caa8", haare: "#c8b08a", frisur: "kurz", bart: "kurz", bartfarbe: "#b89a72", uniform: true,
     kleid: "#c8b48a", akzent: "#7a2030", hose: "#4a4034", stiefel: "#241c16",
   },
-  npc_carvalho: {
+  npc_carvalho: { koerper: "w",
     haut: "#c8946a", haare: "#3a2216", frisur: "zopf", uniform: true, extra: "ingenieur",
     kleid: "#a8283a", akzent: "#2aa6a0", hose: "#2a2430", stiefel: "#16141a",
   },
-  npc_berg: {
+  npc_berg: { koerper: "w",
     haut: "#f4d8c4", haare: "#e8d8a8", frisur: "dutt", uniform: true, extra: "funk",
     kleid: "#3a2a5a", akzent: "#a8e8ff", hose: "#22203a", stiefel: "#14141c",
   },
   // Orthogon: Forschungsgruppe am Tempel (Expeditionskleidung: Khaki, Petrol, Violett)
   // Sprachlabor auf der Station (Nebenquests)
-  npc_lind: {
+  npc_lind: { koerper: "w",
     haut: "#f2d0b4", haare: "#d8d4cc", frisur: "dutt", uniform: true, extra: "skalpell",
     kleid: "#e8e8ee", akzent: "#7a5ad8", hose: "#3a3a50", stiefel: "#1a1a24",
   },
-  npc_falk: {
+  npc_falk: { koerper: "m",
     haut: "#e8bc98", haare: "#a8642e", frisur: "kurz", uniform: true,
     kleid: "#26324e", akzent: "#5ad08a", hose: "#1c2438", stiefel: "#14161c",
   },
-  npc_brandt: {
+  npc_brandt: { koerper: "w",
     haut: "#d8a47e", haare: "#2a2a2e", frisur: "zopf", uniform: true, extra: "ingenieur",
     kleid: "#c07028", akzent: "#26324e", hose: "#2e2e38", stiefel: "#1c1c22",
   },
-  npc_osei: {
+  npc_osei: { koerper: "w",
     haut: "#6a422a", haare: "#141214", frisur: "lockig", uniform: true, extra: "funk",
     kleid: "#26324e", akzent: "#e05a8a", hose: "#1c2438", stiefel: "#14161c",
   },
-  npc_castell: {
+  npc_castell: { koerper: "w",
     haut: "#d8a47e", haare: "#8a4a2a", frisur: "zopf", uniform: true,
     kleid: "#b08a50", akzent: "#2aa6a0", hose: "#5a4a3a", stiefel: "#2a1e16",
   },
-  npc_diallo: {
+  npc_diallo: { koerper: "m",
     haut: "#4a3020", haare: "#141010", frisur: "kurz", bart: "kurz", bartfarbe: "#1a1412", uniform: true, extra: "funk",
     kleid: "#2a4a7a", akzent: "#f2c14e", hose: "#1e2434", stiefel: "#141418",
   },
-  npc_paulsen: {
+  npc_paulsen: { koerper: "m",
     haut: "#f0c8a8", haare: "#e4dcd0", frisur: "kurz", bart: "kurz", bartfarbe: "#d8d0c4", uniform: true, extra: "ingenieur",
     kleid: "#2a7a8a", akzent: "#f2c14e", hose: "#2a3440", stiefel: "#16181e",
   },
-  npc_nakamura: {
+  npc_nakamura: { koerper: "w",
     haut: "#e8c4a0", haare: "#1a1a22", frisur: "dutt", uniform: true,
     kleid: "#5b3f8c", akzent: "#f2c14e", hose: "#2a2238", stiefel: "#16141e",
   },
   // Kolonios-Gürtel: Bergbaukolonie und Forschungsposten (Overall-Farben der Kolonie: Ocker und Grau)
-  npc_moreno: {
+  npc_moreno: { koerper: "w",
     haut: "#e8bc96", haare: "#d8dce4", frisur: "irokese", uniform: true,
     kleid: "#4a5262", akzent: "#f07030", hose: "#2a2e38", stiefel: "#16181e",
   },
-  npc_ilves: {
+  npc_ilves: { koerper: "w",
     haut: "#f2d2b8", haare: "#b8402a", frisur: "zopf", uniform: true, extra: "taktik",
     kleid: "#c89a3a", akzent: "#e8402a", hose: "#3a3a40", stiefel: "#1c1c22",
   },
@@ -108,11 +108,11 @@ export const AUSSEHEN = {
     haut: "#5a3a26", haare: "#1a1614", frisur: "glatze", bart: "kurz", bartfarbe: "#2a2420", uniform: true, extra: "ingenieur",
     kleid: "#b0782a", akzent: "#3a3a48", hose: "#3a3a40", stiefel: "#1c1c22",
   },
-  npc_sorell: {
+  npc_sorell: { koerper: "w",
     haut: "#9ab8d8", haare: "#2a2440", frisur: "lang", merkmal: "stirnmal", uniform: true, extra: "skalpell",
     kleid: "#5a3a7a", akzent: "#b48aff", hose: "#24203a", stiefel: "#16141e",
   },
-  npc_kade: {
+  npc_kade: { koerper: "w",
     haut: "#7ac0a0", haare: "#e0c040", frisur: "zopf", merkmal: "fuehler", uniform: true, extra: "funk",
     kleid: "#2a6a5a", akzent: "#7aff9a", hose: "#1e2a28", stiefel: "#141618",
   },

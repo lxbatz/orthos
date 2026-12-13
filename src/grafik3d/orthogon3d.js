@@ -5,6 +5,7 @@
 // Grundriss: welt/orthogon_layout.js
 
 import * as THREE from "../../vendor/three.module.min.js";
+import { blenderObjekt } from "./blenderobjekte.js";
 import { Teile, KASTEN, ZYL, KEGEL, KUGEL_K } from "./figuren.js";
 import { textur, lichtTextur } from "./texturen.js";
 import { hash } from "../grafik16/pinsel.js";
@@ -286,8 +287,7 @@ function rasterDekoBauen(szene, animationen) {
         t.add(KASTEN(), f, [cx, h + 0.8, cz], [0, 0, 0], [1.6, 1.6, 1.6]);
         gold.add(KASTEN(), GOLD, [cx, h + 1.64, cz], [0, 0, 0], [1.66, 0.08, 1.66]);
       } else if (z === "K") {
-        t.add(KASTEN(), "#5a5e6a", [cx, h + 0.55, cz], [0, 0.2, 0], [1.4, 1.1, 1.1], { art: "glanz" });
-        t.add(KASTEN(), "#f07030", [cx, h + 0.55, cz], [0, 0.2, 0], [1.42, 0.16, 1.12]);
+        const k = blenderObjekt("kiste_orange"); k.position.set(cx, h, cz); k.rotation.y = 0.2 + (hash(tx, ty, 9) - 0.5) * 0.5; szene.add(k);
       }
     }
   }

@@ -6,7 +6,7 @@ Die Skripte sind die Quelle; die erzeugten Daten liegen als JavaScript-Module in
 | Skript | Erzeugt | Inhalt |
 |---|---|---|
 | `koerper.py` | `src/grafik3d/koerper_daten.js` | durchgehende Körperhülle (Rumpf, Arme, Beine, Stiefel) mit Händen, Körperart `m` und `w` |
-| `objekte.py` | `src/grafik3d/objekte_daten.js` | Objekte mit eingebackener Umgebungsverschattung (Kistenstapel, Konsole) |
+| `objekte.py` | `src/grafik3d/objekte_daten.js` | Objekte mit eingebackener Umgebungsverschattung: Shuttle, Terminals, Funkkonsole, Konsole, Schleuse, Lichtsäule, Kistenstapel, Ausrüstungskisten, Frachtcontainer, Antenne |
 
 ```bash
 python3 tools/blender/koerper.py -- export src/grafik3d/koerper_daten.js
@@ -20,4 +20,5 @@ Hose, Stiefel, Sohle, Unterarm, Hand); das Spiel färbt sie nach `AUSSEHEN`. Ein
 `AUSSEHEN` `koerper: "m"` oder `koerper: "w"` steht. Kopf, Gesicht, Frisur und Ausrüstung baut weiterhin das Spiel.
 
 **Objekte:** Abgeschrägte Kanten, Paneele und Griffe; danach wird je Ecke die Umgebungsverschattung berechnet und mit
-der Grundfarbe in die Vertexfarben gebacken. Im Spiel genügt ein Material ohne Textur.
+der Grundfarbe in die Vertexfarben gebacken. Im Spiel genügt ein Material ohne Textur (`src/grafik3d/blenderobjekte.js`).
+Leuchtende und bewegte Teile (Bildschirme, Lampen, Triebwerksglühen, Schleusentore) setzt weiterhin das Spiel.

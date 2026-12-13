@@ -13,6 +13,7 @@
 //   bild "shuttle"         Shuttle in der Atemhöhle
 
 import * as THREE from "../../vendor/three.module.min.js";
+import { blenderObjekt } from "./blenderobjekte.js";
 import { Teile, KUGEL, KUGEL_K, ZYL, KASTEN, KEGEL, KAPSEL } from "./figuren.js";
 import { textur, lichtTextur } from "./texturen.js";
 import { hash } from "../grafik16/pinsel.js";
@@ -492,8 +493,7 @@ function lagerBauen(szene, lichter) {
         t.add(KASTEN(), "#2aa6a0", [cx, b + 1.3, cz], [0, 0, 0], [3.86, 0.1, 0.1], { art: "leucht" });
       } else if (z === "X") {
         const cx = tx * E + E / 2, cz = ty * E + E / 2;
-        t.add(KASTEN(), "#5a5e6a", [cx, b + 0.55, cz], [0, hash(tx, ty, 3), 0], [1.4, 1.1, 1.1], { art: "glanz" });
-        t.add(KASTEN(), "#2aa6a0", [cx, b + 0.55, cz], [0, hash(tx, ty, 3), 0], [1.42, 0.16, 1.12]);
+        const k = blenderObjekt("kiste_tuerkis"); k.position.set(cx, b, cz); k.rotation.y = hash(tx, ty, 3); szene.add(k);
       }
     }
   }

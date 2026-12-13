@@ -14,33 +14,7 @@ import { mat } from "./figuren.js";
 import { textur, lichtTextur } from "./texturen.js";
 import { hash } from "../grafik16/pinsel.js";
 import { E, welt } from "./raster.js";
-import { OBJEKTE } from "./objekte_daten.js";
-
-// ---------- Objekte aus Blender (tools/blender/objekte.py) ----------
-
-const objektCache = new Map();
-const ausBase64 = (b64, Typ) => { const roh = atob(b64); const u8 = new Uint8Array(roh.length); for (let i = 0; i < roh.length; i++) u8[i] = roh.charCodeAt(i); return new Typ(u8.buffer); };
-const OBJEKT_MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0.25 });
-
-/** Geometrie eines Blender-Objekts (Vertexfarben mit eingebackener Umgebungsverschattung). */
-function blenderObjekt(name) {
-  if (!objektCache.has(name)) {
-    const o = OBJEKTE[name];
-    const g = new THREE.BufferGeometry();
-    const roh = ausBase64(o.pos, Int16Array);
-    const pos = new Float32Array(roh.length);
-    for (let i = 0; i < roh.length; i++) pos[i] = roh[i] / o.skala;
-    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    g.setAttribute("normal", new THREE.BufferAttribute(ausBase64(o.nor, Int8Array), 3, true));
-    g.setAttribute("color", new THREE.BufferAttribute(ausBase64(o.farbe, Uint8Array), 3, true));
-    g.setIndex(new THREE.BufferAttribute(ausBase64(o.index, Uint16Array), 1));
-    g.computeBoundingSphere();
-    objektCache.set(name, g);
-  }
-  const m = new THREE.Mesh(objektCache.get(name), OBJEKT_MAT);
-  m.castShadow = m.receiveShadow = true;
-  return m;
-}
+import { blenderObjekt } from "./blenderobjekte.js";
 
 const BLOCK = new Set(["#", "F", "K", "C", "L", " "]);
 const WAND_H = 4.2;
@@ -201,8 +175,8 @@ export function stationBauen(szene, raster, kontext) {
       const stapel = blenderObjekt(`kisten_${(tx + ty) % 2}`);
       stapel.position.set(x, 0, z); stapel.rotation.y = (hash(tx, ty, 2) - 0.5) * 1.2; szene.add(stapel);
     } else if (ch === "L") {
-      const saeule = netz(new THREE.CylinderGeometry(0.35, 0.45, WAND_H, 8), rahmen); saeule.position.set(x, WAND_H / 2, z); szene.add(saeule);
-      const streifen = new THREE.Mesh(new THREE.CylinderGeometry(0.37, 0.37, WAND_H - 0.8, 8, 1, true), saeuleLicht);
+      const saeule = blenderObjekt("lichtsaeule"); saeule.position.set(x, 0, z); szene.add(saeule);
+      const streifen = new THREE.Mesh(new THREE.CylinderGeometry(0.435, 0.435, WAND_H - 1.0, 16, 1, true), saeuleLicht);
       streifen.position.set(x, WAND_H / 2, z); streifen.scale.set(1, 1, 0.25); szene.add(streifen);
     }
   }));
@@ -299,13 +273,9 @@ export function stationBauen(szene, raster, kontext) {
 /** Die Funkkonsole: Pult mit großem Bildschirm, darüber eine Antenne mit blinkendem Licht. */
 function funkkonsoleBauen(animationen) {
   const g = new THREE.Group();
-  const metall = mat("#465060", { metalness: 0.55, roughness: 0.4 });
-  const sockel = netz(new THREE.BoxGeometry(2.6, 1.0, 1.2), metall); sockel.position.y = 0.5; g.add(sockel);
-  const pult = netz(new THREE.BoxGeometry(2.4, 0.1, 0.9), mat("#2a303a")); pult.position.set(0, 1.05, 0.15); pult.rotation.x = -0.4; g.add(pult);
+  g.add(blenderObjekt("funkkonsole"));
   const schirm = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.3), new THREE.MeshBasicMaterial({ map: textur(bildschirmTextur("#ffb84a")), toneMapped: false }));
   schirm.position.set(0, 2.0, -0.35); g.add(schirm);
-  const rueck = netz(new THREE.BoxGeometry(2.4, 1.5, 0.15), metall); rueck.position.set(0, 2.0, -0.45); g.add(rueck);
-  const mast = netz(new THREE.CylinderGeometry(0.04, 0.06, 1.6, 6), metall); mast.position.set(0.9, 3.4, -0.45); g.add(mast);
   const lampe = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), new THREE.MeshBasicMaterial({ color: "#ff5040", toneMapped: false }));
   lampe.position.set(0.9, 4.25, -0.45); g.add(lampe);
   const schein = new THREE.Sprite(new THREE.SpriteMaterial({ map: textur(lichtTextur("rgba(255,90,60,1)")), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
@@ -314,34 +284,19 @@ function funkkonsoleBauen(animationen) {
   return g;
 }
 
-/** Warnstreifen (gelb-schwarz) für Schleusentore. */
-function warnTextur() {
-  const [c, x] = leinwand(128, 128);
-  x.fillStyle = "#e8b820"; x.fillRect(0, 0, 128, 128);
-  x.fillStyle = "#1c1e24";
-  for (let i = -128; i < 256; i += 32) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 16, 0); x.lineTo(i + 16 + 128, 128); x.lineTo(i + 128, 128); x.fill(); }
-  return c;
-}
-
 /**
  * Luftschleuse zum Shuttle-Hangar an der Südwand: Rahmen, zwei Torhälften mit Warnstreifen, Statuslampe.
  * setzeLeuchten(an): grün und halb geöffnet, sobald das Shuttle freigegeben ist, sonst rot und zu.
  */
 function schleuseBauen(animationen) {
   const g = new THREE.Group();
-  const metall = mat("#465060", { metalness: 0.55, roughness: 0.4 });
-  const dunkel = mat("#6a7484", { metalness: 0.45, roughness: 0.45 });
   const z0 = 0.85;
-  for (const s of [-1, 1]) {
-    const pfosten = netz(new THREE.BoxGeometry(0.45, 3.4, 0.5), metall); pfosten.position.set(s * 1.95, 1.7, z0); g.add(pfosten);
-  }
-  const sturz = netz(new THREE.BoxGeometry(4.35, 0.5, 0.5), metall); sturz.position.set(0, 3.45, z0); g.add(sturz);
-  const schacht = netz(new THREE.BoxGeometry(3.45, 3.2, 0.1), mat("#0c1018")); schacht.position.set(0, 1.6, z0 + 0.2); g.add(schacht);
-  const warn = new THREE.MeshStandardMaterial({ map: textur(warnTextur()), roughness: 0.6, metalness: 0.2 });
+  g.add(blenderObjekt("schleuse_rahmen"));
   const haelften = [-1, 1].map((s) => {
     const h = new THREE.Group();
-    const platte = netz(new THREE.BoxGeometry(1.72, 3.2, 0.16), dunkel); platte.position.y = 1.6; h.add(platte);
-    const streifen = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.35, 0.18), warn); streifen.position.y = 0.5; h.add(streifen);
+    const platte = blenderObjekt("schleuse_tuer");
+    if (s < 0) platte.scale.x = -1; // linke Hälfte gespiegelt: Fenster zur Mitte
+    h.add(platte);
     const fenster = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.9, 0.18), new THREE.MeshBasicMaterial({ color: "#3a7a9a", toneMapped: false })); fenster.position.set(-s * 0.4, 2.2, 0); h.add(fenster);
     h.position.set(s * 0.86, 0, z0 + 0.05);
     g.add(h);

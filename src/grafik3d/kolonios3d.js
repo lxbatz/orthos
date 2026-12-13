@@ -8,6 +8,7 @@
 // bild "boss_rauschkern" (Endgegner).
 
 import * as THREE from "../../vendor/three.module.min.js";
+import { blenderObjekt } from "./blenderobjekte.js";
 import { Teile, KUGEL, KUGEL_K, ZYL, KASTEN, KEGEL, KAPSEL } from "./figuren.js";
 import { textur, lichtTextur } from "./texturen.js";
 import { hash } from "../grafik16/pinsel.js";
@@ -472,14 +473,11 @@ function dekoBauen(szene, raster, animationen) {
       }
       t.add(KUGEL_K(), "#4a4450", [x, 0.15, z], [0, 0, 0], [0.8, 0.3, 0.8]);
     } else if (ch === "C") {
-      const farbe = hash(tx, ty, 13) > 0.5 ? "#c06a2a" : "#3a6a8a";
-      t.add(KASTEN(), farbe, [x, 0.75, z], [0, hash(tx, ty, 14) * 0.4, 0], [1.8, 1.5, 1.5]);
-      t.add(KASTEN(), "#2a2c34", [x, 0.75, z], [0, hash(tx, ty, 14) * 0.4, 0], [1.84, 0.12, 1.54]);
-      t.add(KASTEN(), "#f0c030", [x, 1.52, z], [0, hash(tx, ty, 14) * 0.4, 0], [1.2, 0.04, 0.3]);
+      const c = blenderObjekt(hash(tx, ty, 13) > 0.5 ? "container_orange" : "container_blau");
+      c.position.set(x, 0, z); c.rotation.y = hash(tx, ty, 14) * 0.4; szene.add(c);
     } else if (ch === "A") {
-      t.add(ZYL(0.7, 1, 8), "#5a5e6a", [x, 2.2, z], [0, 0, 0], [0.12, 4.4, 0.12], { art: "glanz" });
-      t.add(ZYL(1, 1, 8), "#3a3e48", [x, 0.2, z], [0, 0, 0], [0.6, 0.4, 0.6]);
-      t.add(geo("schuessel"), "#c8ccd8", [x, 3.2, z], [0.9, 0.6, 0], [0.7, 0.7, 0.7], { art: "glanz" });
+      const a = blenderObjekt("antenne");
+      a.position.set(x, 0, z); a.rotation.y = hash(tx, ty, 15) * Math.PI * 2; szene.add(a);
       lampen.push([x, 4.5, z]);
     }
   }));
@@ -566,20 +564,7 @@ function laserBrueckeBauen(o, animationen) {
 /** Raumfähre auf dem Landeplatz: Rumpf, Cockpit, Flügel und leuchtende Triebwerke. */
 export function shuttleBauen(animationen) {
   const g = new THREE.Group();
-  const t = new Teile();
-  const rumpf = "#c8ccd8", dunkel = "#3a3e48", akzent = "#38c8e0";
-  t.add(KAPSEL(), rumpf, [0, 1.3, 0], [Math.PI / 2, 0, 0], [0.85, 1.4, 0.75], { art: "glanz" });
-  t.add(KUGEL(), "#1a2a3a", [0, 1.65, 1.5], [0.3, 0, 0], [0.62, 0.42, 0.8], { art: "glanz" });
-  t.add(KASTEN(), rumpf, [0, 1.05, -0.3], [0, 0, 0], [4.2, 0.16, 1.7], { art: "glanz" });
-  for (const s of [-1, 1]) {
-    t.add(KASTEN(), akzent, [s * 1.6, 1.15, -0.3], [0, 0, 0], [0.9, 0.05, 1.72], { art: "stoff" });
-    t.add(ZYL(1, 1, 12), dunkel, [s * 0.7, 1.2, -2.1], [Math.PI / 2, 0, 0], [0.32, 0.8, 0.32], { art: "glanz" });
-    t.add(KASTEN(), dunkel, [s * 0.9, 0.45, 0.4], [0, 0, 0], [0.12, 0.8, 0.12]);
-    t.add(KASTEN(), dunkel, [s * 0.9, 0.06, 0.4], [0, 0, 0], [0.4, 0.1, 0.5]);
-  }
-  t.add(KASTEN(), rumpf, [0, 2.2, -1.4], [-0.4, 0, 0], [0.12, 1.1, 0.9], { art: "glanz" });
-  t.add(KASTEN(), dunkel, [0, 0.45, -0.6], [0, 0, 0], [0.12, 0.8, 0.12]);
-  t.in(g);
+  g.add(blenderObjekt("shuttle")); // Rumpf, Cockpit, Flügel, Triebwerke, Leitwerk, Landebeine (tools/blender/objekte.py)
   const glut = new Teile();
   for (const s of [-1, 1]) glut.add(ZYL(1, 1, 12), "#7ae4f4", [s * 0.7, 1.2, -2.52], [Math.PI / 2, 0, 0], [0.24, 0.04, 0.24], { art: "leucht" });
   const gg = new THREE.Group();
@@ -595,11 +580,7 @@ export function shuttleBauen(animationen) {
 /** Datenterminal: Säule mit schräg gestelltem, leuchtendem Bildschirm (für Aufgaben auf den Asteroiden). */
 function terminalBauen(o, animationen) {
   const g = new THREE.Group();
-  const t = new Teile();
-  t.add(ZYL(1, 1, 8), "#3a3e48", [0, 0.1, 0], [0, 0, 0], [0.55, 0.2, 0.55], { art: "glanz" });
-  t.add(KASTEN(), "#4a4e5a", [0, 0.6, 0], [0, 0, 0], [0.42, 1.0, 0.3], { art: "glanz" });
-  t.add(KASTEN(), "#2a2c34", [0, 1.2, 0.08], [-0.5, 0, 0], [0.9, 0.6, 0.08], { art: "glanz" });
-  t.in(g);
+  g.add(blenderObjekt("terminal_saeule"));
   const [c, x] = leinwand(128, 80);
   x.fillStyle = "#06121c"; x.fillRect(0, 0, 128, 80);
   x.fillStyle = o.farbe ?? "#7ae4f4"; x.font = "bold 46px sans-serif"; x.textAlign = "center"; x.fillText(o.zeichen ?? ",", 64, 56);

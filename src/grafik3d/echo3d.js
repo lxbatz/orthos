@@ -10,6 +10,7 @@
 //   bild "boss_median"   MEDIAN im Kern
 
 import * as THREE from "../../vendor/three.module.min.js";
+import { blenderObjekt } from "./blenderobjekte.js";
 import { Teile, KASTEN, ZYL } from "./figuren.js";
 import { textur, lichtTextur } from "./texturen.js";
 import { hash } from "../grafik16/pinsel.js";
@@ -182,6 +183,7 @@ function rasterDekoBauen(szene, animationen) {
   const L = (f, c, p, r, sk) => leucht.add(f, c, p, r, sk, { art: "leucht" });
   const saeulen = [];
   const server = [];
+  const kisten = [];
   for (let ty = 0; ty < RASTER.length; ty++) {
     for (let tx = 0; tx < RASTER[0].length; tx++) {
       const z = RASTER[ty][tx];
@@ -201,8 +203,7 @@ function rasterDekoBauen(szene, animationen) {
       } else if (z === "S") {
         server.push([cx, h, cz, farbe, tx * 7 + ty]);
       } else if (z === "K") {
-        t.add(KASTEN(), "#5a5e6a", [cx, h + 0.55, cz], [0, hash(tx, ty, 3), 0], [1.4, 1.1, 1.1], { art: "glanz" });
-        t.add(KASTEN(), "#f07030", [cx, h + 0.55, cz], [0, hash(tx, ty, 3), 0], [1.42, 0.16, 1.12]);
+        const k = blenderObjekt("kiste_orange"); k.position.set(cx, h, cz); k.rotation.y = hash(tx, ty, 3); kisten.push(k);
       } else if (z === "L") {
         t.add(ZYL(), DUNKEL, [cx, h + 2.25, cz], [0, 0, 0], [0.7, 4.5, 0.7], { art: "glanz" });
         L(ZYL(), farbe, [cx, h + 2.4, cz], [0, 0, 0], [0.74, 3.4, 0.2]);
@@ -231,6 +232,7 @@ function rasterDekoBauen(szene, animationen) {
   const g = new THREE.Group();
   t.in(g);
   leucht.in(g);
+  for (const k of kisten) g.add(k);
   // Serverschränke mit blinkenden Lämpchen
   const lampen = [];
   for (const [cx, h, cz, farbe, saat] of server) {
@@ -347,10 +349,7 @@ function sperreBauen(o, animationen) {
 function terminalBauen(o, animationen) {
   const farbe = o.farbe ?? FARBE.rand;
   const g = new THREE.Group();
-  const t = new Teile();
-  t.add(KASTEN(), "#2a2e3a", [0, 0.5, 0], [0, 0, 0], [1.8, 1.0, 1.0], { art: "glanz" });
-  t.add(KASTEN(), "#20242e", [0, 1.6, -0.25], [-0.35, 0, 0], [1.8, 1.4, 0.2], { art: "glanz" });
-  t.in(g);
+  g.add(blenderObjekt("terminal_pult"));
   const [c, x] = leinwand(128, 96);
   x.fillStyle = "#04060c"; x.fillRect(0, 0, 128, 96);
   x.fillStyle = farbe;
