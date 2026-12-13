@@ -232,9 +232,9 @@ def hand(seite, J):
             roehre(p, p + d, r0, r0 - 0.0008)
             kugel(p + d, r0 - 0.0008)
             p = p + d
-    # Daumen: seitlich, nach vorn-innen gedreht
-    p = Vector((-0.036, -0.03, 0.004))
-    for g, (dx, dy, dz) in enumerate(((-0.012, -0.02, -0.01), (-0.004, -0.02, -0.014))):
+    # Daumen: an der vorderen Kante (lokal +x = vorn, siehe Ausrichten unten), nach vorn-innen gedreht
+    p = Vector((0.036, -0.03, 0.004))
+    for g, (dx, dy, dz) in enumerate(((0.012, -0.02, -0.01), (0.004, -0.02, -0.014))):
         d = Vector((dx, dy, dz))
         roehre(p, p + d, 0.0105 - g * 0.0015, 0.0095 - g * 0.0015)
         kugel(p + d, 0.0095 - g * 0.0015)
