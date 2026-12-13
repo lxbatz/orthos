@@ -31,6 +31,15 @@ const FIGUR_MAT = {
 FIGUR_MAT.huelle = detailAuflegen(FIGUR_MAT.stoff.clone(), "stoff", { maske: "haut" });
 detailAuflegen(FIGUR_MAT.stoff, "stoff");
 
+/** Material eines Teile-Verbunds, auf Wunsch mit Oberflächen-Details (Gestein, Stein, Metall …). Leuchtteile bleiben glatt. */
+const teilMaterialien = new Map();
+function teilMaterial(art, oberflaeche) {
+  if (!oberflaeche || art === "leucht") return FIGUR_MAT[art];
+  const schluessel = `${art}|${oberflaeche}`;
+  if (!teilMaterialien.has(schluessel)) teilMaterialien.set(schluessel, detailAuflegen(FIGUR_MAT[art].clone(), oberflaeche));
+  return teilMaterialien.get(schluessel);
+}
+
 // ---------- Formen-Sammler ----------
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler();
@@ -90,10 +99,10 @@ class Teile {
   }
 
   /** Fügt die gesammelten Formen als Meshes in die Gruppe ein. */
-  in(gruppe, { schatten = true } = {}) {
+  in(gruppe, { schatten = true, oberflaeche = null } = {}) {
     for (const [art, liste] of Object.entries(this.listen)) {
       if (!liste.length) continue;
-      const m = new THREE.Mesh(zusammenfuegen(liste), FIGUR_MAT[art]);
+      const m = new THREE.Mesh(zusammenfuegen(liste), teilMaterial(art, oberflaeche));
       m.castShadow = schatten && art !== "leucht";
       m.receiveShadow = art !== "leucht";
       m.userData.figur = true;

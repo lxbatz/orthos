@@ -11,6 +11,7 @@
 
 import * as THREE from "../../vendor/three.module.min.js";
 import { blenderObjekt } from "./blenderobjekte.js";
+import { kachelMaterial, reliefKarten, regolithBoden } from "./oberflaechen.js";
 import { Teile, KASTEN, ZYL } from "./figuren.js";
 import { textur, lichtTextur } from "./texturen.js";
 import { hash } from "../grafik16/pinsel.js";
@@ -31,7 +32,8 @@ const FLOSKELN = ["Gute Frage!", "Gern!", "Zusammenfassend …", "Hier sind 3 Pu
 function leinwand(w, h) {
   const c = document.createElement("canvas");
   c.width = w; c.height = h;
-  return [c, c.getContext("2d")];
+  // Auf dem Prozessor zeichnen: Die Bilder werden für das Relief wieder ausgelesen (oberflaechen.js), das wäre auf der Grafikkarte sehr langsam
+  return [c, c.getContext("2d", { willReadFrequently: true })];
 }
 
 // ---------- Texturen ----------
@@ -124,13 +126,49 @@ function schrift(text, farbe, breite = 256) {
 }
 
 const matCache = new Map();
-function texMat(name, bauen, opt = {}) {
+let mitDetails = false; // Hoch und Mittel: Relief (Normal Map) zu den gemalten Texturen, gesetzt in echoBauen
+function texMat(name, bauen, opt = {}, relief = null) {
   if (!matCache.has(name)) {
-    const t = textur(bauen(), { wiederholen: true });
-    matCache.set(name, new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, metalness: 0.4, ...opt }));
+    if (mitDetails && relief) matCache.set(name, kachelMaterial(reliefKarten(doppelt(bauen()), relief), opt));
+    else matCache.set(name, new THREE.MeshStandardMaterial({ map: textur(bauen(), { wiederholen: true }), roughness: 0.6, metalness: 0.4, ...opt }));
   }
   return matCache.get(name);
 }
+
+/** Gemalte Textur auf doppelte Größe bringen (scharfe Kanten), damit das Relief feiner wird. */
+function doppelt(c) {
+  const [d, x] = leinwand(c.width * 2, c.height * 2);
+  x.imageSmoothingEnabled = false;
+  x.drawImage(c, 0, 0, d.width, d.height);
+  return d;
+}
+
+const kurve = (t) => t * t * (3 - 2 * t);
+const bunt = (f) => Math.max(f[0], f[1], f[2]) - Math.min(f[0], f[1], f[2]) > 0.12;
+// Bodenplatten (doppelte Größe: 4 × 4 Platten je 128 px): Fugen vertieft, Leiterbahnen erhaben und blank
+const BODEN_RELIEF = {
+  hoehe: (x, y, f) => {
+    const e = Math.min(x % 128, 127 - (x % 128), y % 128, 127 - (y % 128));
+    return (e < 4 ? 0 : e < 10 ? kurve((e - 4) / 6) : 1) + (bunt(f) ? 0.3 : 0);
+  },
+  rau: (x, y, f) => (bunt(f) ? 0.22 : 0.5),
+  metall: (x, y, f) => (bunt(f) ? 0.85 : 0.55),
+  koernung: 0.25, normalStaerke: 3,
+};
+// Wandpaneele (doppelte Größe 512 × 256): Leuchtlinie oben, vier Paneele mit eingelassenen Lüftungsschlitzen
+const WAND_RELIEF = {
+  hoehe: (x, y) => {
+    if (y < 8) return 1.1;
+    const u = x % 128;
+    const e = Math.min(u - 4, 123 - u, y - 12, 251 - y);
+    if (e < 0) return 0;
+    const schlitz = u >= 28 && u < 100 && y >= 60 && y < 200 && (y - 60) % 28 < 10;
+    return (e < 6 ? 0.3 + 0.7 * kurve(e / 6) : 1) - (schlitz ? 0.8 : 0);
+  },
+  rau: (x, y) => (y < 8 ? 0.3 : 0.5),
+  metall: () => 0.6,
+  koernung: 0.25, normalStaerke: 3,
+};
 
 function wandFlaeche(gruppe, mat, richtung, a, b, fest, y0, y1) {
   const laenge = Math.abs(b - a), hoehe = y1 - y0;
@@ -156,7 +194,7 @@ function ebenenBauen(szene) {
   EBENEN.forEach((t, i) => {
     const farbe = farbeVon(t);
     const x0 = t.x0 * E, x1 = (t.x1 + 1) * E, z0 = t.y0 * E, z1 = (t.y1 + 1) * E;
-    const bodenMat = texMat(`boden_${t.id}`, () => bodenTextur(farbe, 10 + i), { emissive: "#ffffff", emissiveIntensity: 0.0 });
+    const bodenMat = texMat(`boden_${t.id}`, () => bodenTextur(farbe, 10 + i), { emissive: "#ffffff", emissiveIntensity: 0.0 }, BODEN_RELIEF);
     // Leuchtende Leiterbahnen als zweite, additive Schicht
     const geo = new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2);
     const uv = geo.attributes.uv;
@@ -165,7 +203,7 @@ function ebenenBauen(szene) {
     boden.position.set((x0 + x1) / 2, t.h + 0.01, (z0 + z1) / 2);
     boden.receiveShadow = true;
     g.add(boden);
-    const wandMat = texMat(`wand_${t.id}`, () => wandTextur(farbe));
+    const wandMat = texMat(`wand_${t.id}`, () => wandTextur(farbe), {}, WAND_RELIEF);
     // Die Nordseite fällt zur nächsten Ebene ab, die anderen Seiten bis auf den Kraterboden
     const unten = EBENEN[i + 1];
     wandFlaeche(g, wandMat, "n", x0, x1, z0, unten ? unten.h : FUSS, t.h);
@@ -203,7 +241,7 @@ function rasterDekoBauen(szene, animationen) {
       } else if (z === "S") {
         server.push([cx, h, cz, farbe, tx * 7 + ty]);
       } else if (z === "K") {
-        const k = blenderObjekt("kiste_orange"); k.position.set(cx, h, cz); k.rotation.y = hash(tx, ty, 3); kisten.push(k);
+        const k = blenderObjekt("kiste_orange", { oberflaeche: "metall" }); k.position.set(cx, h, cz); k.rotation.y = hash(tx, ty, 3); kisten.push(k);
       } else if (z === "L") {
         t.add(ZYL(), DUNKEL, [cx, h + 2.25, cz], [0, 0, 0], [0.7, 4.5, 0.7], { art: "glanz" });
         L(ZYL(), farbe, [cx, h + 2.4, cz], [0, 0, 0], [0.74, 3.4, 0.2]);
@@ -230,14 +268,14 @@ function rasterDekoBauen(szene, animationen) {
     t.add(KASTEN(), "#1a1d26", [(x0 + x1) / 2, (r.hUnten - 6) / 2 - 0.2, (zN + zS) / 2], [0, 0, 0], [x1 - x0 - 0.2, r.hUnten + 6, zS - zN - 0.2]);
   }
   const g = new THREE.Group();
-  t.in(g);
+  t.in(g, { oberflaeche: "metall" });
   leucht.in(g);
   for (const k of kisten) g.add(k);
   // Serverschränke mit blinkenden Lämpchen
   const lampen = [];
   for (const [cx, h, cz, farbe, saat] of server) {
     // Gehäuse aus Blender (gedreht: Lüftungsschlitze nach Norden und Süden), Einschübe mit Lämpchen nach Osten und Westen
-    const gehaeuse = blenderObjekt("server");
+    const gehaeuse = blenderObjekt("server", { oberflaeche: "metall" });
     gehaeuse.position.set(cx, h, cz); gehaeuse.rotation.y = Math.PI / 2;
     g.add(gehaeuse);
     const m = new THREE.MeshStandardMaterial({ color: "#1c2028", roughness: 0.5, metalness: 0.6, emissive: "#ffffff", emissiveMap: textur(serverTextur(farbe, saat)), emissiveIntensity: 1 });
@@ -278,10 +316,12 @@ function kabelBauen(szene, animationen, kernPos) {
 function umgebungBauen(szene, mitte, animationen) {
   weltraumBauen(szene, mitte, animationen);
   const fels = texMat("fels", felsTextur, { roughness: 0.95, metalness: 0 });
+  // Kraterboden: Hoch und Mittel mit Regolith-Relief (Krater, Kiesel), sonst die einfache Felstextur
+  const felsBoden = mitDetails ? kachelMaterial(regolithBoden(), { normalStaerke: 1 }) : fels;
   const bodenGeo = new THREE.CircleGeometry(170, 48).rotateX(-Math.PI / 2);
   const uv = bodenGeo.attributes.uv;
   for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * 20, uv.getY(k) * 20);
-  const boden = new THREE.Mesh(bodenGeo, fels);
+  const boden = new THREE.Mesh(bodenGeo, felsBoden);
   boden.position.set(mitte.x, -6, mitte.z);
   boden.receiveShadow = true;
   szene.add(boden);
@@ -294,7 +334,7 @@ function umgebungBauen(szene, mitte, animationen) {
   szene.add(wand);
   // Kraterrand: ein flacher Ring außen herum
   const randGeo = new THREE.RingGeometry(120, 260, 48).rotateX(-Math.PI / 2);
-  const rand = new THREE.Mesh(randGeo, fels);
+  const rand = new THREE.Mesh(randGeo, felsBoden);
   rand.position.set(mitte.x, 28, mitte.z);
   szene.add(rand);
   // Felsbrocken
@@ -306,7 +346,7 @@ function umgebungBauen(szene, mitte, animationen) {
     t.add(brocken, i % 3 ? FELS : "#6a6a72", [mitte.x + Math.cos(w) * r, -6 + s * 0.4, mitte.z + Math.sin(w) * r], [hash(i, 4, 5) * 3, hash(i, 5, 5) * 3, 0], [s, s * 0.7, s]);
   }
   const g = new THREE.Group();
-  t.in(g);
+  t.in(g, { oberflaeche: "gestein" });
   szene.add(g);
 }
 
@@ -324,7 +364,7 @@ function sperreBauen(o, animationen) {
     t.add(KASTEN(), farbe, [s * (breite / 2 + 0.7), 5.3, 0], [0, 0, 0], [1.3, 0.2, 1.5], { art: "leucht" });
   }
   t.add(KASTEN(), "#242834", [0, 5.6, 0], [0, 0, 0], [breite + 2.6, 0.6, 1.4], { art: "glanz" });
-  t.in(g);
+  t.in(g, { oberflaeche: "metall" });
   const vorhangMat = new THREE.MeshBasicMaterial({ map: textur(sperrTextur(farbe)), transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
   const vorhang = new THREE.Mesh(new THREE.PlaneGeometry(breite, 5.2), vorhangMat);
   vorhang.position.y = 2.6;
@@ -350,7 +390,7 @@ function sperreBauen(o, animationen) {
 function terminalBauen(o, animationen) {
   const farbe = o.farbe ?? FARBE.rand;
   const g = new THREE.Group();
-  g.add(blenderObjekt("terminal_pult"));
+  g.add(blenderObjekt("terminal_pult", { oberflaeche: "metall" }));
   const [c, x] = leinwand(128, 96);
   x.fillStyle = "#04060c"; x.fillRect(0, 0, 128, 96);
   x.fillStyle = farbe;
@@ -501,6 +541,7 @@ function medianBauen(animationen) {
 
 export function echoBauen(szene, raster, kontext) {
   const { animationen, qualitaet } = kontext;
+  mitDetails = Boolean(qualitaet.details);
   const B = raster[0].length * E, T = raster.length * E;
   const mitte = new THREE.Vector3(B / 2, 0, T / 2);
   szene.background = new THREE.Color("#03040a");

@@ -9,6 +9,7 @@
 
 import * as THREE from "../../vendor/three.module.min.js";
 import { blenderObjekt } from "./blenderobjekte.js";
+import { detailAuflegen, kachelMaterial, regolithBoden } from "./oberflaechen.js";
 import { Teile, KUGEL, KUGEL_K, ZYL, KASTEN, KEGEL, KAPSEL } from "./figuren.js";
 import { textur, lichtTextur } from "./texturen.js";
 import { hash } from "../grafik16/pinsel.js";
@@ -200,7 +201,8 @@ function felsGeometrie(randPunkte, tiefe, saat, farben = ["#4a4450", "#5e5866", 
   return o;
 }
 
-const felsMaterial = () => new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.95 });
+const METALL = { oberflaeche: "metall" };
+const felsMaterial = () => detailAuflegen(new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.95 }), "gestein");
 
 /** Verbeult eine Geometrie wie Gestein (gleiche Positionen bekommen dieselbe Verschiebung, also keine Risse). */
 function verbeulen(geo, staerke, saat) {
@@ -314,7 +316,7 @@ function himmelBauen(szene, mitte, animationen, qualitaet) {
 
   // Brocken in der Ringebene (instanziert): dicht in der Nähe, dünner bis zum Horizont
   const anzahl = Math.round(1400 * (qualitaet.partikel ?? 1));
-  const brocken = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshStandardMaterial({ color: "#8a8078", flatShading: true, roughness: 1 }), anzahl);
+  const brocken = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), detailAuflegen(new THREE.MeshStandardMaterial({ color: "#8a8078", flatShading: true, roughness: 1 }), "gestein"), anzahl);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(), v = new THREE.Vector3();
   let k = 0;
   for (let i = 0; i < anzahl * 3 && k < anzahl; i++) {
@@ -348,7 +350,7 @@ function himmelBauen(szene, mitte, animationen, qualitaet) {
 
 /** Große Felsformationen in Form von Satzzeichen, die rund um den Spielbereich schweben. */
 function formationenBauen(szene, mitte, animationen, B, T) {
-  const material = new THREE.MeshStandardMaterial({ color: "#6a6474", flatShading: true, roughness: 0.95 });
+  const material = detailAuflegen(new THREE.MeshStandardMaterial({ color: "#6a6474", flatShading: true, roughness: 0.95 }), "gestein");
   const zeichen = [",", ".", "?", "!", ";", ":", "„", "“", ",", "?", ",", "!", ".", ";"];
   const kristalle = ["#7ae4f4", "#ffb347", "#b48aff", "#7aff9a", "#ff6a5a"];
   const liste = [];
@@ -473,15 +475,15 @@ function dekoBauen(szene, raster, animationen) {
       }
       t.add(KUGEL_K(), "#4a4450", [x, 0.15, z], [0, 0, 0], [0.8, 0.3, 0.8]);
     } else if (ch === "C") {
-      const c = blenderObjekt(hash(tx, ty, 13) > 0.5 ? "container_orange" : "container_blau");
+      const c = blenderObjekt(hash(tx, ty, 13) > 0.5 ? "container_orange" : "container_blau", METALL);
       c.position.set(x, 0, z); c.rotation.y = hash(tx, ty, 14) * 0.4; szene.add(c);
     } else if (ch === "A") {
-      const a = blenderObjekt("antenne");
+      const a = blenderObjekt("antenne", METALL);
       a.position.set(x, 0, z); a.rotation.y = hash(tx, ty, 15) * Math.PI * 2; szene.add(a);
       lampen.push([x, 4.5, z]);
     }
   }));
-  t.in(szene);
+  t.in(szene, { oberflaeche: "gestein" });
   // Blinklampen auf den Antennen
   const l = new Teile();
   for (const p of lampen) l.add(KUGEL_K(), "#ff4040", p, [0, 0, 0], 0.12, { art: "leucht" });
@@ -528,7 +530,7 @@ function laserBrueckeBauen(o, animationen) {
   }
   // Emitter an beiden Enden
   for (const sz of [-1, 1]) for (const sx of [-1, 1]) {
-    const e = blenderObjekt("laser_emitter"); e.position.set(sx * breite / 2, 0, sz * laenge / 2); innen.add(e);
+    const e = blenderObjekt("laser_emitter", METALL); e.position.set(sx * breite / 2, 0, sz * laenge / 2); innen.add(e);
   }
   const lampenMat = new THREE.MeshBasicMaterial({ color: "#ff4040", toneMapped: false });
   for (const sz of [-1, 1]) for (const sx of [-1, 1]) for (const y of [0.08, 0.95]) {
@@ -561,7 +563,7 @@ function laserBrueckeBauen(o, animationen) {
 /** Raumfähre auf dem Landeplatz: Rumpf, Cockpit, Flügel und leuchtende Triebwerke. */
 export function shuttleBauen(animationen) {
   const g = new THREE.Group();
-  g.add(blenderObjekt("shuttle")); // Rumpf, Cockpit, Flügel, Triebwerke, Leitwerk, Landebeine (tools/blender/objekte.py)
+  g.add(blenderObjekt("shuttle", METALL)); // Rumpf, Cockpit, Flügel, Triebwerke, Leitwerk, Landebeine (tools/blender/objekte.py)
   const glut = new Teile();
   for (const s of [-1, 1]) glut.add(ZYL(1, 1, 12), "#7ae4f4", [s * 0.7, 1.2, -2.52], [Math.PI / 2, 0, 0], [0.24, 0.04, 0.24], { art: "leucht" });
   const gg = new THREE.Group();
@@ -577,7 +579,7 @@ export function shuttleBauen(animationen) {
 /** Datenterminal: Säule mit schräg gestelltem, leuchtendem Bildschirm (für Aufgaben auf den Asteroiden). */
 function terminalBauen(o, animationen) {
   const g = new THREE.Group();
-  g.add(blenderObjekt("terminal_saeule"));
+  g.add(blenderObjekt("terminal_saeule", METALL));
   const [c, x] = leinwand(128, 80);
   x.fillStyle = "#06121c"; x.fillRect(0, 0, 128, 80);
   x.fillStyle = o.farbe ?? "#7ae4f4"; x.font = "bold 46px sans-serif"; x.textAlign = "center"; x.fillText(o.zeichen ?? ",", 64, 56);
@@ -610,7 +612,7 @@ function rauschkernBauen(animationen) {
     t.add(KEGEL(6), "#3a3640", [Math.cos(w) * 0.6, -1.25, Math.sin(w) * 0.6], [Math.PI, 0, 0], [0.12, 0.6, 0.12], { art: "glanz" });
   }
   t.add(KUGEL_K(), "#ff4a3a", [0, 1.4, 0], [0, 0, 0], 0.12, { art: "leucht" });
-  t.in(koerper);
+  t.in(koerper, { oberflaeche: "metall" });
   // Glühender Kern im Spalt
   const kernMat = new THREE.MeshBasicMaterial({ color: "#ff5a40", toneMapped: false });
   const kern = new THREE.Mesh(new THREE.SphereGeometry(0.85, 24, 16), kernMat);
@@ -621,7 +623,7 @@ function rauschkernBauen(animationen) {
   const licht = new THREE.PointLight("#ff5a40", 18, 14, 2);
   koerper.add(licht);
   // Zwei Ringe, gegenläufig gekippt
-  const ringMat = new THREE.MeshStandardMaterial({ color: "#5a6070", metalness: 0.8, roughness: 0.3, emissive: "#38c8e0", emissiveIntensity: 0.25 });
+  const ringMat = detailAuflegen(new THREE.MeshStandardMaterial({ color: "#5a6070", metalness: 0.8, roughness: 0.3, emissive: "#38c8e0", emissiveIntensity: 0.25 }), "metall");
   const ringe = [[1.9, 0.5], [2.3, -0.7]].map(([r, kipp]) => {
     const halter = new THREE.Group();
     halter.rotation.x = kipp;
@@ -638,7 +640,7 @@ function rauschkernBauen(animationen) {
     return halter;
   });
   // Splitter: zerbrochene Satzzeichen, die um den Kern kreisen
-  const splitterMat = new THREE.MeshStandardMaterial({ color: "#6a6474", flatShading: true, roughness: 0.9 });
+  const splitterMat = detailAuflegen(new THREE.MeshStandardMaterial({ color: "#6a6474", flatShading: true, roughness: 0.9 }), "gestein");
   const splitter = [",", ".", "?", "!", "“", ";"].map((z, i) => {
     const f = zeichenFelsBauen(z, 0.16, 900 + i, splitterMat, "#ff6a5a");
     f.userData = { w: (i / 6) * Math.PI * 2, r: 3.1 + (i % 2) * 0.5, h: (i % 3 - 1) * 0.7 };
@@ -696,10 +698,15 @@ export function koloniosBauen(szene, raster, kontext) {
   widerschein.target.position.copy(mitte);
   szene.add(widerschein, widerschein.target);
 
-  const regolith = textur(regolithTextur(), { wiederholen: true });
-  regolith.repeat.set(1 / 7, 1 / 7);
-  const oberMat = new THREE.MeshStandardMaterial({ map: regolith, roughness: 0.95, metalness: 0.05 });
-  const randMat = new THREE.MeshStandardMaterial({ color: "#4a4450", roughness: 0.9, flatShading: true });
+  // Hoch und Mittel: Regolith mit Kratern und Kieseln als Normal Map (oberflaechen.js), Niedrig: einfache Textur
+  let oberMat;
+  if (qualitaet.details) oberMat = kachelMaterial(regolithBoden(), { wiederholen: [1 / 7, 1 / 7], normalStaerke: 1 });
+  else {
+    const regolith = textur(regolithTextur(), { wiederholen: true });
+    regolith.repeat.set(1 / 7, 1 / 7);
+    oberMat = new THREE.MeshStandardMaterial({ map: regolith, roughness: 0.95, metalness: 0.05 });
+  }
+  const randMat = detailAuflegen(new THREE.MeshStandardMaterial({ color: "#4a4450", roughness: 0.9, flatShading: true }), "gestein");
   for (const a of ASTEROIDEN) asteroidBauen(szene, a, animationen, oberMat, randMat);
 
   // Landeplatz-Markierung auf dem Punkt-Asteroiden

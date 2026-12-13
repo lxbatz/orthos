@@ -14,6 +14,7 @@
 
 import * as THREE from "../../vendor/three.module.min.js";
 import { blenderObjekt } from "./blenderobjekte.js";
+import { detailAuflegen, hoehenKarten, reliefHinzufuegen } from "./oberflaechen.js";
 import { Teile, KUGEL, KUGEL_K, ZYL, KASTEN, KEGEL, KAPSEL, RING } from "./figuren.js";
 import { textur, lichtTextur } from "./texturen.js";
 import { hash } from "../grafik16/pinsel.js";
@@ -37,7 +38,8 @@ export function schlag(zeit, krank = false) {
 function leinwand(w, h) {
   const c = document.createElement("canvas");
   c.width = w; c.height = h;
-  return [c, c.getContext("2d")];
+  // Auf dem Prozessor zeichnen: Die Bilder werden für das Relief wieder ausgelesen (oberflaechen.js), das wäre auf der Grafikkarte sehr langsam
+  return [c, c.getContext("2d", { willReadFrequently: true })];
 }
 
 /** Zeichnet etwas neunmal versetzt, damit die Textur nahtlos kachelt. */
@@ -91,6 +93,30 @@ function fleischTextur() {
   adernZeichnen(x, G, "rgba(70,30,90,0.35)", 2, 37, 6);
   return c;
 }
+
+/** Höhenkarte zum Gewebe (Hoch/Mittel): Zellen wölben sich, Adern treten hervor – an denselben Stellen wie in der Farbtextur. */
+function fleischHoehe() {
+  const G = 512;
+  const [c, x] = leinwand(G, G);
+  x.fillStyle = "#707070"; x.fillRect(0, 0, G, G);
+  for (let i = 0; i < 280; i++) {
+    const cx = hash(i, 1, 11) * G, cy = hash(i, 2, 11) * G, r = 7 + hash(i, 3, 11) * 24;
+    nahtlos(x, G, () => {
+      const g = x.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.1, cx, cy, r);
+      g.addColorStop(0, "rgba(255,255,255,0.35)"); g.addColorStop(0.75, "rgba(255,255,255,0.08)"); g.addColorStop(1, "rgba(0,0,0,0.3)");
+      x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill();
+    });
+  }
+  adernZeichnen(x, G, "rgba(255,255,255,0.55)", 6, 21);
+  adernZeichnen(x, G, "rgba(255,255,255,0.35)", 3, 37, 6);
+  // Einmal am Ende weichzeichnen (Filter bei jeder einzelnen Linie wäre sehr langsam)
+  const [w, wx] = leinwand(G, G);
+  wx.filter = "blur(1px)";
+  wx.drawImage(c, 0, 0);
+  return w;
+}
+
+let mitDetails = false; // gesetzt in organonBauen nach Grafikstufe
 
 /** Leuchtende Adern (Emissive-Karte) */
 function adernTextur() {
@@ -214,6 +240,8 @@ function gelaendeBauen(szene, mats) {
   geo.setIndex(new THREE.BufferAttribute(idx, 1));
   geo.computeVertexNormals();
   const m = gewebeMat("#ffffff", { vertexColors: true });
+  // Feucht glänzend in den Vertiefungen, matter auf den Zellen
+  if (mitDetails) reliefHinzufuegen(m, hoehenKarten(fleischHoehe(), { normalStaerke: 5, rau: (h) => 0.18 + h * 0.5, metall: 0.05 }));
   mats.push(m);
   const mesh = new THREE.Mesh(geo, m);
   mesh.receiveShadow = true;
@@ -238,7 +266,7 @@ function kuppelBauen(szene, mitte, mats) {
 function knochenhalleBauen(szene) {
   const g = new THREE.Group();
   const k = KAMMERN.find((k) => k.id === "knochen");
-  const mat = new THREE.MeshStandardMaterial({ color: KNOCHEN, roughness: 0.55, metalness: 0.02 });
+  const mat = detailAuflegen(new THREE.MeshStandardMaterial({ color: KNOCHEN, roughness: 0.55, metalness: 0.02 }), "stein");
   for (const ty of [91, 94, 97, 100, 103]) {
     const hw = k.rx * Math.sqrt(Math.max(0, 1 - ((ty - k.cy) / k.ry) ** 2)) - 0.5;
     const z = ty * E + E / 2, xl = (k.cx - hw) * E, xr = (k.cx + hw) * E;
@@ -269,7 +297,7 @@ function knochenhalleBauen(szene) {
       t.add(ZYL(1, 1, 12), KNOCHEN_DUNKEL, [cx, b + 3.4, cz], [0, 0, 0], [0.66, 0.12, 0.66]);
     }
   }
-  t.in(g);
+  t.in(g, { oberflaeche: "stein" });
   szene.add(g);
 }
 
@@ -277,7 +305,7 @@ function knochenhalleBauen(szene) {
 function muskelnBauen(szene, animationen) {
   const g = new THREE.Group();
   const k = KAMMERN.find((k) => k.id === "muskel");
-  const mat = gewebeMat(MUSKEL, { roughness: 0.35 });
+  const mat = detailAuflegen(gewebeMat(MUSKEL, { roughness: 0.35 }), "muskel");
   const buendel = [];
   for (let ty = 0; ty < RASTER.length; ty++) {
     for (let tx = 0; tx < RASTER[0].length; tx++) {
@@ -381,7 +409,7 @@ function nervenBauen(szene, animationen, lichter) {
 function wirbelsaeuleBauen(szene, animationen) {
   const g = new THREE.Group();
   const cx = 32.5 * E;
-  const mat = new THREE.MeshStandardMaterial({ color: KNOCHEN, roughness: 0.55 });
+  const mat = detailAuflegen(new THREE.MeshStandardMaterial({ color: KNOCHEN, roughness: 0.55 }), "stein");
   for (const ty of WIRBEL_Y) {
     const z = ty * E + E / 2;
     const bogen = new THREE.Mesh(new THREE.TorusGeometry(8.6, 0.95, 10, 36, Math.PI), mat);
@@ -488,11 +516,11 @@ function lagerBauen(szene, lichter) {
       if (z === "Z" && !gesehen.has(`${tx},${ty}`)) {
         for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) gesehen.add(`${tx + dx},${ty + dy}`);
         const cx = (tx + 1) * E, cz = (ty + 1) * E;
-        const zelt = blenderObjekt("zelt_kuppel"); zelt.position.set(cx, b, cz); szene.add(zelt);
+        const zelt = blenderObjekt("zelt_kuppel", { oberflaeche: "zelt" }); zelt.position.set(cx, b, cz); szene.add(zelt);
         t.add(RING(0.03), "#2aa6a0", [cx, b + 0.72, cz], [Math.PI / 2, 0, 0], [1.77, 1.77, 1.77], { art: "leucht" });
       } else if (z === "X") {
         const cx = tx * E + E / 2, cz = ty * E + E / 2;
-        const k = blenderObjekt("kiste_tuerkis"); k.position.set(cx, b, cz); k.rotation.y = hash(tx, ty, 3); szene.add(k);
+        const k = blenderObjekt("kiste_tuerkis", { oberflaeche: "metall" }); k.position.set(cx, b, cz); k.rotation.y = hash(tx, ty, 3); szene.add(k);
       }
     }
   }
@@ -509,7 +537,7 @@ function lagerBauen(szene, lichter) {
     }
   }
   const g = new THREE.Group();
-  t.in(g);
+  t.in(g, { oberflaeche: "metall" });
   szene.add(g);
 }
 
@@ -870,6 +898,7 @@ function malformisBauen(animationen) {
 
 export function organonBauen(szene, raster, kontext) {
   const { animationen, qualitaet } = kontext;
+  mitDetails = Boolean(qualitaet.details);
   const B = raster[0].length * E, T = raster.length * E;
   const mitte = new THREE.Vector3(B / 2, 0, T / 2);
   szene.background = new THREE.Color("#1a0408");

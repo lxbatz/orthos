@@ -6,6 +6,7 @@
 
 import * as THREE from "../../vendor/three.module.min.js";
 import { blenderObjekt } from "./blenderobjekte.js";
+import { kachelMaterial, reliefKarten, sandBoden } from "./oberflaechen.js";
 import { Teile, KASTEN, ZYL, KEGEL, KUGEL_K } from "./figuren.js";
 import { textur, lichtTextur } from "./texturen.js";
 import { hash } from "../grafik16/pinsel.js";
@@ -34,7 +35,8 @@ const BUNT = [ROT, BLAU, OCKER, GRUEN, TUERKIS, "#7b4bb0"];
 function leinwand(w, h) {
   const c = document.createElement("canvas");
   c.width = w; c.height = h;
-  return [c, c.getContext("2d")];
+  // Auf dem Prozessor zeichnen: Die Bilder werden für das Relief wieder ausgelesen (oberflaechen.js), das wäre auf der Grafikkarte sehr langsam
+  return [c, c.getContext("2d", { willReadFrequently: true })];
 }
 
 // ---------- Texturen ----------
@@ -199,12 +201,44 @@ function landeplatzTextur() {
 
 const stilVon = (t) => STIL[t?.id] ?? STIL.vorhof;
 const matCache = new Map();
-function texMat(name, bauen, opt = {}) {
+let mitDetails = false; // Hoch und Mittel: Relief (Normal Map) zu den gemalten Texturen, gesetzt in orthogonBauen
+function texMat(name, bauen, opt = {}, relief = null) {
   if (!matCache.has(name)) {
-    const t = textur(bauen(), { wiederholen: true });
-    matCache.set(name, new THREE.MeshStandardMaterial({ map: t, roughness: 0.85, metalness: 0, ...opt }));
+    if (mitDetails && relief) matCache.set(name, kachelMaterial(reliefKarten(bauen(), relief), opt));
+    else matCache.set(name, new THREE.MeshStandardMaterial({ map: textur(bauen(), { wiederholen: true }), roughness: 0.85, metalness: 0, ...opt }));
   }
   return matCache.get(name);
+}
+
+// Relief der Bodenfliesen (4 × 4 Platten je 128 px): Fugen vertieft, Kanten leicht gefast,
+// farbige Einlagen (kräftige Farben) etwas tiefer und glatter poliert.
+const kurve = (t) => t * t * (3 - 2 * t);
+const saettigung = (f) => Math.max(f[0], f[1], f[2]) - Math.min(f[0], f[1], f[2]);
+const FLIESEN_RELIEF = {
+  hoehe: (x, y, f) => {
+    const e = Math.min(x % 128, 127 - (x % 128), y % 128, 127 - (y % 128));
+    const kante = e < 2 ? 0 : e < 7 ? kurve((e - 2) / 5) : 1;
+    return kante - (saettigung(f) > 0.28 ? 0.12 : 0);
+  },
+  rau: (x, y, f) => (saettigung(f) > 0.28 ? 0.42 : 0.72),
+  koernung: 0.16, normalStaerke: 3,
+};
+// Relief der Wände: Quader (Reihen ab y = 46, 34 px hoch, 128 px breit, versetzt) mit Fugen; Fries oben mit erhabenem Mäander.
+function wandRelief(stil) {
+  const maeander = new THREE.Color(stil.fries[1]);
+  maeander.convertLinearToSRGB();
+  return {
+    hoehe: (x, y, f) => {
+      if (y < 40) return 0.6 + (Math.abs(f[0] - maeander.r) + Math.abs(f[1] - maeander.g) + Math.abs(f[2] - maeander.b) < 0.18 ? 0.35 : 0);
+      if (y < 44) return 0.9;
+      if (y < 46) return 0.2;
+      const r = Math.floor((y - 46) / 34), v = (y - 46) % 34, u = (((x + (r % 2) * 64) % 128) + 128) % 128;
+      const e = Math.min(u, 127 - u, v, 33 - v);
+      return e < 2 ? 0 : e < 8 ? 0.25 + 0.75 * kurve((e - 2) / 6) : 1;
+    },
+    rau: (x, y) => (y < 46 ? 0.55 : 0.8),
+    koernung: 0.22, normalStaerke: 3,
+  };
 }
 
 /** Senkrechte Wandfläche mit gekachelter Textur. richtung: "s" (zeigt nach +z), "n", "w", "o". */
@@ -232,7 +266,7 @@ function terrassenBauen(szene) {
     const stil = stilVon(t);
     const x0 = t.x0 * E, x1 = (t.x1 + 1) * E, z0 = t.y0 * E, z1 = (t.y1 + 1) * E;
     // Boden
-    const bodenMat = texMat(`boden_${t.id}`, () => fliesenTextur(stil, 10 + i));
+    const bodenMat = texMat(`boden_${t.id}`, () => fliesenTextur(stil, 10 + i), {}, FLIESEN_RELIEF);
     const geo = new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2);
     const uv = geo.attributes.uv;
     for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * ((x1 - x0) / 8), uv.getY(k) * ((z1 - z0) / 8));
@@ -242,7 +276,7 @@ function terrassenBauen(szene) {
     g.add(boden);
     if (t.h <= 0) return;
     // Wände (die Südseite beginnt auf der Höhe der Terrasse darunter)
-    const wandMat = texMat(`wand_${t.id}`, () => wandTextur(stil, 20 + i));
+    const wandMat = texMat(`wand_${t.id}`, () => wandTextur(stil, 20 + i), {}, wandRelief(stil));
     const unten = TERRASSEN[i - 1];
     wandFlaeche(g, wandMat, "s", x0, x1, z1, unten?.h ?? 0, t.h);
     wandFlaeche(g, wandMat, "w", z0, z1, x0, 0, t.h);
@@ -287,7 +321,7 @@ function rasterDekoBauen(szene, animationen) {
         t.add(KASTEN(), f, [cx, h + 0.8, cz], [0, 0, 0], [1.6, 1.6, 1.6]);
         gold.add(KASTEN(), GOLD, [cx, h + 1.64, cz], [0, 0, 0], [1.66, 0.08, 1.66]);
       } else if (z === "K") {
-        const k = blenderObjekt("kiste_orange"); k.position.set(cx, h, cz); k.rotation.y = 0.2 + (hash(tx, ty, 9) - 0.5) * 0.5; szene.add(k);
+        const k = blenderObjekt("kiste_orange", { oberflaeche: "metall" }); k.position.set(cx, h, cz); k.rotation.y = 0.2 + (hash(tx, ty, 9) - 0.5) * 0.5; szene.add(k);
       }
     }
   }
@@ -310,7 +344,7 @@ function rasterDekoBauen(szene, animationen) {
     gold.add(KASTEN(), GOLD, [cx, sh.h + 6.86, (z0 + z1) / 2], [0, 0, 0], [1.9, 0.12, z1 - z0 + 0.1]);
   }
   const g = new THREE.Group();
-  t.in(g);
+  t.in(g, { oberflaeche: "stein" });
   gold.in(g);
   szene.add(g);
 }
@@ -349,7 +383,7 @@ function beckenBauen(szene, animationen, sonnenRichtung, qualitaet) {
     y += hoehe;
   }
   const g = new THREE.Group();
-  t.in(g);
+  t.in(g, { oberflaeche: "stein" });
   szene.add(g);
   // Wasserschleier an allen vier Seiten jeder Stufe: Streifen, die nach unten ziehen
   const schleier = schleierMaterial("#c8f8ff");
@@ -407,7 +441,7 @@ function zelteBauen(szene) {
       if (RASTER[ty][tx] !== "Z" || gesehen.has(`${tx},${ty}`)) continue;
       for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) gesehen.add(`${tx + dx},${ty + dy}`);
       const cx = (tx + 1) * E, cz = (ty + 1) * E;
-      const zelt = blenderObjekt("zelt_orthogon"); zelt.position.set(cx, 0, cz); szene.add(zelt);
+      const zelt = blenderObjekt("zelt_orthogon", { oberflaeche: "zelt" }); zelt.position.set(cx, 0, cz); szene.add(zelt);
     }
   }
   const g = new THREE.Group();
@@ -445,9 +479,14 @@ function umgebungBauen(szene, mitte, animationen) {
   szene.add(mond);
 
   // Boden: weite Sandebene
-  const sand = textur(sandTextur(), { wiederholen: true });
-  sand.repeat.set(90, 90);
-  const ebene = new THREE.Mesh(new THREE.PlaneGeometry(1800, 1800).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: sand, roughness: 1 }));
+  let sandMat;
+  if (mitDetails) sandMat = kachelMaterial(sandBoden(), { wiederholen: [90, 90], normalStaerke: 1 });
+  else {
+    const sand = textur(sandTextur(), { wiederholen: true });
+    sand.repeat.set(90, 90);
+    sandMat = new THREE.MeshStandardMaterial({ map: sand, roughness: 1 });
+  }
+  const ebene = new THREE.Mesh(new THREE.PlaneGeometry(1800, 1800).rotateX(-Math.PI / 2), sandMat);
   ebene.position.set(mitte.x, -0.03, mitte.z);
   ebene.receiveShadow = true;
   szene.add(ebene);
@@ -563,7 +602,7 @@ function torBauen(o, animationen) {
   }
   t.add(KASTEN(), stil.fries[0], [0, 8.0, 0], [0, 0, 0], [breite + 4.4, 1.2, 2.2]);
   t.add(KASTEN(), GOLD, [0, 8.68, 0], [0, 0, 0], [breite + 4.6, 0.16, 2.3]);
-  t.in(g);
+  t.in(g, { oberflaeche: "stein" });
   const platte = new THREE.Mesh(new THREE.BoxGeometry(breite, 7.2, 0.6),
     [stil.wand, stil.wand, stil.wand, stil.wand].map((f) => new THREE.MeshStandardMaterial({ color: f, roughness: 0.8 }))
       .concat([new THREE.MeshStandardMaterial({ map: textur(torTextur(stil)), roughness: 0.7 }), new THREE.MeshStandardMaterial({ map: textur(torTextur(stil)), roughness: 0.7 })]));
@@ -592,7 +631,7 @@ function steleBauen(o, animationen) {
   t.add(KASTEN(), WEISS, [0, 0.2, 0], [0, 0, 0], [1.9, 0.4, 1.2]);
   t.add(KASTEN(), o.farbe ?? BLAU, [0, 2.0, 0], [0, 0, 0], [1.5, 3.4, 0.55]);
   t.add(KASTEN(), GOLD, [0, 3.8, 0], [0, 0, 0], [1.7, 0.2, 0.7]);
-  t.in(g);
+  t.in(g, { oberflaeche: "stein" });
   const schirm = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 2.4), new THREE.MeshBasicMaterial({ map: textur(steleTextur(o.leucht ?? "#9af0ff")), toneMapped: false }));
   schirm.position.set(0, 2.0, 0.29);
   g.add(schirm);
@@ -742,6 +781,7 @@ function obliquusBauen(animationen) {
 
 export function orthogonBauen(szene, raster, kontext) {
   const { animationen, qualitaet } = kontext;
+  mitDetails = Boolean(qualitaet.details);
   const B = raster[0].length * E, T = raster.length * E;
   const mitte = new THREE.Vector3(B / 2, 0, T / 2);
   szene.background = new THREE.Color("#ffa070");
