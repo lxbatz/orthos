@@ -4,6 +4,7 @@
 
 import * as THREE from "../../vendor/three.module.min.js";
 import { OBJEKTE } from "./objekte_daten.js";
+import { detailAuflegen } from "./oberflaechen.js";
 
 const cache = new Map();
 const ausBase64 = (b64, Typ) => { const roh = atob(b64); const u8 = new Uint8Array(roh.length); for (let i = 0; i < roh.length; i++) u8[i] = roh.charCodeAt(i); return new Typ(u8.buffer); };
@@ -28,9 +29,17 @@ function geometrie(name) {
   return cache.get(name);
 }
 
+// Varianten mit Oberflächen-Details (oberflaechen.js), etwa abgenutztes Metall
+const mitDetails = new Map();
+function material(oberflaeche) {
+  if (!oberflaeche) return OBJEKT_MAT;
+  if (!mitDetails.has(oberflaeche)) mitDetails.set(oberflaeche, detailAuflegen(OBJEKT_MAT.clone(), oberflaeche));
+  return mitDetails.get(oberflaeche);
+}
+
 /** Ein Blender-Objekt als Mesh (Ursprung wie im Skript: Mitte unten, Blick nach +z). */
-export function blenderObjekt(name, { schatten = true } = {}) {
-  const m = new THREE.Mesh(geometrie(name), OBJEKT_MAT);
+export function blenderObjekt(name, { schatten = true, oberflaeche = null } = {}) {
+  const m = new THREE.Mesh(geometrie(name), material(oberflaeche));
   m.castShadow = schatten;
   m.receiveShadow = true;
   return m;

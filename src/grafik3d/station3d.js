@@ -15,9 +15,11 @@ import { textur, lichtTextur } from "./texturen.js";
 import { hash } from "../grafik16/pinsel.js";
 import { E, welt } from "./raster.js";
 import { blenderObjekt } from "./blenderobjekte.js";
+import { stationBoden, stationWand, kachelMaterial, detailAuflegen } from "./oberflaechen.js";
 
 const BLOCK = new Set(["#", "F", "K", "C", "L", " "]);
 const WAND_H = 4.2;
+const METALL = { oberflaeche: "metall" }; // Blender-Objekte mit abgenutzter Metall-Struktur
 
 function netz(geo, material, schatten = true) {
   const m = new THREE.Mesh(geo, material);
@@ -134,20 +136,25 @@ export function stationBauen(szene, raster, kontext) {
   szene.add(haupt, haupt.target);
 
   // Boden
-  const bt = textur(bodenTextur(), { wiederholen: true });
-  bt.repeat.set(B / 8, T / 8);
-  const boden = new THREE.Mesh(new THREE.PlaneGeometry(B, T).rotateX(-Math.PI / 2),
-    new THREE.MeshStandardMaterial({ map: bt, roughness: 0.55, metalness: 0.45 }));
+  // Hoch und Mittel: Platten mit Normal Map und Glanzkarte (oberflaechen.js), Niedrig: einfache Textur wie bisher
+  let bodenMat;
+  if (qualitaet.details) bodenMat = kachelMaterial(stationBoden(), { wiederholen: [B / 8, T / 8], normalStaerke: 1 });
+  else {
+    const bt = textur(bodenTextur(), { wiederholen: true });
+    bt.repeat.set(B / 8, T / 8);
+    bodenMat = new THREE.MeshStandardMaterial({ map: bt, roughness: 0.55, metalness: 0.45 });
+  }
+  const boden = new THREE.Mesh(new THREE.PlaneGeometry(B, T).rotateX(-Math.PI / 2), bodenMat);
   boden.position.set(B / 2, 0, T / 2);
   boden.receiveShadow = true;
   szene.add(boden);
 
   // Wände, Fenster und Deko aus dem Raster
   const wt = wandTexturen();
-  const wandMat = new THREE.MeshStandardMaterial({
-    map: textur(wt.farbe), emissiveMap: textur(wt.leuchten), emissive: "#ffffff", emissiveIntensity: 1.2, roughness: 0.6, metalness: 0.5,
-  });
-  const rahmen = mat("#2a303a", { metalness: 0.6, roughness: 0.4 });
+  const leuchten = { emissiveMap: textur(wt.leuchten), emissive: "#ffffff", emissiveIntensity: 1.2 };
+  const wandMat = qualitaet.details ? kachelMaterial(stationWand(), leuchten)
+    : new THREE.MeshStandardMaterial({ map: textur(wt.farbe), roughness: 0.6, metalness: 0.5, ...leuchten });
+  const rahmen = detailAuflegen(new THREE.MeshStandardMaterial({ color: "#2a303a", metalness: 0.6, roughness: 0.4, flatShading: true }), "metall");
   const glas = new THREE.MeshStandardMaterial({ color: "#6ab8ff", transparent: true, opacity: 0.12, roughness: 0.05, metalness: 0.2, depthWrite: false });
   const bildMat = new THREE.MeshBasicMaterial({ map: textur(bildschirmTextur()), toneMapped: false });
   const saeuleLicht = new THREE.MeshBasicMaterial({ color: "#7ae8ff", toneMapped: false });
@@ -168,14 +175,14 @@ export function stationBauen(szene, raster, kontext) {
       const scheibe = new THREE.Mesh(new THREE.BoxGeometry(quer ? E : 0.05, WAND_H - 1.3, quer ? 0.05 : E), glas);
       scheibe.position.set(x, 0.8 + (WAND_H - 1.3) / 2, z); szene.add(scheibe);
     } else if (ch === "K") {
-      const pult = blenderObjekt("konsole"); pult.position.set(x, 0, z); szene.add(pult);
+      const pult = blenderObjekt("konsole", METALL); pult.position.set(x, 0, z); szene.add(pult);
       const schirm = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.75), bildMat);
       schirm.position.set(x, 1.55, z - 0.244); szene.add(schirm);
     } else if (ch === "C") {
-      const stapel = blenderObjekt(`kisten_${(tx + ty) % 2}`);
+      const stapel = blenderObjekt(`kisten_${(tx + ty) % 2}`, METALL);
       stapel.position.set(x, 0, z); stapel.rotation.y = (hash(tx, ty, 2) - 0.5) * 1.2; szene.add(stapel);
     } else if (ch === "L") {
-      const saeule = blenderObjekt("lichtsaeule"); saeule.position.set(x, 0, z); szene.add(saeule);
+      const saeule = blenderObjekt("lichtsaeule", METALL); saeule.position.set(x, 0, z); szene.add(saeule);
       const streifen = new THREE.Mesh(new THREE.CylinderGeometry(0.435, 0.435, WAND_H - 1.0, 16, 1, true), saeuleLicht);
       streifen.position.set(x, WAND_H / 2, z); streifen.scale.set(1, 1, 0.25); szene.add(streifen);
     }
@@ -273,7 +280,7 @@ export function stationBauen(szene, raster, kontext) {
 /** Die Funkkonsole: Pult mit großem Bildschirm, darüber eine Antenne mit blinkendem Licht. */
 function funkkonsoleBauen(animationen) {
   const g = new THREE.Group();
-  g.add(blenderObjekt("funkkonsole"));
+  g.add(blenderObjekt("funkkonsole", METALL));
   const schirm = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.3), new THREE.MeshBasicMaterial({ map: textur(bildschirmTextur("#ffb84a")), toneMapped: false }));
   schirm.position.set(0, 2.0, -0.35); g.add(schirm);
   const lampe = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), new THREE.MeshBasicMaterial({ color: "#ff5040", toneMapped: false }));
@@ -291,10 +298,10 @@ function funkkonsoleBauen(animationen) {
 function schleuseBauen(animationen) {
   const g = new THREE.Group();
   const z0 = 0.85;
-  g.add(blenderObjekt("schleuse_rahmen"));
+  g.add(blenderObjekt("schleuse_rahmen", METALL));
   const haelften = [-1, 1].map((s) => {
     const h = new THREE.Group();
-    const platte = blenderObjekt("schleuse_tuer");
+    const platte = blenderObjekt("schleuse_tuer", METALL);
     if (s < 0) platte.scale.x = -1; // linke Hälfte gespiegelt: Fenster zur Mitte
     h.add(platte);
     const fenster = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.9, 0.18), new THREE.MeshBasicMaterial({ color: "#3a7a9a", toneMapped: false })); fenster.position.set(-s * 0.4, 2.2, 0); h.add(fenster);

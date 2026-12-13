@@ -31,6 +31,7 @@ import { Action } from "./action.js";
 import { herzenJetzt, herzenMax, herzenSetzen, vorrat, vorratAendern } from "../zustand.js";
 import { Schattenwerfer } from "./schatten.js";
 import { Zusammenfassung } from "./zusammenfassen.js";
+import { detailsSetzen } from "./oberflaechen.js";
 import { STUFEN, startStufe, gewaehlteStufe, stufeSpeichern, Messung, istTouch, geraetInfo, Leistung, bildrateAn, bildrateSetzen } from "./qualitaet.js";
 
 const BAUER = { station: stationBauen, kolonios: koloniosBauen, orthogon: orthogonBauen, organon: organonBauen, echo: echoBauen };
@@ -47,6 +48,7 @@ export class Spiel3D {
     this.behaelter = behaelter;
     this.stufe = startStufe();
     this.q = { ...STUFEN[this.stufe] };
+    detailsSetzen(this.q.details);
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.q.pixelRatio));
     this.renderer.shadowMap.enabled = this.q.schatten;
@@ -127,6 +129,7 @@ export class Spiel3D {
   qualitaetSetzen(stufe, { speichern = false } = {}) {
     this.stufe = stufe;
     this.q = { ...STUFEN[stufe] };
+    detailsSetzen(this.q.details);
     if (speichern) stufeSpeichern(stufe);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.q.pixelRatio));
     this.renderer.shadowMap.enabled = this.q.schatten;

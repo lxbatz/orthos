@@ -7,6 +7,7 @@
 import * as THREE from "../../vendor/three.module.min.js";
 import { PORTRAITS } from "../grafik16/portraits.js";
 import { KOERPER, KNOCHEN } from "./koerper_daten.js";
+import { detailAuflegen } from "./oberflaechen.js";
 
 // ---------- Materialien ----------
 
@@ -26,6 +27,9 @@ const FIGUR_MAT = {
   glanz: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, metalness: 0.75 }),
   leucht: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }),
 };
+// Körperhülle aus Blender: Stoff-Struktur nur auf der Kleidung (Vertex-Attribut „haut“ = 1 auf Haut und Stiefeln)
+FIGUR_MAT.huelle = detailAuflegen(FIGUR_MAT.stoff.clone(), "stoff", { maske: "haut" });
+detailAuflegen(FIGUR_MAT.stoff, "stoff");
 
 // ---------- Formen-Sammler ----------
 
@@ -221,7 +225,9 @@ function koerperHuelle(d, knochen, wurzel) {
   const col = new Float32Array(region.length * 3);
   region.forEach((r, i) => { const c = farben[r]; col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; });
   g.setAttribute("color", new THREE.BufferAttribute(col, 3));
-  const mesh = new THREE.SkinnedMesh(g, FIGUR_MAT.stoff);
+  const stoff = new Set([1, 2, 3, ...(d.armeHaut ? [] : [6])]);
+  g.setAttribute("haut", new THREE.BufferAttribute(Float32Array.from(region, (r) => (stoff.has(r) ? 0 : 1)), 1));
+  const mesh = new THREE.SkinnedMesh(g, FIGUR_MAT.huelle);
   mesh.castShadow = true; mesh.receiveShadow = true;
   mesh.frustumCulled = false;
   wurzel.updateMatrixWorld(true);
