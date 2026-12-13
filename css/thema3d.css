@@ -141,3 +141,88 @@ body.mit-tastatur .umlaute { display: none; } /* Umlaute und Zeichen hat die Tas
   .tt-taste { height: 34px; font-size: 16px; }
   .tt-reihe { margin: 2px auto; gap: 3px; }
 }
+
+/* ---------- Bordcomputer (Terminal mit Reitern) ---------- */
+.hud-knoepfe button.hud-bord { background: linear-gradient(180deg, #2fa9c2, #1a7f96); color: #04121a; border-color: #7ae4f4; font-weight: 700;
+  box-shadow: 0 0 10px rgba(122, 228, 244, .45); padding-left: 16px; padding-right: 16px; }
+.hud-knoepfe button.hud-bord:hover { background: linear-gradient(180deg, #7ae4f4, #2fa9c2); }
+#fenster.terminal-fenster { width: min(940px, 100%); background:
+  repeating-linear-gradient(0deg, rgba(122, 228, 244, .035) 0 1px, transparent 1px 3px), linear-gradient(#0b1622, #060c14); }
+.terminal-kopf { border-bottom: 1px solid rgba(63, 184, 208, .45); padding-bottom: 8px; margin-bottom: 10px; }
+.terminal-titel { font-family: var(--logoschrift); color: var(--akzent-text); text-transform: uppercase; letter-spacing: 3px; font-size: 18px;
+  text-shadow: 0 0 10px rgba(122, 228, 244, .45); }
+.terminal-titel span { color: var(--hell-2); letter-spacing: 1.5px; font-size: 13px; }
+.terminal-zeile { font: 13px/1.5 ui-monospace, "SFMono-Regular", Consolas, monospace; color: #8fe3d0; margin-top: 4px; }
+.terminal-zeile b { color: #8af09a; }
+.terminal-rang { color: var(--hell-2); }
+.terminal-start .terminal-zeile { animation: terminal-tippen .9s steps(36, end) both; }
+.terminal-start .terminal-inhalt { animation: terminal-ein .35s .6s ease-out both; }
+@keyframes terminal-tippen { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes terminal-ein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .terminal-start .terminal-zeile, .terminal-start .terminal-inhalt { animation: none; } }
+.terminal-reiter { display: flex; gap: 6px; flex-wrap: wrap; position: sticky; top: -20px; z-index: 2; margin: 0 -4px 12px; padding: 6px 4px;
+  background: #08121c; border-bottom: 1px solid rgba(63, 184, 208, .3); }
+.terminal-tab { font: 600 13px var(--titelschrift); text-transform: uppercase; letter-spacing: .8px; color: var(--hell-2); cursor: pointer;
+  background: rgba(255, 255, 255, .05); border: 1px solid rgba(63, 184, 208, .45); border-radius: 3px; padding: 7px 12px; }
+.terminal-tab:hover { color: #fff; background: rgba(122, 228, 244, .14); }
+.terminal-tab.aktiv { background: #7ae4f4; color: #04121a; border-color: #7ae4f4; box-shadow: 0 0 10px rgba(122, 228, 244, .4); }
+.terminal-tab:focus-visible, .archiv-karte:focus-visible, .archiv-chip:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.terminal-inhalt h3:first-child { margin-top: 0; }
+.terminal .klein { font-size: 13px; color: var(--hell-2); }
+
+/* Logbuch */
+.terminal-kennzahlen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.terminal-kennzahlen > div { border: 1px solid rgba(63, 184, 208, .35); border-radius: 4px; padding: 8px 10px; font-size: 13px; color: var(--hell-2); }
+.terminal-kennzahlen b { display: block; font: 600 20px var(--titelschrift); color: var(--hell); font-variant-numeric: tabular-nums; }
+.terminal-diagramme { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.terminal-diagramm { width: 100%; height: auto; display: block; }
+.terminal-diagramm .achse { stroke: rgba(169, 184, 196, .18); stroke-width: 1; }
+.terminal-diagramm .achsentext { fill: #a9b8c4; font: 11px var(--titelschrift); }
+.terminal-diagramm .wertetext { fill: #e8f0f5; font: 600 12px var(--titelschrift); }
+.terminal-diagramm .linie { fill: none; stroke: #7ae4f4; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.terminal-diagramm .flaeche { fill: rgba(122, 228, 244, .12); }
+.terminal-diagramm .punkt { fill: #7ae4f4; stroke: #0b1622; stroke-width: 2; }
+.terminal-diagramm .balken { fill: #3fb8d0; }
+.tabelle-rahmen { overflow-x: auto; }
+.terminal-tabelle { width: 100%; border-collapse: collapse; font-size: 14px; }
+.terminal-tabelle th, .terminal-tabelle td { text-align: left; padding: 6px 8px; border-bottom: 1px solid rgba(63, 184, 208, .2); vertical-align: top; }
+.terminal-tabelle th { color: var(--akzent-text); font: 600 12px var(--titelschrift); text-transform: uppercase; letter-spacing: .6px; }
+.terminal-tabelle .r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.terminal-liste { padding-left: 1.2em; margin: 0; }
+.terminal-liste li { margin: 5px 0; }
+
+/* Regelarchiv */
+.archiv-zaehler { display: grid; gap: 6px; margin-bottom: 10px; }
+.archiv-zaehler b { color: var(--akzent-text); font-size: 18px; }
+.archiv-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.archiv-chip { font: 13px var(--titelschrift); color: var(--hell-2); background: transparent; border: 1px solid rgba(63, 184, 208, .5); border-radius: 999px;
+  padding: 4px 12px; cursor: pointer; }
+.archiv-chip.aktiv { background: rgba(122, 228, 244, .2); color: #fff; border-color: #7ae4f4; }
+.archiv-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 8px; }
+.archiv-karte { display: grid; gap: 4px; align-content: start; text-align: left; font: inherit; color: var(--hell); cursor: pointer; min-height: 86px;
+  background: #0e1a26; border: 1px solid rgba(63, 184, 208, .5); border-left: 4px solid #3fb8d0; border-radius: 4px; padding: 8px 10px; }
+.archiv-karte:hover { background: #13263a; }
+.archiv-karte .regel-id { justify-self: start; }
+.archiv-titel { font-weight: 600; line-height: 1.3; }
+.archiv-quote { font-size: 12px; color: var(--hell-2); }
+.archiv-karte.baustelle { border-left-color: #ffb347; }
+.archiv-karte.gesperrt { cursor: default; opacity: .55; border-style: dashed; border-left-width: 1px; background: transparent; }
+.archiv-karte.gesperrt .regel-id { background: #4a5866; }
+.ueben-kopf { display: flex; justify-content: space-between; align-items: center; gap: 10px; color: var(--hell-2); margin-bottom: 10px; }
+.karteikarte { min-height: 220px; display: grid; place-items: center; text-align: center; gap: 10px; padding: 18px; border-radius: 6px;
+  background: #0e1a26; border: 1px solid rgba(63, 184, 208, .6); box-shadow: 0 0 18px rgba(63, 184, 208, .15); }
+.karteikarte-titel { font: 600 24px var(--titelschrift); color: var(--hell); }
+.karteikarte.rueckseite { display: block; text-align: left; padding: 0; background: none; border: 0; box-shadow: none; animation: karte-drehen .35s ease-out both; }
+@keyframes karte-drehen { from { transform: perspective(800px) rotateY(80deg); opacity: .2; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .karteikarte.rueckseite { animation: none; } }
+
+@media (max-width: 640px) {
+  .terminal-kennzahlen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .terminal-diagramme { grid-template-columns: minmax(0, 1fr); }
+  .terminal-tab { padding: 6px 8px; font-size: 12px; }
+  .terminal-titel { font-size: 15px; letter-spacing: 2px; }
+  .archiv-raster { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  .hud-knoepfe button.hud-bord { padding-left: 9px; padding-right: 9px; }
+}
+@media (max-width: 760px), (max-height: 500px) { .terminal-reiter { top: -12px; } }
+.archiv-bereich span { color: var(--hell-2); text-transform: none; letter-spacing: 0; font-size: 14px; }

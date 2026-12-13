@@ -7,7 +7,8 @@
 //   K  Konsole (Deko)    C  Kistenstapel     L  Lichtsäule
 //   .  Boden             (Leerzeichen) außerhalb der Station
 //
-// Objekte mit eigenem Modell (objektModell): bild "funkkonsole", bild "schleuse" (Luftschleuse zum Shuttle).
+// Objekte mit eigenem Modell (objektModell): bild "funkkonsole", bild "schleuse" (Luftschleuse zum Shuttle),
+// bild "bordcomputer" (Terminal für Crewakte, Status, Logbuch und Regelarchiv).
 
 import * as THREE from "../../vendor/three.module.min.js";
 import { mat } from "./figuren.js";
@@ -269,7 +270,8 @@ export function stationBauen(szene, raster, kontext) {
       const c = raster[ty]?.[tx];
       return c === "#" || c === "F" || c === "L" || c === undefined ? WAND_H : c === "C" ? 2.0 : c === "K" ? 1.8 : 0;
     },
-    objektModell: (o) => (o.bild === "funkkonsole" ? { modell: funkkonsoleBauen(animationen) } : o.bild === "schleuse" ? { modell: schleuseBauen(animationen) } : null),
+    objektModell: (o) => (o.bild === "funkkonsole" ? { modell: funkkonsoleBauen(animationen) } : o.bild === "schleuse" ? { modell: schleuseBauen(animationen) }
+      : o.bild === "bordcomputer" ? { modell: bordcomputerBauen(animationen) } : null),
     zusatz: [],
     licht: () => {},
     zustandGeaendert: feiern,
@@ -319,6 +321,46 @@ function schleuseBauen(animationen) {
     offen += Math.sign(ziel - offen) * Math.min(Math.abs(ziel - offen), dt * 0.8);
     for (const { h, s } of haelften) h.position.x = s * (0.86 + offen * 0.55);
     lampe.visible = ziel ? true : Math.sin(t * 3) > -0.2;
+  });
+  return g;
+}
+
+/** Bordcomputer-Terminal: Säule aus Blender mit Bildschirm, darüber eine schwebende Hologramm-Karte (Regelarchiv). */
+function bordcomputerBauen(animationen) {
+  const g = new THREE.Group();
+  const saeule = blenderObjekt("terminal_saeule", METALL);
+  saeule.scale.setScalar(1.3);
+  g.add(saeule);
+  const [c, x] = leinwand(256, 160);
+  x.fillStyle = "#04121a"; x.fillRect(0, 0, 256, 160);
+  x.strokeStyle = "#7ae4f4"; x.lineWidth = 4; x.strokeRect(6, 6, 244, 148);
+  x.fillStyle = "#7ae4f4"; x.font = "600 28px Orbitron, sans-serif"; x.textAlign = "center"; x.fillText("BORD", 128, 58); x.fillText("COMPUTER", 128, 92);
+  x.fillStyle = "#3a9aac";
+  for (let z = 0; z < 3; z++) x.fillRect(40, 108 + z * 12, 60 + hash(z, 3, 9) * 110, 5);
+  const schirm = new THREE.Mesh(new THREE.PlaneGeometry(1.04, 0.65), new THREE.MeshBasicMaterial({ map: textur(c), toneMapped: false }));
+  schirm.position.set(0, 1.21 * 1.3, 0.13 * 1.3 + 0.01);
+  schirm.rotation.x = -0.5;
+  g.add(schirm);
+  // Hologramm: eine Regelkarte, die sich langsam dreht
+  const [k, kx] = leinwand(128, 160);
+  kx.fillStyle = "rgba(20,60,80,0.55)"; kx.fillRect(0, 0, 128, 160);
+  kx.strokeStyle = "#9af0ff"; kx.lineWidth = 4; kx.strokeRect(4, 4, 120, 152);
+  kx.fillStyle = "#9af0ff"; kx.fillRect(14, 16, 40, 18);
+  kx.fillStyle = "#04121a"; kx.font = "bold 14px sans-serif"; kx.fillText("Z4", 22, 30);
+  kx.fillStyle = "#c8f8ff";
+  for (let z = 0; z < 6; z++) kx.fillRect(14, 50 + z * 16, 50 + hash(z, 5, 9) * 50, 5);
+  const karte = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.62), new THREE.MeshBasicMaterial({
+    map: textur(k), transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending,
+  }));
+  karte.position.set(0, 2.55, 0);
+  g.add(karte);
+  const schein = new THREE.Sprite(new THREE.SpriteMaterial({ map: textur(lichtTextur("rgba(122,228,244,1)")), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.5 }));
+  schein.position.set(0, 2.55, 0); schein.scale.setScalar(1.3);
+  g.add(schein);
+  animationen.push((t) => {
+    karte.rotation.y = t * 0.8;
+    karte.position.y = 2.55 + Math.sin(t * 1.6) * 0.06;
+    schirm.material.color.setScalar(0.85 + Math.sin(t * 2.1) * 0.15);
   });
   return g;
 }

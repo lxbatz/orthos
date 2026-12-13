@@ -18,6 +18,7 @@ import { kampf } from "../ui/kampf.js";
 import { istErledigt, erledigen } from "../zustand.js";
 import { RASTER, MEMBRANEN, WUCHER } from "./organon_layout.js";
 import { PROBEN, KNOCHEN, GELENKE, MUSKEL, REFLEX, NERVEN, SYNAPSE, WIRBEL, DIKTAT_SIGNAL, MALFORMIS, ARTIKEL } from "../inhalte/organon.js";
+import { bordcomputerAnzeigen } from "../ui/bordcomputer.js";
 
 const HADDAD = "Dr. Selma Haddad";
 const WILK = "Dr. Tomasz Wilk";
@@ -303,7 +304,8 @@ async function malformis(welt) {
 }
 
 async function shuttle(welt) {
-  const wahl = await frage("Shuttle", "Das Shuttle ist startbereit. Zurück zur Station Orthos?", ["Zur Station fliegen", "Hierbleiben"]);
+  const wahl = await frage("Shuttle", "Das Shuttle ist startbereit. Zurück zur Station Orthos? Über den Bordcomputer des Shuttles erreichst du auch deine Crewakte und das Regelarchiv.", ["Zur Station fliegen", "🖥️ Bordcomputer", "Hierbleiben"]);
+  if (wahl === 1) return bordcomputerAnzeigen();
   if (wahl !== 0) return;
   welt.reisen("station", "schleuse");
 }

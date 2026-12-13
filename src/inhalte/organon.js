@@ -424,7 +424,7 @@ export const MALFORMIS = {
   ],
   niederlage: [
     "Die Fangarme drängen dich aus der Herzkammer. Du ziehst dich zurück.",
-    "Schau dir die Regelkarten im Lernstand (Taste L) an und versuch es dann noch einmal.",
+    "Schau dir die Regelkarten im Regelarchiv des Bordcomputers (Taste B) an und versuch es dann noch einmal.",
   ],
   fragen: [
     {

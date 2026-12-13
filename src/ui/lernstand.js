@@ -1,18 +1,18 @@
-// Lernstand im Spiel: Die Lernenden sehen selbst, welche Bereiche und Regeln schon sitzen.
+// Lernstand im Spiel (Reiter „Status“ im Bordcomputer): Die Lernenden sehen selbst, welche Bereiche und Regeln schon sitzen.
 // Grundlage ist zustand.statistik (Quests: erster und letzter Durchgang, Kämpfe: alle).
 // Jede Aufgabe trägt seit dieser Version ihre Regeln mit (regeln, fehlerRegeln); ältere Einträge zählen nur in den Bereichen.
 
 import { zustand } from "../zustand.js";
-import { el, zeigen, knopf, schliessen } from "./fenster.js";
+import { el } from "./fenster.js";
 import { QUESTS, FERTIGKEITEN } from "../inhalte/quests.js";
 import { REGELN } from "../inhalte/regeln.js";
 import { regelkarten } from "./aufgaben.js";
 
-const BEREICH_DER_REGEL = (id) => ({ Z: "z", R: "r", Gr: "gr", Sb: "sb" })[String(id).match(/^[A-Za-z]+/)?.[0]] ?? null;
+export const BEREICH_DER_REGEL = (id) => ({ Z: "z", R: "r", Gr: "gr", Sb: "sb" })[String(id).match(/^[A-Za-z]+/)?.[0]] ?? null;
 const prozent = (r, n) => (n ? Math.round((100 * r) / n) : 0);
 
 /** Alle gewerteten Aufgaben: [{ quest, bereich, ok, regeln, fehlerRegeln }] (Wiederholungen zählen nicht). */
-function aufgabenSammeln() {
+export function aufgabenSammeln() {
   const st = zustand.statistik;
   const liste = [];
   const questBereich = Object.fromEntries(QUESTS.map((q) => [q.id, q.fertigkeit]));
@@ -33,7 +33,7 @@ function aufgabenSammeln() {
 }
 
 /** Trefferquote im ersten Versuch je Regel: { Z4: { richtig, gesamt } } */
-function regelnAuswerten(aufgaben) {
+export function regelnAuswerten(aufgaben) {
   const regeln = {};
   for (const a of aufgaben) {
     if (!a.regeln) continue;                       // alter Eintrag ohne Regeln
@@ -52,7 +52,14 @@ function balken(anteil, titel) {
     el("div", { class: "lern-fuellung", style: `width:${Math.round(anteil * 100)}%` }));
 }
 
-export function lernstandAnzeigen() {
+/** Baustellen: Regeln mit mindestens zwei Aufgaben und unter 70 % im ersten Versuch (schwächste zuerst). */
+export function baustellenVon(regeln) {
+  return Object.entries(regeln).filter(([id, r]) => REGELN[id] && r.gesamt >= 2 && r.richtig / r.gesamt < 0.7)
+    .sort(([, a], [, b]) => a.richtig / a.gesamt - b.richtig / b.gesamt).map(([id]) => id);
+}
+
+/** Inhalt des Reiters „Status“: Bereiche, Regeln, Baustellen, zuletzt gespielt. */
+export function lernstandInhalt() {
   const aufgaben = aufgabenSammeln();
   const regeln = regelnAuswerten(aufgaben);
 
@@ -81,9 +88,7 @@ export function lernstandAnzeigen() {
         el("span", { class: "lern-wert" }, `${r.richtig}/${r.gesamt}`))))
     : el("p", { class: "lern-leer" }, "Sobald du Aufgaben löst, siehst du hier jede Regel einzeln.");
 
-  // Baustellen: Regeln mit mindestens zwei Aufgaben und unter 70 % im ersten Versuch
-  const baustellen = eintraege.filter(([, r]) => r.gesamt >= 2 && r.richtig / r.gesamt < 0.7)
-    .sort(([, a], [, b]) => a.richtig / a.gesamt - b.richtig / b.gesamt).slice(0, 2).map(([id]) => id);
+  const baustellen = baustellenVon(regeln).slice(0, 2);
 
   // Letzte Quests
   const titel = Object.fromEntries(QUESTS.map((q) => [q.id, q.titel]));
@@ -97,20 +102,16 @@ export function lernstandAnzeigen() {
         `${ok} von ${a.length} im ersten Versuch`, q.durchgaenge > 1 ? ` · ${q.durchgaenge} Durchgänge` : "");
     });
 
-  zeigen(
-    el("h2", {}, "📊 Lernstand"),
+  return [
     el("p", { class: "untertitel" }, "Hier siehst du, was schon sitzt. Gezählt wird, was du im ersten Versuch richtig hast. Wiederholungen nach „Lösung zeigen“ zählen nicht mit."),
     el("h3", {}, "Bereiche"),
     el("div", { class: "lern-bereiche" }, bereiche),
     el("h3", {}, "Regeln"),
     regelListe,
     baustellen.length ? el("h3", {}, "🔧 Deine Baustellen") : null,
-    baustellen.length ? el("p", {}, "Diese Regeln klappen noch nicht sicher. Lies die Karte und spiele die Quest dazu noch einmal.") : null,
+    baustellen.length ? el("p", {}, "Diese Regeln klappen noch nicht sicher. Lies die Karte und spiele die Quest dazu noch einmal. Im Regelarchiv kannst du sie als Karteikarten üben.") : null,
     baustellen.length ? el("div", { class: "regelkarten" }, regelkarten(baustellen)) : null,
     letzte.length ? el("h3", {}, "Zuletzt gespielt") : null,
     letzte.length ? el("ul", { class: "lern-letzte" }, letzte) : null,
-    el("p", { class: "untertitel" }, "Mehr Details: Speichere deinen Spielstand im Menü als Datei und öffne ihn im ",
-      el("a", { href: "tools/dashboard.html", target: "_blank", rel: "noopener" }, "Dashboard"), "."),
-    el("div", { class: "knopfleiste" }, knopf("Schließen", schliessen)),
-  );
+  ];
 }

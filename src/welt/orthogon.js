@@ -15,6 +15,7 @@ import { kampf } from "../ui/kampf.js";
 import { istErledigt, erledigen } from "../zustand.js";
 import { RASTER, TREPPEN, SCHIEF } from "./orthogon_layout.js";
 import { INSCHRIFT, SAEULEN, DIKTAT_BAU, WASSER, KATALOG, DIKTAT_ARCHIV, OBLIQUUS } from "../inhalte/orthogon.js";
+import { bordcomputerAnzeigen } from "../ui/bordcomputer.js";
 
 const CASTELL = "Dr. Mira Castell";
 const LOT = "LOT-4";
@@ -207,7 +208,8 @@ async function obliquus(welt) {
 }
 
 async function shuttle(welt) {
-  const wahl = await frage("Shuttle", "Das Shuttle ist startbereit. Zurück zur Station Orthos?", ["Zur Station fliegen", "Hierbleiben"]);
+  const wahl = await frage("Shuttle", "Das Shuttle ist startbereit. Zurück zur Station Orthos? Über den Bordcomputer des Shuttles erreichst du auch deine Crewakte und das Regelarchiv.", ["Zur Station fliegen", "🖥️ Bordcomputer", "Hierbleiben"]);
+  if (wahl === 1) return bordcomputerAnzeigen();
   if (wahl !== 0) return;
   welt.reisen("station", "schleuse");
 }

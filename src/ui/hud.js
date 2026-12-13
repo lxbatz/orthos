@@ -1,8 +1,8 @@
 // Kopfleiste (Name, Stufe, XP) und die Fenster Aufgaben, Inventar, Code, Menü.
 
 import { el, zeigen, knopf, fokus, schliessen, istOffen, toast, textZeigen, bestaetigen } from "./fenster.js";
-import { heldenpassAnzeigen, kennungErfragen } from "./heldenpass.js";
-import { lernstandAnzeigen } from "./lernstand.js";
+import { kennungErfragen } from "./heldenpass.js";
+import { bordcomputerAnzeigen } from "./bordcomputer.js";
 import { HILFSMITTEL } from "../inhalte/hilfsmittel.js";
 import {
   zustand, beobachten, stufeVon, xpGeben, geben, speichern, herzenJetzt, herzenMax, vorrat,
@@ -290,7 +290,7 @@ function vollbildKnopf() {
 
 function menueAnzeigen() {
   const meldung = el("div", { class: "feedback", hidden: true });
-  const steuerung = einstellungen.steuerung?.() ?? "Laufen: Pfeiltasten oder W A S D · Sprechen/Benutzen: E oder Leertaste · Aufgaben: Q · Inventar: I · Crewausweis: P · Lernstand: L · Musik an/aus: M · Menü: Esc";
+  const steuerung = einstellungen.steuerung?.() ?? "Laufen: Pfeiltasten oder W A S D · Sprechen/Benutzen: E oder Leertaste · Aufgaben: Q · Inventar: I · Bordcomputer: B (Crewakte: P, Status: L) · Musik an/aus: M · Menü: Esc";
 
   const tonKnopf = knopf(tonText(), () => { stummSchalten(); tonKnopf.textContent = tonText(); }, "knopf zweitrangig");
   zeigen(
@@ -352,8 +352,7 @@ function creditsAnzeigen() {
 const AKTIONEN = {
   ziele: aufgabenAnzeigen,
   inventar: inventarAnzeigen,
-  heldenpass: heldenpassAnzeigen,
-  lernstand: lernstandAnzeigen,
+  bordcomputer: () => bordcomputerAnzeigen(),
   menue: menueAnzeigen,
 };
 const OHNE_FENSTER = {};
@@ -385,6 +384,7 @@ document.addEventListener("keydown", (ev) => {
   const taste = ev.key.toLowerCase();
   if (taste === "q") aufgabenAnzeigen();
   else if (taste === "i") inventarAnzeigen();
-  else if (taste === "p") heldenpassAnzeigen();
-  else if (taste === "l") lernstandAnzeigen();
+  else if (taste === "b") bordcomputerAnzeigen();
+  else if (taste === "p") bordcomputerAnzeigen("crew");
+  else if (taste === "l") bordcomputerAnzeigen("status");
 });

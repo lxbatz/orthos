@@ -112,24 +112,19 @@ function probepruefung() {
   ];
 }
 
-/** Zeigt den Crewausweis und die eigenen Texte. */
-export function heldenpassAnzeigen() {
+/** Inhalt des Reiters „Crewakte“ im Bordcomputer: Ausweis, Probeprüfung, eigene Texte. zurueck: Rückweg nach „Aussehen ändern“. */
+export function crewakteInhalt({ zurueck } = {}) {
   const h = zustand.held;
-  if (!h) {
-    zeigen(el("h2", {}, "🪪 Crewausweis"),
-      el("p", {}, "Du hast noch keinen Crewausweis. Melde dich bei Kommandantin Vega auf dem Kommandodeck."),
-      el("div", { class: "knopfleiste" }, knopf("Schließen", schliessen)));
-    return;
-  }
+  if (!h) return [el("p", {}, "Du hast noch keinen Crewausweis. Melde dich bei Kommandantin Vega auf dem Kommandodeck.")];
   const s = stufeVon(zustand.xp);
   const texte = Object.entries(zustand.texte);
-  zeigen(
+  return [
     el("div", { class: "dialog" },
       el("img", { class: "portrait", src: heldBild(h), alt: "" }),
       el("div", {},
         el("h2", {}, h.name),
         el("div", { class: "untertitel" }, `${klassenName(h)} · Stufe ${s.stufe}: ${s.titel} · ${zustand.xp} XP`),
-        null)),
+        knopf("🎨 Aussehen ändern", () => aussehenAendern({ zurueck }), "knopf zweitrangig"))),
     el("dl", { class: "pass-ansicht" },
       FELDER.slice(1).map(([id, label]) => el("div", {}, el("dt", {}, label), el("dd", {}, h[id] || "–")))),
     probepruefung(),
@@ -139,10 +134,7 @@ export function heldenpassAnzeigen() {
           el("summary", {}, `${TEXT_NAMEN[id] ?? id} (${new Date(t.datum).toLocaleDateString("de-DE")})`),
           el("div", { class: "lesetext" }, t.text)))
       : el("p", {}, "Noch keine Texte."),
-    el("div", { class: "knopfleiste" },
-      knopf("🎨 Aussehen ändern", () => aussehenAendern({ zurueck: heldenpassAnzeigen }), "knopf zweitrangig"),
-      knopf("Schließen", schliessen)),
-  );
+  ];
 }
 
 export { TEXT_NAMEN };

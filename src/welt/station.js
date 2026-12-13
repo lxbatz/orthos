@@ -10,6 +10,7 @@ import { belohnung } from "../ui/belohnung.js";
 import { musik } from "../musik.js";
 import { bild } from "../ui/bilder.js";
 import { heldenpassFormular } from "../ui/heldenpass.js";
+import { bordcomputerAnzeigen } from "../ui/bordcomputer.js";
 import { zustand, istErledigt, erledigen, heldSetzen, geben } from "../zustand.js";
 import { FUNKSPRUCH, LOGBUCH } from "../inhalte/station.js";
 import { WORTARTEN, SATZGLIEDER, TEMPUS, PASSIV, MODI, REDEWIEDERGABE, ADVERBIAL } from "../inhalte/sprachlabor.js";
@@ -194,7 +195,7 @@ async function echoGespraech(welt, B) {
     musik("ende");
     await dialog("Orthos", [
       "Das Rauschen ist verstummt. Im Orthos-System laufen die Funksprüche wieder klar und fehlerfrei zusammen.",
-      "Auf der Station, im Kolonios-Gürtel, auf Orthogon, auf Organon und auf Echo warten noch Aufgaben, die du wiederholen kannst. Dein Lernstand (Taste L) zeigt dir, wo deine Baustellen sind.",
+      "Auf der Station, im Kolonios-Gürtel, auf Orthogon, auf Organon und auf Echo warten noch Aufgaben, die du wiederholen kannst. Der Bordcomputer (Taste B) zeigt dir, wo deine Baustellen sind, und im Regelarchiv kannst du sie als Karteikarten üben.",
       "Danke fürs Spielen – und denk daran: Prüfen musst du selbst.",
     ]);
     return; // Die Abschlussmusik bleibt: Nach dem Sieg ist sie die Musik der Station
@@ -455,6 +456,11 @@ export default {
       id: "falk", art: "npc", name: FALK, bild: "npc_falk", x: 12, y: 2, aktion: falk,
       hinweis: "Mit Navigator Falk sprechen",
       marker: (z) => laborOffen(z) && !z.erledigt.station_satzglieder && "neben",
+    },
+    {
+      // Bordcomputer-Terminal: Crewakte, Status, Logbuch und Regelarchiv (dasselbe wie der Knopf oben)
+      id: "bordcomputer", art: "objekt", name: "Bordcomputer", bild: "bordcomputer", x: 18, y: 2, aktion: () => bordcomputerAnzeigen(),
+      hinweis: "Bordcomputer öffnen",
     },
     {
       id: "zeitarchiv", art: "objekt", name: "Zeitarchiv", bild: "funkkonsole", x: 26, y: 13, breite: 2, aktion: zeitarchiv,

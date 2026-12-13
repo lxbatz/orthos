@@ -33,6 +33,7 @@ export function beimSchliessen(fn) {
 /** Zeigt Inhalt im Fenster (öffnet es, falls nötig). */
 export function zeigen(...knoten) {
   overlay.classList.remove("gespraech");
+  fenster.classList.remove("terminal-fenster"); // Bordcomputer setzt die Klasse nach dem Zeigen wieder
   fenster.replaceChildren(...knoten.flat().filter((k) => k !== null && k !== undefined && k !== false));
   overlay.hidden = false;
   offen = true;
@@ -43,6 +44,7 @@ export function schliessen() {
   if (!offen) return;
   overlay.hidden = true;
   overlay.classList.remove("gespraech");
+  fenster.classList.remove("terminal-fenster");
   offen = false;
   fenster.replaceChildren();
   document.activeElement?.blur?.();

@@ -16,6 +16,7 @@ import { zustand, istErledigt, erledigen, geben } from "../zustand.js";
 import { RASTER, RAMPEN } from "./echo_layout.js";
 import { FARBE } from "../grafik3d/echo3d.js";
 import { ARCHIV_Z, INSTANZ_Z, ARCHIV_R, INSTANZ_R, ARCHIV_GR, INSTANZ_GR, ARCHIV_SB, INSTANZ_SB, MEDIAN } from "../inhalte/echo.js";
+import { bordcomputerAnzeigen } from "../ui/bordcomputer.js";
 
 const VEGA = "Kommandantin Vega";
 const LOT = "LOT-4";
@@ -182,7 +183,8 @@ async function median(welt) {
 }
 
 async function shuttle(welt) {
-  const wahl = await frage("Shuttle", "Das Shuttle ist startbereit. Zurück zur Station Orthos?", ["Zur Station fliegen", "Hierbleiben"]);
+  const wahl = await frage("Shuttle", "Das Shuttle ist startbereit. Zurück zur Station Orthos? Über den Bordcomputer des Shuttles erreichst du auch deine Crewakte und das Regelarchiv.", ["Zur Station fliegen", "🖥️ Bordcomputer", "Hierbleiben"]);
+  if (wahl === 1) return bordcomputerAnzeigen();
   if (wahl !== 0) return;
   welt.reisen("station", "schleuse");
 }

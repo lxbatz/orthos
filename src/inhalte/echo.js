@@ -59,7 +59,7 @@ export const INSTANZ_Z = {
   ],
   niederlage: [
     "„Ich habe deine Antworten zusammengefasst: Sie waren nicht ganz richtig. Soll ich das für dich übernehmen?“",
-    "Du ziehst dich zurück. Sieh dir im Lernstand (Taste L) die Regelkarten an und versuch es dann noch einmal.",
+    "Du ziehst dich zurück. Sieh dir im Regelarchiv des Bordcomputers (Taste B) die Regelkarten an und versuch es dann noch einmal.",
   ],
   fragen: [
     {
@@ -159,7 +159,7 @@ export const INSTANZ_R = {
   ],
   niederlage: [
     "„Kein Problem! Ich korrigiere deine Fehler einfach in meine Richtung.“",
-    "Du ziehst dich zurück. Die Regelkarten im Lernstand (Taste L) helfen dir weiter.",
+    "Du ziehst dich zurück. Die Regelkarten im Regelarchiv des Bordcomputers (Taste B) helfen dir weiter.",
   ],
   fragen: [
     {
@@ -376,7 +376,7 @@ export const INSTANZ_SB = {
   ],
   niederlage: [
     "„Kurze Sätze. Klare Sache. Du verlierst.“",
-    "Du ziehst dich zurück. Lies dir die Regelkarten im Lernstand (Taste L) durch.",
+    "Du ziehst dich zurück. Lies dir die Regelkarten im Regelarchiv des Bordcomputers (Taste B) durch.",
   ],
   fragen: [
     {
@@ -453,7 +453,7 @@ export const MEDIAN = {
   ],
   niederlage: [
     "„Schon gut. Ich übernehme ab hier. Du brauchst nur noch auf ‚Senden‘ zu drücken.“",
-    "Du ziehst dich zurück. Wiederhole im Lernstand (Taste L) deine Baustellen – MEDIAN läuft dir nicht weg.",
+    "Du ziehst dich zurück. Übe im Regelarchiv des Bordcomputers (Taste B) deine Baustellen – MEDIAN läuft dir nicht weg.",
   ],
   fragen: [
     {
