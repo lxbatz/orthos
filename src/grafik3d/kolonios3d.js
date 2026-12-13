@@ -527,12 +527,9 @@ function laserBrueckeBauen(o, animationen) {
     strahlen.push(s);
   }
   // Emitter an beiden Enden
-  const t = new Teile();
   for (const sz of [-1, 1]) for (const sx of [-1, 1]) {
-    t.add(KASTEN(), "#3a3e48", [sx * breite / 2, 0.55, sz * laenge / 2], [0, 0, 0], [0.32, 1.1, 0.32], { art: "glanz" });
-    t.add(KASTEN(), "#2a2c34", [sx * breite / 2, 0.06, sz * laenge / 2], [0, 0, 0], [0.55, 0.12, 0.55]);
+    const e = blenderObjekt("laser_emitter"); e.position.set(sx * breite / 2, 0, sz * laenge / 2); innen.add(e);
   }
-  t.in(innen);
   const lampenMat = new THREE.MeshBasicMaterial({ color: "#ff4040", toneMapped: false });
   for (const sz of [-1, 1]) for (const sx of [-1, 1]) for (const y of [0.08, 0.95]) {
     const l = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 6), lampenMat);

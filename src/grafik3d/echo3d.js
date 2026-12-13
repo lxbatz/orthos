@@ -236,16 +236,17 @@ function rasterDekoBauen(szene, animationen) {
   // Serverschränke mit blinkenden Lämpchen
   const lampen = [];
   for (const [cx, h, cz, farbe, saat] of server) {
-    const s = new THREE.Mesh(new THREE.BoxGeometry(1.7, 3.4, 1.7), [
-      ...[0, 1].map(() => new THREE.MeshStandardMaterial({ color: "#1c2028", roughness: 0.5, metalness: 0.6, emissive: "#ffffff", emissiveMap: textur(serverTextur(farbe, saat)), emissiveIntensity: 1 })),
-      new THREE.MeshStandardMaterial({ color: "#2a2e3a", roughness: 0.5, metalness: 0.6 }),
-      new THREE.MeshStandardMaterial({ color: "#2a2e3a", roughness: 0.5, metalness: 0.6 }),
-      ...[0, 1].map(() => new THREE.MeshStandardMaterial({ color: "#1c2028", roughness: 0.5, metalness: 0.6 })),
-    ]);
-    s.position.set(cx, h + 1.7, cz);
-    s.castShadow = s.receiveShadow = true;
-    g.add(s);
-    lampen.push(s.material[0], s.material[1]);
+    // Gehäuse aus Blender (gedreht: Lüftungsschlitze nach Norden und Süden), Einschübe mit Lämpchen nach Osten und Westen
+    const gehaeuse = blenderObjekt("server");
+    gehaeuse.position.set(cx, h, cz); gehaeuse.rotation.y = Math.PI / 2;
+    g.add(gehaeuse);
+    const m = new THREE.MeshStandardMaterial({ color: "#1c2028", roughness: 0.5, metalness: 0.6, emissive: "#ffffff", emissiveMap: textur(serverTextur(farbe, saat)), emissiveIntensity: 1 });
+    for (const s of [-1, 1]) {
+      const front = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 3.1), m);
+      front.position.set(cx + s * 0.715, h + 1.72, cz); front.rotation.y = s * Math.PI / 2;
+      g.add(front);
+    }
+    lampen.push(m, m);
   }
   animationen.push((zeit) => {
     lampen.forEach((m, i) => { m.emissiveIntensity = 0.6 + (Math.sin(zeit * 3 + i * 1.7) > 0.3 ? 0.6 : 0); });

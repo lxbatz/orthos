@@ -512,6 +512,104 @@ def lichtsaeule():
     return b
 
 
+def zelt_orthogon():
+    """Forschungszelt auf Orthogon: Stoffwände mit Nähten, Pyramidendach mit Traufe, türkisfarbenes Band,
+    aufgerollte Türplane, Eckstangen, Spannseile und Heringe. Grundfläche wie bisher (3,5 × 3,5)."""
+    b = Bau()
+    stoff, naht, dach, band, dunkel = "#eef0f2", "#d4d8de", "#f07030", "#2aa6a0", "#3a3e48"
+    b.kasten((0, 0.8, 0), (3.4, 1.6, 3.4), stoff, fase=0.04)
+    for k in (-1, 1):
+        for d in (-0.6, 0.6):
+            b.kasten((d, 0.8, k * 1.705), (0.04, 1.5, 0.02), naht)
+            b.kasten((k * 1.705, 0.8, d), (0.02, 1.5, 0.04), naht)
+    b.zylinder((0, 2.2, 0), 2.7, 1.3, dach, seg=4, radius2=0.08, dreh=(0, math.pi / 4, 0))
+    b.zylinder((0, 1.56, 0), 2.72, 0.06, "#c85a20", seg=4, dreh=(0, math.pi / 4, 0))
+    b.kasten((0, 1.45, 0), (3.44, 0.12, 3.44), band)
+    # Tür vorn (+z): dunkle Öffnung, aufgerollte Plane, Reißverschluss-Kanten
+    b.kasten((0, 0.65, 1.71), (1.1, 1.3, 0.03), "#2a2e3a")
+    b.zylinder((0, 1.33, 1.75), 0.09, 1.2, stoff, achse="x", seg=12)
+    for x in (-0.57, 0.57):
+        b.kasten((x, 0.65, 1.715), (0.03, 1.3, 0.03), dunkel)
+    # Eckstangen, Spannseile, Heringe
+    for ex in (-1, 1):
+        for ez in (-1, 1):
+            b.rohr((ex * 1.72, 0.0, ez * 1.72), (ex * 1.72, 1.68, ez * 1.72), 0.035, dunkel)
+            b.rohr((ex * 1.85, 1.62, ez * 1.85), (ex * 2.45, 0.02, ez * 2.45), 0.008, "#c8b890", seg=4)
+            b.kasten((ex * 2.45, 0.04, ez * 2.45), (0.06, 0.08, 0.06), dunkel)
+    b.zylinder((0, 2.88, 0), 0.07, 0.16, dunkel, seg=8)
+    return b
+
+
+def zelt_kuppel():
+    """Kuppelzelt im Lager auf Organon: Stoffkuppel mit Gestängebögen, Fenstern, Eingangstunnel und Bodenring.
+    Den leuchtenden Ring setzt das Spiel."""
+    b = Bau()
+    stoff, gestaenge, dunkel = "#e8eef2", "#4a5262", "#2a2e3a"
+    b.kugel((0, 0, 0), (1.9, 1.8, 1.9), stoff, seg=28, teil=0.5)
+    # Gestängebögen: zwei sich kreuzende Halbkreise
+    for w in (math.pi / 4, -math.pi / 4):
+        punkte = []
+        for i in range(17):
+            a = math.pi * i / 16
+            r = 1.93
+            x, y = math.cos(a) * r, math.sin(a) * 1.83
+            punkte.append((x * math.cos(w), y, x * math.sin(w)))
+        for p0, p1 in zip(punkte, punkte[1:]):
+            b.rohr(p0, p1, 0.035, gestaenge, seg=6)
+    # Fenster
+    for w in (math.pi * 0.5, math.pi * 1.5, math.pi):
+        b.kugel((math.sin(w) * 1.62, 0.95, math.cos(w) * 1.62), (0.34, 0.24, 0.06), "#3a6a8a", seg=12, dreh=(0, w, 0))
+    # Eingangstunnel nach vorn (+z)
+    b.loft([(2.25, 0, 0, 0.72, 1.18, 2.2), (1.2, 0, 0, 0.72, 1.18, 2.2)], stoff, seg=24)
+    b.loft([(2.27, 0, 0, 0.76, 1.22, 2.2), (2.2, 0, 0, 0.76, 1.22, 2.2)], gestaenge, seg=24)
+    b.kasten((0, 0.5, 2.27), (0.8, 0.95, 0.03), dunkel)
+    b.zylinder((0, 0.04, 0), 1.98, 0.08, gestaenge, seg=28)
+    return b
+
+
+def server():
+    """Serverschrank auf Echo: Rahmen mit Eckprofilen, Seitenwände mit Lüftungsschlitzen, Sockel, Dachlüfter,
+    Kabelkanal. Vorder- und Rückseite (Einschübe mit blinkenden Lämpchen) setzt das Spiel als leuchtende Fläche."""
+    b = Bau()
+    rahmen, seite, dunkel = "#2a2e3a", "#1c2028", "#3a4050"
+    for ex in (-1, 1):
+        for ez in (-1, 1):
+            b.kasten((ex * 0.8, 1.7, ez * 0.8), (0.1, 3.4, 0.1), rahmen, fase=0.015)
+    for ex in (-1, 1):
+        b.kasten((ex * 0.8, 1.7, 0), (0.06, 3.3, 1.5), seite, fase=0.015)
+        for i in range(10):
+            b.kasten((ex * 0.835, 0.4 + i * 0.3, 0), (0.02, 0.06, 1.1), dunkel)
+    b.kasten((0, 0.06, 0), (1.74, 0.12, 1.74), dunkel, fase=0.02)
+    b.kasten((0, 3.36, 0), (1.74, 0.08, 1.74), rahmen, fase=0.015)
+    b.kasten((0, 1.7, 0), (1.5, 3.3, 1.4), "#101216")
+    b.zylinder((0, 3.42, 0), 0.32, 0.06, dunkel, seg=16)
+    for k in range(4):
+        b.kasten((0, 3.46, 0), (0.6, 0.02, 0.03), rahmen, dreh=(0, k * math.pi / 4, 0))
+    b.kasten((0.55, 3.5, -0.4), (0.25, 0.14, 0.9), dunkel, fase=0.015)
+    for ez in (-1, 1):
+        b.kasten((0.68, 1.7, ez * 0.79), (0.06, 0.5, 0.04), "#6a7080")
+    return b
+
+
+def laser_emitter():
+    """Emitter einer Laserbrücke: Fußplatte mit Bolzen, gerippter Pfosten, Linsenfassungen für die Strahlen
+    (die leuchtenden Lampen setzt das Spiel bei y 0.1 und 0.97)."""
+    b = Bau()
+    metall, dunkel, hell = "#3a3e48", "#2a2c34", "#6a7080"
+    b.kasten((0, 0.06, 0), (0.55, 0.12, 0.55), dunkel, fase=0.02)
+    for ex in (-1, 1):
+        for ez in (-1, 1):
+            b.zylinder((ex * 0.2, 0.13, ez * 0.2), 0.03, 0.04, hell, seg=6)
+    b.kasten((0, 0.55, 0), (0.3, 1.05, 0.3), metall, fase=0.03)
+    for y in (0.35, 0.55, 0.75):
+        b.kasten((0, y, 0), (0.33, 0.04, 0.33), dunkel)
+    for y in (0.1, 0.97):
+        b.zylinder((0, y, 0), 0.13, 0.36, hell, achse="z", seg=14)
+        b.zylinder((0, y, 0), 0.1, 0.4, dunkel, achse="z", seg=14)
+    b.kasten((0, 1.12, 0), (0.36, 0.06, 0.36), hell, fase=0.015)
+    return b
+
+
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     if argv[:1] != ["export"]: return
@@ -521,7 +619,8 @@ def main():
              ("terminal_saeule", terminal_saeule), ("terminal_pult", terminal_pult), ("funkkonsole", funkkonsole),
              ("schleuse_rahmen", schleuse_rahmen), ("schleuse_tuer", schleuse_tuer), ("container_orange", lambda: container("#c06a2a")),
              ("container_blau", lambda: container("#3a6a8a")), ("antenne", antenne), ("kiste_orange", lambda: kiste("#f07030")),
-             ("kiste_tuerkis", lambda: kiste("#2aa6a0")), ("lichtsaeule", lichtsaeule))
+             ("kiste_tuerkis", lambda: kiste("#2aa6a0")), ("lichtsaeule", lichtsaeule), ("zelt_orthogon", zelt_orthogon),
+             ("zelt_kuppel", zelt_kuppel), ("server", server), ("laser_emitter", laser_emitter))
     nur = set(argv[2].split(",")) if len(argv) > 2 else None
     for name, bauen in liste:
         if nur and name not in nur: continue

@@ -407,10 +407,7 @@ function zelteBauen(szene) {
       if (RASTER[ty][tx] !== "Z" || gesehen.has(`${tx},${ty}`)) continue;
       for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) gesehen.add(`${tx + dx},${ty + dy}`);
       const cx = (tx + 1) * E, cz = (ty + 1) * E;
-      t.add(KASTEN(), "#eef0f2", [cx, 0.8, cz], [0, 0, 0], [3.5, 1.6, 3.5], { art: "stoff" });
-      t.add(KEGEL(4), "#f07030", [cx, 2.2, cz], [0, Math.PI / 4, 0], [2.7, 1.2, 2.7], { art: "stoff" });
-      t.add(KASTEN(), "#2a2e3a", [cx, 0.65, cz + 1.76], [0, 0, 0], [1.1, 1.3, 0.04]);
-      t.add(KASTEN(), TUERKIS, [cx, 1.45, cz + 1.76], [0, 0, 0], [3.52, 0.12, 0.04]);
+      const zelt = blenderObjekt("zelt_orthogon"); zelt.position.set(cx, 0, cz); szene.add(zelt);
     }
   }
   const g = new THREE.Group();

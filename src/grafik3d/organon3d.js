@@ -14,7 +14,7 @@
 
 import * as THREE from "../../vendor/three.module.min.js";
 import { blenderObjekt } from "./blenderobjekte.js";
-import { Teile, KUGEL, KUGEL_K, ZYL, KASTEN, KEGEL, KAPSEL } from "./figuren.js";
+import { Teile, KUGEL, KUGEL_K, ZYL, KASTEN, KEGEL, KAPSEL, RING } from "./figuren.js";
 import { textur, lichtTextur } from "./texturen.js";
 import { hash } from "../grafik16/pinsel.js";
 import { E } from "./raster.js";
@@ -488,9 +488,8 @@ function lagerBauen(szene, lichter) {
       if (z === "Z" && !gesehen.has(`${tx},${ty}`)) {
         for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) gesehen.add(`${tx + dx},${ty + dy}`);
         const cx = (tx + 1) * E, cz = (ty + 1) * E;
-        t.add(KUGEL(), "#e8eef2", [cx, b, cz], [0, 0, 0], [1.9, 1.8, 1.9], { art: "stoff" });
-        t.add(KASTEN(), "#2a2e3a", [cx, b + 0.6, cz + 1.75], [0, 0, 0], [1.0, 1.2, 0.1]);
-        t.add(KASTEN(), "#2aa6a0", [cx, b + 1.3, cz], [0, 0, 0], [3.86, 0.1, 0.1], { art: "leucht" });
+        const zelt = blenderObjekt("zelt_kuppel"); zelt.position.set(cx, b, cz); szene.add(zelt);
+        t.add(RING(0.03), "#2aa6a0", [cx, b + 0.72, cz], [Math.PI / 2, 0, 0], [1.77, 1.77, 1.77], { art: "leucht" });
       } else if (z === "X") {
         const cx = tx * E + E / 2, cz = ty * E + E / 2;
         const k = blenderObjekt("kiste_tuerkis"); k.position.set(cx, b, cz); k.rotation.y = hash(tx, ty, 3); szene.add(k);
