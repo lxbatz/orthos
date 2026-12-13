@@ -14,6 +14,33 @@ import { mat } from "./figuren.js";
 import { textur, lichtTextur } from "./texturen.js";
 import { hash } from "../grafik16/pinsel.js";
 import { E, welt } from "./raster.js";
+import { OBJEKTE } from "./objekte_daten.js";
+
+// ---------- Objekte aus Blender (tools/blender/objekte.py) ----------
+
+const objektCache = new Map();
+const ausBase64 = (b64, Typ) => { const roh = atob(b64); const u8 = new Uint8Array(roh.length); for (let i = 0; i < roh.length; i++) u8[i] = roh.charCodeAt(i); return new Typ(u8.buffer); };
+const OBJEKT_MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0.25 });
+
+/** Geometrie eines Blender-Objekts (Vertexfarben mit eingebackener Umgebungsverschattung). */
+function blenderObjekt(name) {
+  if (!objektCache.has(name)) {
+    const o = OBJEKTE[name];
+    const g = new THREE.BufferGeometry();
+    const roh = ausBase64(o.pos, Int16Array);
+    const pos = new Float32Array(roh.length);
+    for (let i = 0; i < roh.length; i++) pos[i] = roh[i] / o.skala;
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    g.setAttribute("normal", new THREE.BufferAttribute(ausBase64(o.nor, Int8Array), 3, true));
+    g.setAttribute("color", new THREE.BufferAttribute(ausBase64(o.farbe, Uint8Array), 3, true));
+    g.setIndex(new THREE.BufferAttribute(ausBase64(o.index, Uint16Array), 1));
+    g.computeBoundingSphere();
+    objektCache.set(name, g);
+  }
+  const m = new THREE.Mesh(objektCache.get(name), OBJEKT_MAT);
+  m.castShadow = m.receiveShadow = true;
+  return m;
+}
 
 const BLOCK = new Set(["#", "F", "K", "C", "L", " "]);
 const WAND_H = 4.2;
@@ -148,9 +175,6 @@ export function stationBauen(szene, raster, kontext) {
   });
   const rahmen = mat("#2a303a", { metalness: 0.6, roughness: 0.4 });
   const glas = new THREE.MeshStandardMaterial({ color: "#6ab8ff", transparent: true, opacity: 0.12, roughness: 0.05, metalness: 0.2, depthWrite: false });
-  const kiste = mat("#8a6a3a", { roughness: 0.7 });
-  const kisteBand = mat("#f0c030");
-  const konsolenMat = mat("#3a4250", { metalness: 0.5, roughness: 0.45 });
   const bildMat = new THREE.MeshBasicMaterial({ map: textur(bildschirmTextur()), toneMapped: false });
   const saeuleLicht = new THREE.MeshBasicMaterial({ color: "#7ae8ff", toneMapped: false });
   const wandGeo = new THREE.BoxGeometry(E, WAND_H, E);
@@ -170,19 +194,12 @@ export function stationBauen(szene, raster, kontext) {
       const scheibe = new THREE.Mesh(new THREE.BoxGeometry(quer ? E : 0.05, WAND_H - 1.3, quer ? 0.05 : E), glas);
       scheibe.position.set(x, 0.8 + (WAND_H - 1.3) / 2, z); szene.add(scheibe);
     } else if (ch === "K") {
-      const tisch = netz(new THREE.BoxGeometry(1.7, 0.9, 1.0), konsolenMat); tisch.position.set(x, 0.45, z); szene.add(tisch);
-      const pult = netz(new THREE.BoxGeometry(1.6, 0.08, 0.8), rahmen); pult.position.set(x, 0.95, z); pult.rotation.x = -0.35; szene.add(pult);
+      const pult = blenderObjekt("konsole"); pult.position.set(x, 0, z); szene.add(pult);
       const schirm = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.75), bildMat);
-      schirm.position.set(x, 1.55, z - 0.25); szene.add(schirm);
+      schirm.position.set(x, 1.55, z - 0.244); szene.add(schirm);
     } else if (ch === "C") {
-      for (let i = 0; i < 3; i++) {
-        const s = 0.75 - i * 0.12;
-        const k = netz(new THREE.BoxGeometry(s * 1.6, s, s * 1.6), kiste);
-        k.position.set(x + (hash(tx, i, 5) - 0.5) * 0.3, s / 2 + [0, 0.75, 1.38][i], z + (hash(ty, i, 6) - 0.5) * 0.3);
-        k.rotation.y = hash(tx, ty, i) * 0.6; szene.add(k);
-        const band = netz(new THREE.BoxGeometry(s * 1.62, 0.08, 0.12), kisteBand, false);
-        band.position.copy(k.position); band.rotation.y = k.rotation.y; szene.add(band);
-      }
+      const stapel = blenderObjekt(`kisten_${(tx + ty) % 2}`);
+      stapel.position.set(x, 0, z); stapel.rotation.y = (hash(tx, ty, 2) - 0.5) * 1.2; szene.add(stapel);
     } else if (ch === "L") {
       const saeule = netz(new THREE.CylinderGeometry(0.35, 0.45, WAND_H, 8), rahmen); saeule.position.set(x, WAND_H / 2, z); szene.add(saeule);
       const streifen = new THREE.Mesh(new THREE.CylinderGeometry(0.37, 0.37, WAND_H - 0.8, 8, 1, true), saeuleLicht);

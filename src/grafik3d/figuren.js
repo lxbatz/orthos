@@ -6,6 +6,7 @@
 
 import * as THREE from "../../vendor/three.module.min.js";
 import { PORTRAITS } from "../grafik16/portraits.js";
+import { KOERPER, KNOCHEN } from "./koerper_daten.js";
 
 // ---------- Materialien ----------
 
@@ -191,6 +192,140 @@ function aufGesicht(x, y, aussen = 0) {
  * Liefert { gruppe, animieren(zeit, tempo, dt), kopf, sprechen(an) }.
  * Ursprung: zwischen den Füßen, Blick in Richtung +z.
  */
+// ---------- Körperhülle aus Blender ----------
+
+const huellenCache = new Map();
+const ausBase64 = (b64, Typ) => { const roh = atob(b64); const u8 = new Uint8Array(roh.length); for (let i = 0; i < roh.length; i++) u8[i] = roh.charCodeAt(i); return new Typ(u8.buffer); };
+
+/** Geometrie der Hülle (einmal je Körperart), ohne Farben. */
+function huellenGeometrie(art) {
+  if (huellenCache.has(art)) return huellenCache.get(art);
+  const k = KOERPER[art];
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(ausBase64(k.pos, Float32Array), 3));
+  g.setAttribute("normal", new THREE.BufferAttribute(ausBase64(k.nor, Int8Array), 3, true));
+  g.setAttribute("skinIndex", new THREE.BufferAttribute(ausBase64(k.knochen, Uint8Array), 4));
+  g.setAttribute("skinWeight", new THREE.BufferAttribute(ausBase64(k.gewicht, Uint8Array), 4, true));
+  g.setIndex(new THREE.BufferAttribute(ausBase64(k.index, Uint16Array), 1));
+  const region = ausBase64(k.region, Uint8Array);
+  const eintrag = { g, region };
+  huellenCache.set(art, eintrag);
+  return eintrag;
+}
+
+/** Hülle einfärben (Regionen nach AUSSEHEN) und an die Gelenk-Gruppen der Figur binden. */
+function koerperHuelle(d, knochen, wurzel) {
+  const { g: basis, region } = huellenGeometrie(d.koerper);
+  const g = basis.clone();
+  const farben = [d.haut, d.kleid, d.akzent, d.hose, d.stiefel, dunkler(d.stiefel, 0.55), d.armeHaut ? d.haut : d.kleid, d.haut].map((f) => new THREE.Color(f));
+  const col = new Float32Array(region.length * 3);
+  region.forEach((r, i) => { const c = farben[r]; col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; });
+  g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  const mesh = new THREE.SkinnedMesh(g, FIGUR_MAT.stoff);
+  mesh.castShadow = true; mesh.receiveShadow = true;
+  mesh.frustumCulled = false;
+  wurzel.updateMatrixWorld(true);
+  const skelett = new THREE.Skeleton(KNOCHEN.map((n) => knochen[n]));
+  mesh.bind(skelett, new THREE.Matrix4());
+  return mesh;
+}
+
+// ---------- Ruheanimation ----------
+// Wer steht, steht nicht still: Atmen, Gewicht verlagern, sich umschauen. Figuren der Spielwelt (npc_…)
+// machen dazu ab und zu eine kleine Geste, passend zu ihrer Ausrüstung. Jede Figur hat ihren eigenen Takt.
+
+const GESTEN = {
+  strecken: { dauer: 2.6 },
+  uhr: { dauer: 3.2 },
+  verschraenken: { dauer: 5.5 },
+  nacken: { dauer: 2.8 },
+  funk: { dauer: 3.0 },
+  stirn: { dauer: 2.4 },
+  pruefen: { dauer: 3.4 },
+};
+
+function ruheZustand(d, schluessel) {
+  const npc = typeof schluessel === "string" && schluessel.startsWith("npc_");
+  const gesten = ["strecken", "uhr", "verschraenken", "nacken"];
+  if (d.extra === "funk") gesten.push("funk", "funk");
+  if (d.extra === "ingenieur") gesten.push("stirn", "stirn");
+  if (d.extra === "skalpell" || d.extra === "taktik" || d.extra === "buch") gesten.push("pruefen", "pruefen");
+  return {
+    gesten: npc ? gesten : [],
+    takt: 0.28 + Math.random() * 0.14,       // Gewichtsverlagerung
+    versatz: Math.random() * 10,
+    naechste: 2 + Math.random() * 8,          // erste Geste
+    blickWechsel: 0, blickY: 0, blickX: 0,
+    aktion: null, start: 0,
+    haltung: { arm: [[0, -0.1], [0, 0.1]], ell: [[-0.18, 0], [-0.18, 0]], knie: [0, 0], becken: 0, rumpfZ: 0, rumpfX: 0, rumpfY: 0, seite: 0, senken: 0, kopfX: 0, kopfY: 0, kopfZ: 0 },
+  };
+}
+
+const glatt = (x) => x * x * (3 - 2 * x);
+
+/** Zielhaltung im Stehen berechnen (in r.haltung). */
+function ruheHaltung(r, zeit, spricht) {
+  const h = r.haltung;
+  // Gewicht von einem Bein aufs andere
+  const g = Math.sin(zeit * r.takt + r.versatz);
+  h.becken = g * 0.045; h.rumpfZ = -g * 0.03; h.seite = g * 0.025;
+  h.knie = [Math.max(0, g) * 0.16, Math.max(0, -g) * 0.16];
+  h.senken = -Math.abs(g) * 0.008;
+  h.rumpfX = Math.sin(zeit * 2.1) * 0.012; h.rumpfY = 0;
+  h.arm = [[0, -0.1 - Math.max(0, g) * 0.03], [0, 0.1 + Math.max(0, -g) * 0.03]];
+  h.ell = [[-0.18, 0], [-0.18, 0]];
+  // Sich umschauen: neues Blickziel alle paar Sekunden
+  if (zeit > r.blickWechsel) {
+    r.blickWechsel = zeit + 2.5 + Math.random() * 4.5;
+    r.blickY = (Math.random() - 0.5) * 0.9;
+    r.blickX = (Math.random() - 0.4) * 0.14;
+  }
+  h.kopfY = r.blickY; h.kopfX = r.blickX; h.kopfZ = -g * 0.03;
+  // Gesten
+  if (spricht || !r.gesten.length) { r.aktion = null; return; }
+  if (!r.aktion && zeit > r.naechste) {
+    r.aktion = r.gesten[Math.floor(Math.random() * r.gesten.length)];
+    r.start = zeit;
+  }
+  if (!r.aktion) return;
+  const dauer = GESTEN[r.aktion].dauer;
+  const p = (zeit - r.start) / dauer;
+  if (p >= 1 || p < 0) { r.aktion = null; r.naechste = zeit + 5 + Math.random() * 9; return; }
+  const e = glatt(Math.min(1, p / 0.22, (1 - p) / 0.22));   // ein- und ausblenden
+  const w = Math.sin((zeit - r.start) * 6);                  // kleine Bewegung während der Geste
+  switch (r.aktion) {
+    case "strecken":
+      h.arm[0] = [-0.15 * e, -0.1 - 0.8 * e]; h.arm[1] = [-0.15 * e, 0.1 + 0.8 * e];
+      h.ell = [[-0.18 - 0.4 * e, 0], [-0.18 - 0.4 * e, 0]];
+      h.rumpfX -= 0.07 * e; h.kopfX = -0.2 * e; h.kopfY *= 1 - e;
+      break;
+    case "uhr": // aufs Handgelenk oder den Ärmel schauen
+      h.arm[0] = [-0.45 * e, -0.1 + 0.25 * e]; h.ell[0] = [-0.18 - 1.25 * e, 0.5 * e];
+      h.kopfX = 0.32 * e; h.kopfY = h.kopfY * (1 - e) + 0.3 * e;
+      break;
+    case "verschraenken":
+      h.arm[0] = [-0.22 * e, -0.1 + 0.08 * e]; h.arm[1] = [-0.22 * e, 0.1 - 0.08 * e];
+      h.ell[0] = [-0.18 - 1.45 * e, 0.95 * e]; h.ell[1] = [-0.18 - 1.35 * e, -0.95 * e];
+      h.rumpfX -= 0.03 * e;
+      break;
+    case "nacken": // Kopf kreisen lassen
+      h.kopfZ = Math.sin((zeit - r.start) * 2.4) * 0.22 * e; h.kopfX = Math.cos((zeit - r.start) * 2.4) * 0.12 * e; h.kopfY *= 1 - e;
+      break;
+    case "funk": // Hand ans Ohr, ins Funkgerät horchen
+      h.arm[1] = [-1.4 * e, 0.1 + 0.3 * e]; h.ell[1] = [-0.18 - 2.25 * e, -0.5 * e];
+      h.kopfZ = 0.14 * e; h.kopfX = 0.08 * e; h.kopfY *= 1 - e;
+      break;
+    case "stirn": // nachdenken: sich übers Kinn reiben
+      h.arm[0] = [-1.5 * e, -0.1 - 0.1 * e + w * 0.1 * e]; h.ell[0] = [-0.18 - 2.2 * e, 0.55 * e];
+      h.kopfX = -0.08 * e; h.kopfY *= 1 - e;
+      break;
+    case "pruefen": // Werkzeug oder Gerät in der rechten Hand ansehen
+      h.arm[1] = [-0.6 * e, 0.1 - 0.05 * e]; h.ell[1] = [-0.18 - 1.45 * e, -0.4 * e + w * 0.05 * e];
+      h.kopfX = 0.3 * e; h.kopfY = h.kopfY * (1 - e) - 0.3 * e;
+      break;
+  }
+}
+
 export function figurBauen(d, schluessel = null, portrait = null) {
   const p = portrait ?? ((schluessel && PORTRAITS[schluessel]) || {});
   const wurzel = new THREE.Group();
@@ -199,20 +334,26 @@ export function figurBauen(d, schluessel = null, portrait = null) {
   const robe = Boolean(d.robe);
   const uniform = Boolean(d.uniform) && !robe;
   const akzentArt = /^#(e0b040|e6c45a|c9c9d6|d0a030)$/i.test(d.akzent) ? "glanz" : "stoff";
+  // Durchgehende Körperhülle aus Blender (tools/blender/koerper.py) statt einzelner Glieder – sofern AUSSEHEN sie wählt
+  const huelle = Boolean(d.koerper && KOERPER[d.koerper]) && !robe;
 
   // ----- Beine -----
   const beine = [], knie = [];
   for (const seite of [-1, 1]) {
     const bein = gruppe(koerperGanz, seite * 0.115, HUEFTE, 0);
-    glied(t, d.hose, OBERSCHENKEL, 0.095, 0.072, { art: "stoff" });
+    if (!huelle) glied(t, d.hose, OBERSCHENKEL, 0.095, 0.072, { art: "stoff" });
     t.in(bein);
     const k = gruppe(bein, 0, -OBERSCHENKEL, 0);
+    if (!huelle) {
     glied(t, d.hose, UNTERSCHENKEL * 0.5, 0.07, 0.064, { art: "stoff" });
     // Stiefel: Schaft mit Umschlag und runder Fuß
     t.add(ZYL(1, 1), d.stiefel, [0, -UNTERSCHENKEL * 0.62, 0], [0, 0, 0], [0.074, UNTERSCHENKEL * 0.6, 0.078]);
     t.add(ZYL(1, 1), heller(d.stiefel, 0.12), [0, -UNTERSCHENKEL * 0.33, 0], [0, 0, 0], [0.084, 0.05, 0.088]);
     t.add(KUGEL(), d.stiefel, [0, -UNTERSCHENKEL - 0.02, 0.05], [0, 0, 0], [0.088, 0.07, 0.15]);
     t.add(ZYL(1, 1), dunkler(d.stiefel, 0.55), [0, -UNTERSCHENKEL - 0.075, 0.05], [0, 0, 0], [0.086, 0.025, 0.145]);
+    } else {
+      t.add(ZYL(1, 1), heller(d.stiefel, 0.12), [0, -UNTERSCHENKEL * 0.33, 0], [0, 0, 0], [0.082, 0.04, 0.084]); // Stiefelumschlag
+    }
     t.in(k);
     beine.push(bein); knie.push(k);
     if (robe) bein.visible = false;
@@ -220,7 +361,7 @@ export function figurBauen(d, schluessel = null, portrait = null) {
 
   // ----- Becken (Rock, Gürtel, Robe) -----
   const becken = gruppe(koerperGanz, 0, 0, 0);
-  t.add(DREH([V(0, 0.76), V(0.17, 0.77), V(0.205, 0.84), V(0.21, 0.92), V(0.2, 0.99), V(0, 0.99)]), d.hose, [0, 0, 0], [0, 0, 0], [1, 1, 0.78], { art: "stoff" });
+  if (!huelle) t.add(DREH([V(0, 0.76), V(0.17, 0.77), V(0.205, 0.84), V(0.21, 0.92), V(0.2, 0.99), V(0, 0.99)]), d.hose, [0, 0, 0], [0, 0, 0], [1, 1, 0.78], { art: "stoff" });
   if (robe) {
     t.add(DREH([V(0, 1.0), V(0.205, 1.0), V(0.225, 0.8), V(0.27, 0.5), V(0.33, 0.2), V(0.37, 0.06), V(0.35, 0.03), V(0, 0.03)], 26),
       d.kleid, [0, 0, 0], [0, 0, 0], [1, 1, 0.86], { art: "stoff", verlauf: 0.3 });
@@ -256,7 +397,7 @@ export function figurBauen(d, schluessel = null, portrait = null) {
 
   // ----- Oberkörper -----
   const rumpf = gruppe(koerperGanz, 0, RUMPF_Y, 0);
-  t.add(DREH([V(0, 0), V(0.195, 0), V(0.19, 0.1), V(0.215, 0.26), V(0.235, 0.38), V(0.225, 0.46), V(0.17, 0.52), V(0.09, 0.55), V(0, 0.555)], 24),
+  if (!huelle) t.add(DREH([V(0, 0), V(0.195, 0), V(0.19, 0.1), V(0.215, 0.26), V(0.235, 0.38), V(0.225, 0.46), V(0.17, 0.52), V(0.09, 0.55), V(0, 0.555)], 24),
     d.kleid, [0, 0, 0], [0, 0, 0], [1.05, 1, 0.72], { art: "stoff", verlauf: 0.18 });
   if (d.schuerze) t.add(KASTEN(), d.schuerze, [0, 0.2, 0.165], [-0.12, 0, 0], [0.28, 0.32, 0.02], { art: "stoff" });
   // Kragen / Ausschnitt
@@ -282,7 +423,7 @@ export function figurBauen(d, schluessel = null, portrait = null) {
   // Knöpfe oder Schnürung
   if (!robe && !uniform && !d.schuerze) for (let i = 0; i < 3; i++) t.add(KUGEL_K(), d.akzent, [0, 0.12 + i * 0.1, 0.168 + Math.sin(i) * 0.003], [0, 0, 0], 0.017, { art: akzentArt });
   // Hals
-  t.add(ZYL(0.9, 1), d.haut, [0, 0.58, 0], [0, 0, 0], [0.075, 0.14, 0.075]);
+  if (!huelle) t.add(ZYL(0.9, 1), d.haut, [0, 0.58, 0], [0, 0, 0], [0.075, 0.14, 0.075]);
   t.in(rumpf);
 
   // ----- Arme -----
@@ -291,19 +432,23 @@ export function figurBauen(d, schluessel = null, portrait = null) {
     const arm = gruppe(rumpf, seite * 0.27, SCHULTER_Y, 0);
     arm.rotation.z = seite * 0.1;
     const aermel = d.armeHaut ? d.haut : d.kleid;
-    t.add(KUGEL(), d.kleid, [0, -0.01, 0], [0, 0, 0], [0.09, 0.085, 0.085], { art: "stoff" });
-    glied(t, aermel, 0.27, 0.07, 0.058, { art: d.armeHaut ? "matt" : "stoff" });
+    if (!huelle) {
+      t.add(KUGEL(), d.kleid, [0, -0.01, 0], [0, 0, 0], [0.09, 0.085, 0.085], { art: "stoff" });
+      glied(t, aermel, 0.27, 0.07, 0.058, { art: d.armeHaut ? "matt" : "stoff" });
+    }
     if (d.armeHaut) t.add(RING(0.4), d.kleid, [0, -0.06, 0], [Math.PI / 2, 0, 0], [0.085, 0.085, 0.12], { art: "stoff" });
     if (uniform) t.add(KASTEN(), d.akzent, [seite * 0.066, -0.13, 0], [0, 0, seite * 0.04], [0.012, 0.2, 0.03], { art: "stoff" });
     t.in(arm);
     const e = gruppe(arm, 0, -0.27, 0);
     e.rotation.x = -0.18;
-    glied(t, d.armeHaut ? d.haut : d.kleid, 0.24, 0.058, 0.05, { art: d.armeHaut ? "matt" : "stoff" });
+    if (!huelle) glied(t, d.armeHaut ? d.haut : d.kleid, 0.24, 0.058, 0.05, { art: d.armeHaut ? "matt" : "stoff" });
     if (robe && !d.armeHaut) t.add(DREH([V(0.06, 0.0), V(0.085, -0.16), V(0.105, -0.25), V(0.095, -0.26), V(0.05, -0.12)], 14, "aermelrobe"), d.kleid, [0, 0, 0], [0, 0, 0], 1, { art: "stoff" });
-    t.add(RING(0.35), d.akzent, [0, -0.215, 0], [Math.PI / 2, 0, 0], [0.056, 0.056, 0.12], { art: akzentArt });
-    // Hand mit Daumen
-    t.add(KUGEL(), d.haut, [0, -0.29, 0.005], [0, 0, 0], [0.052, 0.068, 0.045]);
-    t.add(KAPSEL(), d.haut, [seite * -0.03, -0.27, 0.035], [0.4, 0, seite * 0.6], [0.018, 0.035, 0.018]);
+    if (!huelle) {
+      t.add(RING(0.35), d.akzent, [0, -0.215, 0], [Math.PI / 2, 0, 0], [0.056, 0.056, 0.12], { art: akzentArt });
+      // Hand mit Daumen
+      t.add(KUGEL(), d.haut, [0, -0.29, 0.005], [0, 0, 0], [0.052, 0.068, 0.045]);
+      t.add(KAPSEL(), d.haut, [seite * -0.03, -0.27, 0.035], [0.4, 0, seite * 0.6], [0.018, 0.035, 0.018]);
+    }
     t.in(e);
     arme.push(arm); ellbogen.push(e);
   }
@@ -371,16 +516,22 @@ export function figurBauen(d, schluessel = null, portrait = null) {
   bart(t, d);
   t.in(kopf);
   const extras = ausruestung(t, rumpf, arme, ellbogen, d);
+  if (huelle) {
+    const knochen = { becken, rumpf, kopf, bein_n: beine[0], knie_n: knie[0], fuss_n: knie[0], bein_p: beine[1], knie_p: knie[1], fuss_p: knie[1], arm_n: arme[0], ell_n: ellbogen[0], arm_p: arme[1], ell_p: ellbogen[1] };
+    wurzel.add(koerperHuelle(d, knochen, wurzel));
+  }
 
   wurzel.traverse((o) => { if (o.isMesh) o.userData.figur = true; });
 
   // ----- Animation -----
   let phase = 0, blinzeln = 2 + Math.random() * 3, sprichtSeit = -1;
+  const ruhe = ruheZustand(d, schluessel);
   const animieren = (zeit, tempo, dt = 0.016) => {
     if (tempo > 0.05) {
       phase += dt * 8.5 * Math.min(1.5, 0.6 + tempo * 0.7);
       const s = Math.sin(phase), c = Math.cos(phase);
       const amp = Math.min(1, tempo);
+      const k = Math.min(1, dt * 10);
       beine[0].rotation.x = s * 0.62 * amp; beine[1].rotation.x = -s * 0.62 * amp;
       knie[0].rotation.x = Math.max(0, -c) * 0.9 * amp + 0.05; knie[1].rotation.x = Math.max(0, c) * 0.9 * amp + 0.05;
       arme[0].rotation.x = -s * 0.55 * amp; arme[1].rotation.x = s * 0.55 * amp;
@@ -391,16 +542,27 @@ export function figurBauen(d, schluessel = null, portrait = null) {
       becken.rotation.y = -s * 0.06 * amp;
       kopf.rotation.y = -s * 0.08 * amp;
       kopf.rotation.x = 0;
+      // Haltung aus der Ruhe (Gewicht, Gesten) zurücknehmen
+      arme.forEach((a, i) => { a.rotation.z += ((i ? 1 : -1) * 0.1 - a.rotation.z) * k; });
+      for (const e of ellbogen) e.rotation.z -= e.rotation.z * k;
+      becken.rotation.z *= 1 - k; rumpf.rotation.z *= 1 - k; koerperGanz.position.x *= 1 - k; kopf.rotation.z *= 1 - k;
+      ruhe.aktion = null;
     } else {
       phase = 0;
-      const k = Math.min(1, dt * 10);
-      for (const b of beine) b.rotation.x -= b.rotation.x * k;
-      for (const b of knie) b.rotation.x -= b.rotation.x * k;
-      for (const a of arme) a.rotation.x -= a.rotation.x * k;
-      for (const e of ellbogen) e.rotation.x += (-0.18 - e.rotation.x) * k;
-      koerperGanz.position.y = Math.sin(zeit * 2.1) * 0.008;
-      rumpf.rotation.y *= 1 - k; rumpf.rotation.x *= 1 - k; becken.rotation.y *= 1 - k;
-      rumpf.scale.set(1 + Math.sin(zeit * 2.1) * 0.008, 1, 1);
+      const k = Math.min(1, dt * 6);
+      ruheHaltung(ruhe, zeit, sprichtSeit >= 0);
+      const h = ruhe.haltung;
+      // Weiche Annäherung an die Zielhaltung (auch nach dem Laufen)
+      const nah = (obj, achse, ziel) => { obj.rotation[achse] += (ziel - obj.rotation[achse]) * k; };
+      beine.forEach((b) => nah(b, "x", 0));
+      knie.forEach((b, i) => nah(b, "x", h.knie[i]));
+      arme.forEach((a, i) => { nah(a, "x", h.arm[i][0]); nah(a, "z", h.arm[i][1]); });
+      ellbogen.forEach((e, i) => { nah(e, "x", h.ell[i][0]); nah(e, "z", h.ell[i][1]); });
+      koerperGanz.position.y = Math.sin(zeit * 2.1) * 0.008 + h.senken;
+      koerperGanz.position.x += (h.seite - koerperGanz.position.x) * k;
+      nah(becken, "z", h.becken); nah(becken, "y", 0);
+      nah(rumpf, "z", h.rumpfZ); nah(rumpf, "x", h.rumpfX); nah(rumpf, "y", h.rumpfY);
+      rumpf.scale.set(1 + Math.sin(zeit * 2.1) * 0.01, 1 + Math.sin(zeit * 2.1) * 0.006, 1);
       if (sprichtSeit >= 0) {
         // Beim Sprechen: nicken und mit einer Hand gestikulieren
         const st = zeit - sprichtSeit;
@@ -409,8 +571,10 @@ export function figurBauen(d, schluessel = null, portrait = null) {
         arme[0].rotation.x = -0.5 - Math.sin(st * 3.1) * 0.15;
         ellbogen[0].rotation.x = -0.9 + Math.sin(st * 4.2) * 0.2;
       } else {
-        kopf.rotation.y += (Math.sin(zeit * 0.45) * 0.18 - kopf.rotation.y) * k;
-        kopf.rotation.x += (Math.sin(zeit * 0.3) * 0.03 - kopf.rotation.x) * k;
+        const kk = Math.min(1, dt * 2.5);
+        kopf.rotation.y += (h.kopfY - kopf.rotation.y) * kk;
+        kopf.rotation.x += (h.kopfX - kopf.rotation.x) * kk;
+        kopf.rotation.z += (h.kopfZ - kopf.rotation.z) * kk;
       }
     }
     // Angriff: der rechte Arm holt aus und schlägt nach vorn, der Oberkörper dreht mit
@@ -432,7 +596,7 @@ export function figurBauen(d, schluessel = null, portrait = null) {
   const sprechen = (an, zeit = performance.now() / 1000) => { sprichtSeit = an ? zeit : -1; };
   let angriff = -1, angriffDauer = 0.35;
   const angreifen = (dauer = 0.35) => { angriff = 0; angriffDauer = dauer; };
-  return { gruppe: wurzel, animieren, kopf, sprechen, angreifen };
+  return { gruppe: wurzel, animieren, kopf, sprechen, angreifen, ruhe };
 }
 
 // ---------- Frisuren ----------

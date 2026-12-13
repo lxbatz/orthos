@@ -32,7 +32,7 @@ export const AUSSEHEN = {
     kleid: "#2a6a5a", akzent: "#e0c040", hose: "#1e2a28", stiefel: "#141618", extra: "funk",
   },
   // Platzhalter-Crew der Raumstation Orthos (Uniform: dunkelblau mit Signalfarbe)
-  npc_vega: {
+  npc_vega: { koerper: "w",
     haut: "#c98b5e", haare: "#1e1a22", frisur: "dutt", uniform: true,
     kleid: "#26324e", akzent: "#38d0e0", hose: "#1c2438", stiefel: "#14161c",
   },
@@ -104,7 +104,7 @@ export const AUSSEHEN = {
     haut: "#f2d2b8", haare: "#b8402a", frisur: "zopf", uniform: true, extra: "taktik",
     kleid: "#c89a3a", akzent: "#e8402a", hose: "#3a3a40", stiefel: "#1c1c22",
   },
-  npc_okafor: {
+  npc_okafor: { koerper: "m",
     haut: "#5a3a26", haare: "#1a1614", frisur: "glatze", bart: "kurz", bartfarbe: "#2a2420", uniform: true, extra: "ingenieur",
     kleid: "#b0782a", akzent: "#3a3a48", hose: "#3a3a40", stiefel: "#1c1c22",
   },

@@ -41,6 +41,7 @@ Daraus werden nur Fehlertypen, Regeln und Aufgabenformate übernommen; alle Sät
 - Neue Quests in `src/inhalte/quests.js` eintragen (Lehrerzimmer, dazu der Hinweis in `BEZUG`), Ziele in `src/welt/ziele.js`, Sprungpunkte in `src/inhalte/sprungpunkte.js`.
 - Neue Namen der Spielwelt (Planeten, Orte, Figuren, Schiffe, besondere Gegenstände) in `src/ui/weltwoerter.js` eintragen.
   Sie erscheinen dann überall kursiv. Achtung: In Aufgaben zur Rechtschreibung dürfen keine Weltwörter vorkommen, die wie Fehler aussehen.
+- Figuren-Körper und Objekte aus Blender: Skripte in `tools/blender/` (siehe dortige README), erzeugte Daten in `src/grafik3d/*_daten.js` nie von Hand ändern.
 - Neue Karten: Raster in `src/welt/<karte>.js`, Bauer in `src/grafik3d/<karte>3d.js`, eintragen in `src/welt/karten.js` und `BAUER` in `src/grafik3d/spiel.js`.
 - Sprungcodes stehen nur als SHA-256-Hash in `src/inhalte/codes.js`, die Klartext-Codes nie ins Repository. Das gilt auch für Passwörter.
 - Vor dem Commit mit einem automatischen Playwright-Durchlauf testen (Sprungpunkt setzen, Objekte benutzen, Aufgaben lösen, keine Seitenfehler).
