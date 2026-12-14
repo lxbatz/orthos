@@ -9,6 +9,7 @@ import { OutputPass } from "../../vendor/three-addons/postprocessing/OutputPass.
 import { Sonnenlicht } from "./sonnenlicht.js";
 import { KARTEN } from "../welt/karten.js";
 import { zustand, ortSetzen } from "../zustand.js";
+import { angeboteVergessen, wiederholungAnbieten } from "../welt/quest.js";
 import { ton } from "../ton.js";
 import { istOffen, schliessen, hinweis, toast, beimSchliessen, el, knopf } from "../ui/fenster.js";
 import { hudSperreSetzen, hudEinstellungen } from "../ui/hud.js";
@@ -631,9 +632,13 @@ export class Spiel3D {
     this.gespraechSeite = this.freieSeite(obj);
     obj.figur?.sprechen?.(true, this.uhr.elapsedTime);
     const reise = {};
+    // Gelöste Quests dieser Figur: Nach dem Gespräch kann man sie freiwillig wiederholen (welt/quest.js)
+    const schonGeloest = Object.keys(obj.def?.wiederholen ?? {}).filter((id) => zustand.erledigt?.[id]);
+    angeboteVergessen();
     try {
       const api = this.weltApi(this.karte, reise);
       await (obj.aktion ? obj.aktion(api) : obj.def.aktion(api));
+      if (schonGeloest.length && !reise.ziel && !this.action.gameOver) await wiederholungAnbieten(obj.def, schonGeloest);
       if (reise.ziel) ton("portal");
     } catch (fehler) {
       console.error(fehler);

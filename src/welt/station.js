@@ -430,12 +430,12 @@ export default {
         || (z.erledigt.organon_bericht && !z.erledigt.echo_auftrag) || (z.erledigt.echo_boss && !z.erledigt.echo_bericht),
     },
     {
-      id: "tarek", art: "npc", name: TAREK, bild: "npc_tarek", x: 22, y: 5, aktion: tarek,
+      id: "tarek", art: "npc", name: TAREK, bild: "npc_tarek", x: 22, y: 5, aktion: tarek, wiederholen: { station_logbuch: LOGBUCH },
       hinweis: "Mit Funkoffizier Tarek sprechen",
       marker: (z) => z.erledigt.station_ausweis && !z.erledigt.station_logbuch,
     },
     {
-      id: "funkkonsole", art: "objekt", name: "Funkkonsole", bild: "funkkonsole", x: 4, y: 3, breite: 2, aktion: funkkonsole,
+      id: "funkkonsole", art: "objekt", name: "Funkkonsole", bild: "funkkonsole", x: 4, y: 3, breite: 2, aktion: funkkonsole, wiederholen: { station_funkspruch: FUNKSPRUCH },
       hinweis: "Funkkonsole benutzen",
       marker: (z) => z.erledigt.station_ausweis && !z.erledigt.station_funkspruch,
     },
@@ -448,12 +448,12 @@ export default {
     },
     // Sprachlabor: blaue Marker für Nebenquests
     {
-      id: "lind", art: "npc", name: LIND, bild: "npc_lind", x: 6, y: 14, aktion: lind,
+      id: "lind", art: "npc", name: LIND, bild: "npc_lind", x: 6, y: 14, aktion: lind, wiederholen: { station_wortarten: WORTARTEN },
       hinweis: "Mit Dr. Lind sprechen",
       marker: (z) => laborOffen(z) && (!z.erledigt.station_wortarten || (laborFertig(z) && !z.erledigt.station_sprachlabor)) && "neben",
     },
     {
-      id: "falk", art: "npc", name: FALK, bild: "npc_falk", x: 12, y: 2, aktion: falk,
+      id: "falk", art: "npc", name: FALK, bild: "npc_falk", x: 12, y: 2, aktion: falk, wiederholen: { station_satzglieder: SATZGLIEDER },
       hinweis: "Mit Navigator Falk sprechen",
       marker: (z) => laborOffen(z) && !z.erledigt.station_satzglieder && "neben",
     },
@@ -463,22 +463,22 @@ export default {
       hinweis: "Bordcomputer öffnen",
     },
     {
-      id: "zeitarchiv", art: "objekt", name: "Zeitarchiv", bild: "funkkonsole", x: 26, y: 13, breite: 2, aktion: zeitarchiv,
+      id: "zeitarchiv", art: "objekt", name: "Zeitarchiv", bild: "funkkonsole", x: 26, y: 13, breite: 2, aktion: zeitarchiv, wiederholen: { station_tempus: TEMPUS },
       hinweis: "Zeitarchiv öffnen",
       marker: (z) => laborOffen(z) && !z.erledigt.station_tempus && "neben",
     },
     {
-      id: "brandt", art: "npc", name: BRANDT, bild: "npc_brandt", x: 23, y: 15, aktion: brandt,
+      id: "brandt", art: "npc", name: BRANDT, bild: "npc_brandt", x: 23, y: 15, aktion: brandt, wiederholen: { station_passiv: PASSIV },
       hinweis: "Mit Chefingenieurin Brandt sprechen",
       marker: (z) => laborOffen(z) && !z.erledigt.station_passiv && "neben",
     },
     {
-      id: "osei", art: "npc", name: OSEI, bild: "npc_osei", x: 9, y: 8, aktion: osei,
+      id: "osei", art: "npc", name: OSEI, bild: "npc_osei", x: 9, y: 8, aktion: osei, wiederholen: { station_modi: MODI, station_redewiedergabe: REDEWIEDERGABE },
       hinweis: "Mit Kommunikationsoffizierin Osei sprechen",
       marker: (z) => laborOffen(z) && !z.erledigt.station_redewiedergabe && "neben",
     },
     {
-      id: "diallo", art: "npc", name: DIALLO, bild: "npc_diallo", x: 19, y: 11, aktion: diallo,
+      id: "diallo", art: "npc", name: DIALLO, bild: "npc_diallo", x: 19, y: 11, aktion: diallo, wiederholen: { station_adverbial: ADVERBIAL },
       hinweis: "Mit Logistikoffizier Diallo sprechen",
       marker: (z) => laborOffen(z) && !z.erledigt.station_adverbial && "neben",
     },

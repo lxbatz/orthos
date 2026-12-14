@@ -555,14 +555,14 @@ export const ARTIKEL = [
     typ: "zuordnen",
     frage: "Welche Form gehört in welchen Satz? Ordne zu. Zwei Formen bleiben übrig.",
     paare: [
-      ["Wir brauchen ___ neuen Scanner.", "einen"],
+      ["Der alte Scanner ist kaputt, deshalb bestellen wir ___ neuen Scanner.", "einen"],
       ["Wir arbeiten noch mit ___ alten Scanner.", "einem"],
       ["Die Anzeige ___ alten Scanners flackert.", "eines"],
       ["Auf dem Tisch liegt ___ Scanner.", "ein"],
-      ["Leider haben wir ___ Ersatzscanner mehr.", "keinen"],
+      ["Das Lager ist leer: Wir haben ___ Ersatzscanner mehr.", "keinen"],
     ],
     ablenker: ["einer", "keines"],
-    erklaerung: "„der Scanner“ ist maskulin. Wen oder was brauchen wir? → Akkusativ: einen (den). Mit wem? → Dativ: einem (dem). Wessen Anzeige? → Genitiv: eines (des). Wer oder was liegt da? → Nominativ: ein (der). Wen oder was haben wir nicht? → Akkusativ: keinen (den).",
+    erklaerung: "„der Scanner“ ist maskulin. Wen oder was bestellen wir? → Akkusativ: einen (den). Mit wem? → Dativ: einem (dem). Wessen Anzeige? → Genitiv: eines (des). Wer oder was liegt da? → Nominativ: ein (der). Wen oder was haben wir nicht mehr, wenn das Lager leer ist? → Akkusativ, verneint: keinen (den).",
     regel: "Gr12",
   },
   {

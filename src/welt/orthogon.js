@@ -232,32 +232,32 @@ export default {
       marker: (z) => z.erledigt.orthogon_boss && !z.erledigt.orthogon_bericht,
     },
     {
-      id: "castell", art: "npc", name: CASTELL, bild: "npc_castell", x: 30, y: 85, aktion: castell,
+      id: "castell", art: "npc", name: CASTELL, bild: "npc_castell", x: 30, y: 85, aktion: castell, wiederholen: { orthogon_inschrift: INSCHRIFT },
       hinweis: "Mit Dr. Castell sprechen",
       marker: (z) => !z.erledigt.orthogon_inschrift,
     },
     {
-      id: "lot4", art: "npc", name: LOT, bild: "npc_lot4", x: 20, y: 64, aktion: lot,
+      id: "lot4", art: "npc", name: LOT, bild: "npc_lot4", x: 20, y: 64, aktion: lot, wiederholen: { orthogon_saeulen: SAEULEN },
       hinweis: "Mit LOT-4 sprechen",
       marker: (z) => z.erledigt.orthogon_inschrift && !z.erledigt.orthogon_saeulen,
     },
     {
-      id: "stele_bau", art: "objekt", name: "Bauinschrift", bild: "stele", farbe: "#c8402e", leucht: "#ffd890", x: 31, y: 63, aktion: steleBau,
+      id: "stele_bau", art: "objekt", name: "Bauinschrift", bild: "stele", farbe: "#c8402e", leucht: "#ffd890", x: 31, y: 63, aktion: steleBau, wiederholen: { orthogon_diktat1: DIKTAT_BAU },
       hinweis: "Bauinschrift anhören",
       marker: (z) => z.erledigt.orthogon_saeulen && !z.erledigt.orthogon_diktat1,
     },
     {
-      id: "paulsen", art: "npc", name: PAULSEN, bild: "npc_paulsen", x: 22, y: 52, aktion: paulsen,
+      id: "paulsen", art: "npc", name: PAULSEN, bild: "npc_paulsen", x: 22, y: 52, aktion: paulsen, wiederholen: { orthogon_wasser: WASSER },
       hinweis: "Mit Ingenieur Paulsen sprechen",
       marker: (z) => z.erledigt.orthogon_diktat1 && !z.erledigt.orthogon_wasser,
     },
     {
-      id: "nakamura", art: "npc", name: NAKAMURA, bild: "npc_nakamura", x: 25, y: 29, aktion: nakamura,
+      id: "nakamura", art: "npc", name: NAKAMURA, bild: "npc_nakamura", x: 25, y: 29, aktion: nakamura, wiederholen: { orthogon_katalog: KATALOG },
       hinweis: "Mit Kuratorin Nakamura sprechen",
       marker: (z) => z.erledigt.orthogon_wasser && !z.erledigt.orthogon_katalog,
     },
     {
-      id: "stele_archiv", art: "objekt", name: "Archivstele", bild: "stele", farbe: "#2b4aa6", leucht: "#9af0ff", x: 31, y: 29, aktion: steleArchiv,
+      id: "stele_archiv", art: "objekt", name: "Archivstele", bild: "stele", farbe: "#2b4aa6", leucht: "#9af0ff", x: 31, y: 29, aktion: steleArchiv, wiederholen: { orthogon_diktat2: DIKTAT_ARCHIV },
       hinweis: "Archivstele anhören",
       marker: (z) => z.erledigt.orthogon_katalog && !z.erledigt.orthogon_diktat2,
     },
