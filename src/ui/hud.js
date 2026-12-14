@@ -1,7 +1,6 @@
 // Kopfleiste (Name, Stufe, XP) und die Fenster Aufgaben, Inventar, Code, Menü.
 
 import { el, zeigen, knopf, fokus, schliessen, istOffen, toast, textZeigen, bestaetigen } from "./fenster.js";
-import { kennungErfragen } from "./heldenpass.js";
 import { bordcomputerAnzeigen } from "./bordcomputer.js";
 import { HILFSMITTEL } from "../inhalte/hilfsmittel.js";
 import {
@@ -190,10 +189,6 @@ let einstellungen = { steuerung: null, zusatz: null };
 export function hudEinstellungen(e) { einstellungen = { ...einstellungen, ...e }; }
 
 async function dateiSpeichern(meldung) {
-  if (zustand.held && !zustand.held.kennung) {
-    await kennungErfragen();
-    menueAnzeigen();
-  }
   // In einer Artefakt-Ansicht ist das Speichern nur über die Plattform erlaubt (dort als .json).
   const plattform = window.claude?.use ? await window.claude.use("downloads").catch(() => null) : null;
   const { name, inhalt } = spielstandDatei(plattform ? "json" : "sav");
@@ -376,7 +371,9 @@ document.addEventListener("keydown", (ev) => {
   if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
   if (ev.key.toLowerCase() === "m") { stummSchalten(); return toast(istStumm() ? "🔇 Musik aus" : "🔊 Musik an"); }
   if (ev.key === "Escape") {
-    if (istOffen() && !hudGesperrt()) schliessen();
+    // Den Bordcomputer darf Esc immer schließen, auch wenn er über die Konsole oder das Shuttle geöffnet wurde
+    const bordcomputer = document.getElementById("fenster")?.classList.contains("terminal-fenster");
+    if (istOffen() && (!hudGesperrt() || bordcomputer)) schliessen();
     else if (!istOffen()) menueAnzeigen();
     return;
   }

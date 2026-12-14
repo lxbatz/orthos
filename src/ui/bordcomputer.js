@@ -1,4 +1,4 @@
-// Bordcomputer: ein Terminal mit Reitern – Crewakte (Ausweis, Texte), Status (Lernstand), Logbuch (Verlauf, Quests,
+// Bordcomputer: ein Terminal mit Reitern – Crewakte (Ausweis), Status (Lernstand), Logbuch (Verlauf, Quests,
 // Fehler aus dem ersten Versuch) und Regelarchiv (Karten sammeln, üben, herunterladen). Ersetzt Ausweis und Lernstand
 // in der Leiste oben und das Dashboard für Lernende: Alles liest direkt aus dem Spielstand, ohne Datei.
 // Zu öffnen über den Knopf oben, die Tasten B, P und L, die Bordcomputer-Konsole auf der Station und das Shuttle.
@@ -18,7 +18,24 @@ const REITER = [
 ];
 let aktuell = "status";
 let offen = false;
-beimSchliessen(() => { offen = false; regelarchivZuruecksetzen(); });
+let wartende = [];
+beimSchliessen(() => {
+  offen = false;
+  regelarchivZuruecksetzen();
+  const w = wartende; wartende = [];
+  w.forEach((fertig) => fertig());
+});
+
+/**
+ * Für Objekte in der Welt (Konsole auf der Station, Shuttle): öffnet den Bordcomputer und wartet, bis er geschlossen ist.
+ * Sonst schließt das Spiel das Fenster sofort wieder, weil es nach jeder Interaktion aufräumt.
+ */
+export function bordcomputerBenutzen(reiter) {
+  return new Promise((fertig) => {
+    bordcomputerAnzeigen(reiter);
+    wartende.push(fertig);
+  });
+}
 
 /** Öffnet den Bordcomputer (oder wechselt den Reiter). */
 export function bordcomputerAnzeigen(reiter = aktuell) {

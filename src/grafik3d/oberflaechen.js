@@ -464,6 +464,24 @@ function muskelDetail() {
   });
 }
 
+/**
+ * Haare: Strähnen entlang der Texturachse v (in der Triplanar-Projektion: an Seiten, Stirn und Hinterkopf senkrecht,
+ * auf dem Scheitel von vorn nach hinten). Grobe Büschel, feine Einzelhaare, Glanz auf den Büscheln, dunkle Spalten.
+ */
+function haarDetail() {
+  const N = 256;
+  const verzug = grobFeld(N, 4, (x, y) => fbm(x, y, N, 64, 161, 3));
+  return detailKarte(N, (x, y) => {
+    const xw = x + (verzug(x, y) - 0.5) * 30;                         // Strähnen schwingen leicht
+    // Rauschen mit schmalen, langen Zellen: Büschel (7 × 56 px) und einzelne Strähnen (3 × 28 px)
+    const bueschel = rauschen(xw * 8, y, 56, (N * 8) / 56 | 0, 163, N / 56 | 0) ;
+    const straehne = rauschen(xw * 8, y, 24, (N * 8) / 24 | 0, 167, N / 24 | 0);
+    const fein = Math.sin((xw / 2.6) * Math.PI * 2 + straehne * 5) * 0.5 + 0.5;
+    const h = bueschel * 0.55 + straehne * 0.3 + fein * 0.15;
+    return [0.18 + h * 0.7, 0.66 - bueschel * 0.32 - fein * 0.06, 0.5 + (bueschel - 0.5) * 0.45 + (straehne - 0.5) * 0.3 + (fein - 0.5) * 0.08];
+  });
+}
+
 const DETAILS = {
   metall: { karte: metallDetail, skala: 0.8, hoehe: 2.2, rau: 0.5, farbe: 0.9 },
   stoff: { karte: stoffDetail, skala: 1.6, hoehe: 1.6, rau: 0.25, farbe: 0.6 },
@@ -471,6 +489,7 @@ const DETAILS = {
   stein: { karte: steinDetail, skala: 0.5, hoehe: 1.8, rau: 0.35, farbe: 0.6 },
   zelt: { karte: zeltDetail, skala: 1.1, hoehe: 2.0, rau: 0.2, farbe: 0.6 },
   muskel: { karte: muskelDetail, skala: 0.6, hoehe: 2.2, rau: 0.35, farbe: 0.5 },
+  haar: { karte: haarDetail, skala: 1.1, hoehe: 3.0, rau: 0.4, farbe: 0.95, fern: 2.5 },
 };
 const karten = new Map();
 
@@ -483,7 +502,7 @@ export function detailAuflegen(material, art, { maske = null } = {}) {
   if (!karten.has(art)) karten.set(art, d.karte());
   const uniforms = {
     detailKarte: { value: karten.get(art) },
-    detailSkala: { value: d.skala }, detailHoehe: { value: d.hoehe }, detailRau: { value: d.rau }, detailFarbe: { value: d.farbe },
+    detailSkala: { value: d.skala }, detailHoehe: { value: d.hoehe }, detailRau: { value: d.rau }, detailFarbe: { value: d.farbe }, detailFern: { value: d.fern ?? 1 },
   };
   material.defines = { ...(material.defines ?? {}) };
   if (maske) material.defines.DETAIL_MASKE = "";
@@ -509,7 +528,7 @@ vDetailMaske = 1.0 - ${maske};
     s.fragmentShader = s.fragmentShader
       .replace("#include <common>", `#include <common>
 #ifdef DETAIL
-uniform sampler2D detailKarte; uniform float detailSkala, detailHoehe, detailRau, detailFarbe;
+uniform sampler2D detailKarte; uniform float detailSkala, detailHoehe, detailRau, detailFarbe, detailFern;
 varying vec3 vDetailPos; varying vec3 vDetailNor;
 #ifdef DETAIL_MASKE
 varying float vDetailMaske;
@@ -531,7 +550,7 @@ vec3 dP = vDetailPos * detailSkala;
 vec4 d0 = detailProbe(dP, dW);
 vec3 dPx = dFdx(dP), dPy = dFdy(dP);
 // In der Ferne ausblenden: Sonst flimmern Details, die kleiner als ein Bildpunkt sind
-float dM = 1.0 - smoothstep(0.006, 0.03, max(length(dPx), length(dPy)));
+float dM = 1.0 - smoothstep(0.006 * detailFern, 0.03 * detailFern, max(length(dPx), length(dPy)));
 #ifdef DETAIL_MASKE
 dM *= vDetailMaske;
 #endif

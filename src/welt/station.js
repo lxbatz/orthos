@@ -10,7 +10,7 @@ import { belohnung } from "../ui/belohnung.js";
 import { musik } from "../musik.js";
 import { bild } from "../ui/bilder.js";
 import { heldenpassFormular } from "../ui/heldenpass.js";
-import { bordcomputerAnzeigen } from "../ui/bordcomputer.js";
+import { bordcomputerBenutzen } from "../ui/bordcomputer.js";
 import { zustand, istErledigt, erledigen, heldSetzen, geben } from "../zustand.js";
 import { FUNKSPRUCH, LOGBUCH } from "../inhalte/station.js";
 import { WORTARTEN, SATZGLIEDER, TEMPUS, PASSIV, MODI, REDEWIEDERGABE, ADVERBIAL } from "../inhalte/sprachlabor.js";
@@ -192,13 +192,13 @@ async function echoGespraech(welt, B) {
     geben("orden");
     welt.aktualisieren();
     await belohnung({ xp: 50, grund: "Mission erfüllt: Funkstille beendet", fanfare: true });
-    musik("ende");
+    musik("intro"); // Die Station hellt sich auf: wieder die Musik vom Anfang („Enchanted Tiki 86“) – so schließt sich der Kreis
     await dialog("Orthos", [
       "Das Rauschen ist verstummt. Im Orthos-System laufen die Funksprüche wieder klar und fehlerfrei zusammen.",
       "Auf der Station, im Kolonios-Gürtel, auf Orthogon, auf Organon und auf Echo warten noch Aufgaben, die du wiederholen kannst. Der Bordcomputer (Taste B) zeigt dir, wo deine Baustellen sind, und im Regelarchiv kannst du sie als Karteikarten üben.",
       "Danke fürs Spielen – und denk daran: Prüfen musst du selbst.",
     ]);
-    return; // Die Abschlussmusik bleibt: Nach dem Sieg ist sie die Musik der Station
+    return; // Die Musik vom Anfang bleibt: Nach dem Bericht ist sie die Musik der Station
   }
   if (!istErledigt("echo_auftrag")) {
     await dialog(VEGA, [
@@ -416,8 +416,8 @@ async function diallo(welt) {
 export default {
   id: "station",
   name: "Station Orthos – Kommandodeck",
-  // Nach dem Finale (Bericht bei Vega) läuft auf der Station die fröhlichere Abschlussmusik
-  musik: (z) => (z.erledigt.echo_bericht ? "ende" : "station"),
+  // Nach dem Sieg über MEDIAN bis zum Bericht: „Observing the star“ (ende); danach feiert die Station mit der Musik vom Anfang (intro)
+  musik: (z) => (z.erledigt.echo_bericht ? "intro" : z.erledigt.echo_boss ? "ende" : "station"),
   raster: RASTER,
   spawns: { start: [15, 16], schleuse: [15, 16] },
   objekte: [
@@ -459,7 +459,7 @@ export default {
     },
     {
       // Bordcomputer-Terminal: Crewakte, Status, Logbuch und Regelarchiv (dasselbe wie der Knopf oben)
-      id: "bordcomputer", art: "objekt", name: "Bordcomputer", bild: "bordcomputer", x: 18, y: 2, aktion: () => bordcomputerAnzeigen(),
+      id: "bordcomputer", art: "objekt", name: "Bordcomputer", bild: "bordcomputer", x: 18, y: 2, aktion: () => bordcomputerBenutzen(),
       hinweis: "Bordcomputer öffnen",
     },
     {

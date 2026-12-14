@@ -14,7 +14,7 @@ import { kampf } from "../ui/kampf.js";
 import { istErledigt, erledigen } from "../zustand.js";
 import { LAYOUT } from "./kolonios_layout.js";
 import { LANDUNG, SCHICHT, DIKTAT_SONDE, LABOR, FUNK, DIKTAT_WARNUNG, RAUSCHKERN, INFINITIV } from "../inhalte/kolonios.js";
-import { bordcomputerAnzeigen } from "../ui/bordcomputer.js";
+import { bordcomputerBenutzen } from "../ui/bordcomputer.js";
 
 const MORENO = "Pilotin Moreno";
 const OKAFOR = "Vorarbeiter Okafor";
@@ -230,7 +230,7 @@ async function rauschkern(welt) {
 
 async function shuttle(welt) {
   const wahl = await frage("Shuttle", "Das Shuttle ist startbereit. Zurück zur Station Orthos? Über den Bordcomputer des Shuttles erreichst du auch deine Crewakte und das Regelarchiv.", ["Zur Station fliegen", "🖥️ Bordcomputer", "Hierbleiben"]);
-  if (wahl === 1) return bordcomputerAnzeigen();
+  if (wahl === 1) return bordcomputerBenutzen();
   if (wahl !== 0) return;
   welt.reisen("station", "schleuse");
 }

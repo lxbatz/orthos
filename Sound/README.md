@@ -5,7 +5,7 @@ Hintergrundmusik von Orthos. Alle Stücke stammen von [OpenGameArt.org](https://
 
 | Datei | Wo sie läuft | Stück | Interpret | Quelle |
 |---|---|---|---|---|
-| `intro.mp3` | Titel und Intro | Enchanted Tiki 86 | cynicmusic (cynicmusic.com) | https://opengameart.org/content/enchanted-tiki-86 |
+| `intro.mp3` | Titel und Intro, dazu die Feier auf der Station nach dem Bericht bei Vega | Enchanted Tiki 86 | cynicmusic (cynicmusic.com) | https://opengameart.org/content/enchanted-tiki-86 |
 | `station.mp3` | Station Orthos | Woobly Sci Fi Melody With Shield Array | Tozan | https://opengameart.org/content/woobly-sci-fi-melody-with-shield-array |
 | `kolonios.ogg` | Kolonios-Gürtel | Unstable Field | Centurion_of_war | https://opengameart.org/content/unstable-field |
 | `orthogon.ogg` | Orthogon | Galactic Temple | yd | https://opengameart.org/content/galactic-temple |
@@ -13,7 +13,7 @@ Hintergrundmusik von Orthos. Alle Stücke stammen von [OpenGameArt.org](https://
 | `echo.ogg` | Echo | Dark Intro | Nikke | https://opengameart.org/content/dark-intro |
 | `kampf.ogg` | Bosskämpfe | Fast fight / battle music | Ville Nousiainen (mutkanto) | https://opengameart.org/content/fast-fight-battle-music |
 | `endboss.mp3` | Kampf gegen MEDIAN | Chase | Adiutorium | https://opengameart.org/content/chase-2 |
-| `ende.ogg` | Abschluss nach dem Finale | Observing The Star (aus *Another space background track*) | yd | https://opengameart.org/content/another-space-background-track |
+| `ende.ogg` | Nach dem Sieg über MEDIAN bis zum Bericht bei Vega | Observing The Star (aus *Another space background track*) | yd | https://opengameart.org/content/another-space-background-track |
 | `sieg.mp3` | Sieg über einen Boss | Victory | celestialghost8 | https://opengameart.org/content/victory |
 | `sieg_endboss.ogg` | Sieg über MEDIAN (Finale) | Sega Mega Drive/Genesis Victory Jingle | Spring Spring (Julie Damsgaard) | https://opengameart.org/content/sega-mega-drivegenesis-victory-jingle |
 

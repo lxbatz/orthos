@@ -34,6 +34,7 @@ detailAuflegen(FIGUR_MAT.stoff, "stoff");
 /** Material eines Teile-Verbunds, auf Wunsch mit Oberflächen-Details (Gestein, Stein, Metall …). Leuchtteile bleiben glatt. */
 const teilMaterialien = new Map();
 function teilMaterial(art, oberflaeche) {
+  if (oberflaeche && typeof oberflaeche === "object") oberflaeche = oberflaeche[art]; // je Art verschieden, z. B. { matt: "haar" }
   if (!oberflaeche || art === "leucht") return FIGUR_MAT[art];
   const schluessel = `${art}|${oberflaeche}`;
   if (!teilMaterialien.has(schluessel)) teilMaterialien.set(schluessel, detailAuflegen(FIGUR_MAT[art].clone(), oberflaeche));
@@ -527,9 +528,9 @@ export function figurBauen(d, schluessel = null, portrait = null) {
   kopfExtras(t, d);
   t.in(kopf);
   frisur(t, kopf, d);
-  t.in(kopf, { schatten: false });
+  t.in(kopf, { schatten: false, oberflaeche: { matt: "haar" } }); // Strähnen nur auf den Haaren, nicht auf Hüten und Kapuzen (stoff/glanz)
   bart(t, d);
-  t.in(kopf);
+  t.in(kopf, { oberflaeche: { matt: "haar" } });
   const extras = ausruestung(t, rumpf, arme, ellbogen, d);
   if (huelle) {
     const knochen = { becken, rumpf, kopf, bein_n: beine[0], knie_n: knie[0], fuss_n: knie[0], bein_p: beine[1], knie_p: knie[1], fuss_p: knie[1], arm_n: arme[0], ell_n: ellbogen[0], arm_p: arme[1], ell_p: ellbogen[1] };

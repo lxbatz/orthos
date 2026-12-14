@@ -16,7 +16,8 @@ import { zustand, istErledigt, erledigen, geben } from "../zustand.js";
 import { RASTER, RAMPEN } from "./echo_layout.js";
 import { FARBE } from "../grafik3d/echo3d.js";
 import { ARCHIV_Z, INSTANZ_Z, ARCHIV_R, INSTANZ_R, ARCHIV_GR, INSTANZ_GR, ARCHIV_SB, INSTANZ_SB, MEDIAN } from "../inhalte/echo.js";
-import { bordcomputerAnzeigen } from "../ui/bordcomputer.js";
+import { bordcomputerBenutzen } from "../ui/bordcomputer.js";
+import { musik } from "../musik.js";
 
 const VEGA = "Kommandantin Vega";
 const LOT = "LOT-4";
@@ -154,6 +155,7 @@ async function median(welt) {
   if (!sieg) return;
   erledigen("echo_boss");
   welt.aktualisieren();
+  musik("ende"); // „Observing the star“: vom Sieg über MEDIAN bis zum Bericht bei Vega
   await belohnung({ xp: 250, grund: "Endgegner besiegt: MEDIAN", fanfare: true });
 
   // Das letzte Angebot
@@ -184,7 +186,7 @@ async function median(welt) {
 
 async function shuttle(welt) {
   const wahl = await frage("Shuttle", "Das Shuttle ist startbereit. Zurück zur Station Orthos? Über den Bordcomputer des Shuttles erreichst du auch deine Crewakte und das Regelarchiv.", ["Zur Station fliegen", "🖥️ Bordcomputer", "Hierbleiben"]);
-  if (wahl === 1) return bordcomputerAnzeigen();
+  if (wahl === 1) return bordcomputerBenutzen();
   if (wahl !== 0) return;
   welt.reisen("station", "schleuse");
 }
@@ -192,7 +194,8 @@ async function shuttle(welt) {
 export default {
   id: "echo",
   name: "Echo – das alte Funkarchiv",
-  musik: "echo",
+  // Nach dem Sieg über MEDIAN: die ruhige Abschlussmusik bis zum Bericht auf der Station
+  musik: (z) => (z.erledigt.echo_boss ? "ende" : "echo"),
   raster: RASTER,
   spawns: { landung: [14, 70], zeichen: [19, 58], woerter: [19, 46], formen: [19, 34], saetze: [19, 22], kern: [19, 11] },
   aufwachen: {
