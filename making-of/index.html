@@ -158,10 +158,10 @@
   <div class="titel-innen">
     <p class="ueberzeile">Ein Lernspiel für den Deutschunterricht · Making-of</p>
     <h1>Orthos <span>Wie das Spiel entstanden ist</span></h1>
-    <p class="lead">In sechs Tagen ist aus dem DSD-Rollenspiel <i>Eldoria</i> ein zweites Spiel geworden: ein Science-Fiction-Abenteuer, in dem Schülerinnen und Schüler auf dem Weg zum Fachabitur Rechtschreibung, Grammatik, Zeichensetzung und Satzbau üben. Programmiert hat es Claude Code, eine KI. Die Idee, die Welten und die fachliche Prüfung kamen von einer Lehrkraft. Am siebten Tag bekam es mit Blender und berechneten Oberflächen den grafischen Feinschliff. Hier steht, wie das ablief, was schnell ging und wo es Grenzen gibt.</p>
+    <p class="lead">In sechs Tagen ist aus dem DSD-Rollenspiel <i>Eldoria</i> ein zweites Spiel geworden: ein Science-Fiction-Abenteuer, in dem Schülerinnen und Schüler auf dem Weg zum Fachabitur Rechtschreibung, Grammatik, Zeichensetzung und Satzbau üben. Programmiert hat es Claude Code, eine KI. Die Idee, die Welten und die fachliche Prüfung kamen von einer Lehrkraft. Danach bekam es mit Blender und berechneten Oberflächen den grafischen Feinschliff und einen Bordcomputer, in dem Lernende Regelkarten sammeln und üben. Hier steht, wie das ablief, was schnell ging und wo es Grenzen gibt.</p>
     <ul class="eckdaten" aria-label="Eckdaten">
-      <li><b>7 Tage</b>7. bis 13. Dezember 2026</li>
-      <li><b>39</b>Commits im Repository</li>
+      <li><b>8 Tage</b>7. bis 14. Dezember 2026</li>
+      <li><b>42</b>Commits im Repository</li>
       <li><b>194</b>selbst geschriebene Aufgaben</li>
       <li><b>45</b>Regelkarten</li>
       <li><b>5 Orte</b>Station, 3 Welten, Mond Echo</li>
@@ -185,6 +185,7 @@
       <li><a href="#nachsteuern">Durchspielen und nachsteuern</a></li>
       <li><a href="#grafik">Wasser und Licht</a></li>
       <li><a href="#feinschliff">Blender und Relief</a></li>
+      <li><a href="#bordcomputer">Der Bordcomputer</a></li>
       <li><a href="#lernende">Für Lernende gebaut</a></li>
       <li><a href="#grenzen">Grenzen und Abstriche</a></li>
       <li><a href="#fazit">Was wir mitnehmen</a></li>
@@ -310,6 +311,8 @@ Um es mit Captain Picards Worten zu sagen: Engage!</blockquote>
         <li><time>12. Dezember, morgens</time><b>Eigene Tastatur und Making-of</b><span>Eine Bildschirmtastatur ohne Wortvorschläge für Handy und Tablet</span></li>
         <li class="gross"><time>12. Dezember, abends</time><b>Letzte Testrunde</b><span>Die Station feiert nach dem Finale, die Rampen auf Echo sind repariert, im Kolonios-Gürtel dreht sich der Gasriese, und die Felsen treiben</span></li>
         <li class="gross"><time>13. Dezember</time><b>Feinschliff mit Blender und Relief</b><span>Körperhüllen und Ruheanimationen für alle Figuren der Spielwelt, Objekte aus Blender, Oberflächen mit Normal Maps in allen Welten</span></li>
+        <li class="gross"><time>13. Dezember, abends</time><b>Bordcomputer und Regelarchiv</b><span>Crewakte, Status, Logbuch und Regelarchiv in einem Terminal; Regelkarten sammeln, als Karteikarten üben, drucken und für Lern-Apps herunterladen</span></li>
+        <li><time>14. Dezember</time><b>Haare und Schlussmusik</b><span>Eine Haartextur gegen den Helm-Look; nach dem Bericht kehrt die Titelmusik zurück</span></li>
       </ol>
     </section>
 
@@ -456,7 +459,7 @@ Wenn man nach dem spannenden Endkampf wieder zur Station zurückkehrt und mit Ve
 Ein spannendes Spiel, ich bin stolz auf unsere Arbeit!</blockquote>
       </figure>
       <ul class="punkte">
-        <li><b>Die Station feiert:</b> Nach dem Bericht bei Vega bleibt die Abschlussmusik die Musik der Station. Das Licht wird warm und hell, die Leuchtstreifen werden golden, die Lichtsäulen wechseln die Farbe, unter der Decke blinkt eine Lichterkette, und über dem Kommandodeck schwebt ein Hologramm.</li>
+        <li><b>Die Station feiert:</b> Nach dem Bericht bei Vega läuft auf der Station fröhlichere Musik (seit dem 14. Dezember die Titelmusik). Das Licht wird warm und hell, die Leuchtstreifen werden golden, die Lichtsäulen wechseln die Farbe, unter der Decke blinkt eine Lichterkette, und über dem Kommandodeck schwebt ein Hologramm.</li>
         <li><b>Verrutschte Treppen auf Echo:</b> Die Rampen zwischen den Ebenen waren seit dem zweiten Tag falsch herum geneigt. Die Figur lief trotzdem richtig, weil die Spiellogik die Höhe selbst berechnet; nur das Bild stimmte nicht. Keinem automatischen Test war das aufgefallen.</li>
         <li><b>Ilves über dem Abgrund:</b> Im Raster der Karte stand sie auf Boden, in der 3D-Welt ist der Schweif des Kommas an dieser Stelle schmaler. Sie steht jetzt weiter oben.</li>
         <li><b>Mehr Bewegung im Kolonios-Gürtel:</b> Der Gasriese dreht sich sichtbar und hat eine eigene Wolkenschicht, die sich gegenläufig bewegt. Die Satzzeichen-Felsen im Hintergrund drehen sich um sich selbst und taumeln.</li>
@@ -546,6 +549,60 @@ Schau doch mal bitte, ob und inwiefern du in der Lage bist (den Skill besitzt) O
       </figure>
       <p>Für Dinge ohne Texturkoordinaten, also die Blender-Modelle und die Figuren, wird eine kleine Detailtextur aus drei Richtungen zugleich aufgelegt. So reicht je eine Kachel für Metall, Stein, Gestein, Zeltplane und Uniformstoff. Die Farben bleiben, wie sie sind; nur Licht und Glanz ändern sich.</p>
       <p>Ein automatischer Testlauf fand noch einen Stolperstein: Im Intro-Überflug wurde das Spiel plötzlich sehr langsam. Die Höhenkarte für Organon wurde Linie für Linie mit einem Weichzeichner gemalt. Das verlängerte im Testbrowser einen Schritt des Intros von 7 auf 26 Sekunden. Jetzt wird nur einmal am Ende weichgezeichnet.</p>
+      <p>Am nächsten Morgen sah Herr Batzke die Figuren auf einem größeren Bildschirm:</p>
+      <figure class="prompt">
+        <figcaption><span class="wer">Herr Batzke</span><time datetime="2026-12-14T12:16">14.12.2026, 12:16</time></figcaption>
+        <blockquote>Beim Betrachten der Figuren auf einem größeren Bildschirm ist mir aufgefallen, dass die Haare auch noch ein Makeover gebrauchen könnten. Sie wirken sehr stark wie Helme oder wie Playmobil Figuren. Hier könntest du auch noch eine Textur drüberlegen, die etwas Struktur in die Haare bringt.</blockquote>
+      </figure>
+      <p>Die Haare bekamen eine eigene Detailtextur: Büschel und einzelne Strähnen, die leicht schwingen, dazu Glanz auf den Büscheln und dunkle Spalten dazwischen. Ein erster Versuch mit gleichmäßigen Streifen sah aus wie Cord; mit unregelmäßigen Büscheln wirkt es natürlicher. Hüte und Kapuzen bleiben glatt.</p>
+      <div class="paar">
+        <figure><span class="marke">Vorher</span><img src="bilder/haare_vorher.jpg" alt="Fünf Figuren von hinten mit glatten, einfarbigen Haaren wie Helme" loading="lazy"><figcaption>Glatte Haarkappen</figcaption></figure>
+        <figure><span class="marke">Nachher</span><img src="bilder/haare_nachher.jpg" alt="Dieselben Figuren mit sichtbaren Strähnen, Glanzlichtern und Büscheln" loading="lazy"><figcaption>Haare mit Strähnen und Glanz</figcaption></figure>
+      </div>
+      <p>Wenige Minuten später kam noch ein Wunsch zur Musik am Schluss:</p>
+      <figure class="prompt">
+        <figcaption><span class="wer">Herr Batzke</span><time datetime="2026-12-14T12:21">14.12.2026, 12:21</time></figcaption>
+        <blockquote>Die Musik, die nach dem Sieg am Ende auf der Station gespielt wird, ist zu düster. Die würde ich gerne an die Stelle setzen, wenn man den Kampf gegen MEDIAN geschafft hat, aber dann noch der letzte Dialog mit dem Bericht und so kommt. […] Am Ende, wenn sich die Station aufhellt kann einfach wieder die "intro.mp3" gespielt werden "Enchanted Tiki 86". Das schafft eine schöne Rahmung.</blockquote>
+      </figure>
+      <p>Seitdem klingt „Observing the Star“ vom Sieg über MEDIAN bis zum Bericht bei Vega, auf Echo und auf der Station. Sobald die Station feiert, läuft wieder die Titelmusik. Das Spiel endet so, wie es angefangen hat.</p>
+    </section>
+
+    <!-- Bordcomputer -->
+    <section id="bordcomputer">
+      <h2><span class="zeit">13. Dezember, abends</span>Der Bordcomputer</h2>
+      <p>Am Abend des siebten Tages ging es nicht um Grafik, sondern um das Lernen selbst. Bis dahin zeigte das Spiel nur eine Kurzfassung des Lernstands; alles Weitere stand im Dashboard, für das man den Spielstand erst als Datei speichern und dort wieder laden musste.</p>
+      <figure class="prompt">
+        <figcaption><span class="wer">Herr Batzke</span><time datetime="2026-12-13T19:58">13.12.2026, 19:58</time></figcaption>
+        <blockquote>Natürlich könnte man auch überlegen, das Dashboard komplett in das Spiel einzubetten. Auch mit passendem UI. Als ob sich im Bordcomputer ein Terminal öffnet. Denk da mal drüber nach und gib mir Rückmeldung.
+Ich fänd es noch gut, wenn die Regeln, die am Ende einer Aufgabe immer dargestellt werden, im "Lernstand" nochmal einzeln einsehbar wären. Ein bisschen wie der Gelehrte im Dorf von Eldoria. Dass man nach und nach im Spiel Regeln "sammelt" und diese dann aber nochmal nachlesen und ggf. sogar runterladen kann als Flashcards zum Lernen. […]
+Ich weiß, meine Ideen quillen schon wieder über, aber das Projekt liegt mir auch sehr am Herzen, weil ich halt weiß, wie schlecht es um die Schreibfähigkeit der Jugendlichen steht und finde, dass sich da unbedingt was tun muss.</blockquote>
+      </figure>
+      <p>Herr Batzke hatte zuerst einen Knopf vorgeschlagen, der den Spielstand speichert, das Dashboard öffnet und die Datei gleich einliest. Claude Code riet davon ab: Jeder Klick hätte eine neue Datei in den Downloads abgelegt, und auf dem Handy sind neue Tabs und Dateiauswahl umständlich. Außerdem ist das Dashboard eigentlich ein Werkzeug für Lehrkräfte, mit Klassenübersicht und Technikauswertung. Besser passte die zweite Idee: ein Terminal im Spiel, das nur zeigt, was Lernende brauchen. Herr Batzke stimmte zu und legte noch etwas drauf: Auch der Crewausweis sollte in den Bordcomputer wandern, und das Shuttle sollte einen Zugang bekommen.</p>
+      <ul class="punkte">
+        <li><b>Ein Knopf statt zwei:</b> Oben in der Leiste ersetzt ein großer, leuchtender Knopf „Bordcomputer“ die Knöpfe für Ausweis und Lernstand. Dazu gibt es eine Konsole auf der Station und einen Eintrag im Shuttle jeder Welt.</li>
+        <li><b>Vier Reiter:</b> Crewakte, Status, Logbuch mit XP-Verlauf, Spielzeit, Quests und den Aufgaben, die im ersten Versuch nicht geklappt haben, und das Regelarchiv.</li>
+        <li><b>Kein Speichern und Laden mehr:</b> Der Bordcomputer liest direkt aus dem Spielstand im Browser. Das Dashboard bleibt für Klassenauswertungen im Repository, ist im Spiel aber nicht mehr verlinkt.</li>
+      </ul>
+      <div class="paar">
+        <figure><img src="bilder/bordcomputer_logbuch.jpg" alt="Das Logbuch im Bordcomputer mit Kennzahlen, XP-Verlauf, Spielzeit pro Tag und Questliste" loading="lazy"><figcaption>Das Logbuch (mit einem erfundenen Beispielspielstand)</figcaption></figure>
+        <figure><img src="bilder/bordcomputer_konsole.jpg" alt="Die Bordcomputer-Konsole am Panoramafenster der Station mit schwebender Regelkarte" loading="lazy"><figcaption>Die Konsole auf der Station</figcaption></figure>
+      </div>
+      <h3>Das Regelarchiv</h3>
+      <p>Alle 45 Regelkarten aus dem Fehlerkatalog stehen im Archiv, sortiert nach Zeichensetzung, Rechtschreibung, Grammatik und Satzbau. Eine Karte schaltet sich frei, sobald man eine Aufgabe zu ihrer Regel bearbeitet hat; die übrigen bleiben gesperrt. Ein Zähler zeigt, wie viele man schon gefunden hat. Jede Karte zeigt Regel, Probe, Beispiel und die eigene Trefferquote, und Baustellen sind markiert.</p>
+      <ul class="punkte">
+        <li><b>Karteikarten üben:</b> Man sieht den Namen der Regel, erinnert sich, dreht die Karte um und entscheidet: „Gewusst“ oder „Noch unsicher“. Unsichere Karten kommen am Ende noch einmal. Wer will, übt nur seine Baustellen.</li>
+        <li><b>Zum Ausdrucken:</b> ein Druckbogen mit acht Karten pro Seite. Vorder- und Rückseite liegen beim doppelseitigen Druck übereinander, dann schneidet man sie aus.</li>
+        <li><b>Für Lern-Apps:</b> eine Textdatei, die Anki und Quizlet einlesen können. Viele Jugendliche lernen ohnehin mit solchen Apps.</li>
+      </ul>
+      <div class="paar">
+        <figure><img src="bilder/bordcomputer_archiv.jpg" alt="Das Regelarchiv mit Zähler, Bereichsfiltern und Regelkarten" loading="lazy"><figcaption>Das Regelarchiv: 26 von 45 Karten gesammelt</figcaption></figure>
+        <figure><img src="bilder/bordcomputer_karteikarte.jpg" alt="Eine umgedrehte Karteikarte zur wörtlichen Rede mit den Knöpfen „Noch unsicher“ und „Gewusst“" loading="lazy"><figcaption>Karteikarten üben</figcaption></figure>
+      </div>
+      <figure class="bild">
+        <img src="bilder/bordcomputer_druckbogen.jpg" alt="Der Druckbogen mit Vorderseiten der Regelkarten und gestrichelten Schnittlinien" loading="lazy">
+        <figcaption>Der Druckbogen zum Ausschneiden</figcaption>
+      </figure>
+      <p>Die Texte der Regelkarten hat Claude Code selbst geschrieben; sie dürfen also frei mitgenommen werden. Den doppelseitigen Druck auf echtem Papier und den Import in die Apps konnte Claude Code nicht selbst ausprobieren.</p>
     </section>
 
     <!-- Für Lernende -->
@@ -553,7 +610,7 @@ Schau doch mal bitte, ob und inwiefern du in der Lage bist (den Skill besitzt) O
       <h2><span class="zeit">Ein anderer Einsatz</span>Für Lernende gebaut, nicht für die Lehrkraft</h2>
       <p><i>Eldoria</i> läuft im Unterricht, mit Lehrerzimmer, Lehrercodes und Abgabe der Spielstände. <i>Orthos</i> ist ein freiwilliges Übungsangebot. Daraus folgten andere Entscheidungen:</p>
       <ul class="punkte">
-        <li><b>Lernstand im Spiel:</b> Die Taste L zeigt, welche Fehlerbereiche schon sitzen und wo es noch hakt. Das ausführliche Dashboard hat kein Passwort mehr, damit Lernende ihren eigenen Spielstand auswerten können.</li>
+        <li><b>Lernstand im Spiel:</b> Der Bordcomputer zeigt, welche Fehlerbereiche schon sitzen und wo es noch hakt. Im Regelarchiv sammeln die Lernenden Regelkarten und nehmen sie zum Lernen mit. Ein Dashboard mit Passwort für die Lehrkraft gibt es nicht.</li>
         <li><b>Sprachlabor auf der Station:</b> Wer mehr über das Sprachsystem wissen will, findet Nebenquests zu Wortarten, Satzgliedern, Tempus, Aktiv und Passiv, Modi, indirekter Rede und Adverbialsätzen.</li>
         <li><b>Mit dem Handy:</b> ein QR-Code führt direkt ins Spiel.</li>
         <li><b>Keine Hilfe durch die Handytastatur:</b> Beim Spielen auf dem Handy fiel auf, dass die Tastatur Wörter vorschlägt. Bei einem Diktat ist das eine große Hilfe. Weil sich die Vorschläge nicht zuverlässig abschalten lassen, hat <i>Orthos</i> jetzt eine eigene Tastatur, ohne Vorschläge, Autokorrektur und automatische Großschreibung. In <i>Eldoria</i> bleibt die Handytastatur bewusst, denn „es geht ja da in erster Linie ums Deutschlernen und nicht ums richtig Schreiben“.</li>
@@ -588,6 +645,7 @@ Schau doch mal bitte, ob und inwiefern du in der Lage bist (den Skill besitzt) O
         <li><b>Ein gutes Gerüst spart Wochen.</b> <i>Eldoria</i> brauchte zwölf Tage, <i>Orthos</i> sechs und einen Tag Feinschliff. Grafik, Kampf, Spielstand und Testwerkzeuge waren schon da; gebaut werden mussten vor allem Inhalte und Welten.</li>
         <li><b>Die fachliche Grundlage kommt zuerst.</b> Der Fehlerkatalog stand am ersten Tag. Seitdem hat jede Aufgabe eine Regel, und jede Regel eine Probe.</li>
         <li><b>Ein klares Bild ist der beste Auftrag.</b> „Asteroiden in Form von Satzzeichen“ oder „ein Tempel aus rechten Winkeln“ ergaben in einem Schritt eine ganze Welt.</li>
+        <li><b>Lernhilfen gehören ins Spiel.</b> Ein Dashboard, für das man Dateien speichern und laden muss, nutzt kaum jemand freiwillig. Im Bordcomputer ist der Lernstand einen Klick entfernt, und die Regelkarten lassen sich mitnehmen.</li>
         <li><b>Gute Ideen dürfen gemeinsam entstehen.</b> Die Lehrkraft gab den Endgegner als „kybernetische Lebensform“ vor, Claude Code machte daraus MEDIAN. Bei Organon war es umgekehrt: Der Vorschlag kam von Claude Code, die Entscheidung von der Lehrkraft.</li>
         <li><b>Fachlich prüfen bleibt Menschensache.</b> Eine KI, die Regeln erklärt, kann sich bei einer Regel irren. Gerade in einem Spiel über richtiges Schreiben muss jemand mit Fachwissen jede Welt durchspielen.</li>
         <li><b>Selbst spielen, am besten auf dem Gerät der Lernenden.</b> Die Wortvorschläge der Handytastatur und die verrutschten Rampen hätte kein automatischer Test gefunden.</li>
