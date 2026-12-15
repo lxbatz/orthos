@@ -258,22 +258,40 @@ const GESTEN = {
   funk: { dauer: 3.0 },
   stirn: { dauer: 2.4 },
   pruefen: { dauer: 3.4 },
+  sixseven: { dauer: 2.6 },
 };
+
+// Grundhaltungen: Nicht alle stehen gleich. Wer eine Haltung mit den Armen hat, macht nur noch kleine Gesten.
+export const GRUNDHALTUNG = {
+  npc_vega: "ruecken", npc_castell: "ruecken", npc_nakamura: "ruecken",
+  npc_sorell: "denker", npc_haddad: "denker",
+  npc_moreno: "hueften", npc_kade: "hueften",
+  npc_falk: "verschraenkt", npc_wilk: "verschraenkt",
+  npc_okafor: "breit", npc_ilves: "breit", npc_paulsen: "breit",
+  npc_diallo: "sixseven",
+};
+const ARMHALTUNG = new Set(["ruecken", "denker", "hueften", "verschraenkt"]);
 
 function ruheZustand(d, schluessel) {
   const npc = typeof schluessel === "string" && schluessel.startsWith("npc_");
-  const gesten = ["strecken", "uhr", "verschraenken", "nacken"];
-  if (d.extra === "funk") gesten.push("funk", "funk");
-  if (d.extra === "ingenieur") gesten.push("stirn", "stirn");
-  if (d.extra === "skalpell" || d.extra === "taktik" || d.extra === "buch") gesten.push("pruefen", "pruefen");
+  const grund = (npc && (d.haltung ?? GRUNDHALTUNG[schluessel])) || "gerade";
+  let gesten = ["strecken", "uhr", "verschraenken", "nacken"];
+  if (ARMHALTUNG.has(grund)) gesten = ["nacken"];
+  if (grund === "sixseven") gesten = ["sixseven", "sixseven", "nacken"];
+  if (!ARMHALTUNG.has(grund)) {
+    if (d.extra === "funk") gesten.push("funk", "funk");
+    if (d.extra === "ingenieur") gesten.push("stirn", "stirn");
+    if (d.extra === "skalpell" || d.extra === "taktik" || d.extra === "buch") gesten.push("pruefen", "pruefen");
+  }
   return {
+    grund,
     gesten: npc ? gesten : [],
     takt: 0.28 + Math.random() * 0.14,       // Gewichtsverlagerung
     versatz: Math.random() * 10,
     naechste: 2 + Math.random() * 8,          // erste Geste
     blickWechsel: 0, blickY: 0, blickX: 0,
     aktion: null, start: 0,
-    haltung: { arm: [[0, -0.1], [0, 0.1]], ell: [[-0.18, 0], [-0.18, 0]], knie: [0, 0], becken: 0, rumpfZ: 0, rumpfX: 0, rumpfY: 0, seite: 0, senken: 0, kopfX: 0, kopfY: 0, kopfZ: 0 },
+    haltung: { arm: [[0, -0.1], [0, 0.1]], armY: [0, 0], ell: [[-0.18, 0], [-0.18, 0]], beinZ: [0, 0], knie: [0, 0], becken: 0, rumpfZ: 0, rumpfX: 0, rumpfY: 0, seite: 0, senken: 0, kopfX: 0, kopfY: 0, kopfZ: 0 },
   };
 }
 
@@ -297,6 +315,8 @@ function ruheHaltung(r, zeit, spricht) {
     r.blickX = (Math.random() - 0.4) * 0.14;
   }
   h.kopfY = r.blickY; h.kopfX = r.blickX; h.kopfZ = -g * 0.03;
+  h.armY = [0, 0]; h.beinZ = [0, 0];
+  grundhaltung(r.grund, h, zeit, g);
   // Gesten
   if (spricht || !r.gesten.length) { r.aktion = null; return; }
   if (!r.aktion && zeit > r.naechste) {
@@ -335,9 +355,50 @@ function ruheHaltung(r, zeit, spricht) {
       h.arm[0] = [-1.5 * e, -0.1 - 0.1 * e + w * 0.1 * e]; h.ell[0] = [-0.18 - 2.2 * e, 0.55 * e];
       h.kopfX = -0.08 * e; h.kopfY *= 1 - e;
       break;
+    case "sixseven": // „six seven“: beide Handflächen nach oben, abwechselnd auf und ab wie eine Waage
+      for (const i of [0, 1]) {
+        const s = i ? 1 : -1, auf = Math.sin((zeit - r.start) * 9 + i * Math.PI);
+        h.arm[i] = [-0.25 * e, s * 0.12];
+        h.ell[i] = [-0.18 - (1.2 + auf * 0.3) * e, -s * 0.1 * e];
+      }
+      h.kopfY *= 1 - e; h.kopfX = 0.05 * e; h.rumpfY = Math.sin((zeit - r.start) * 4.5) * 0.06 * e;
+      break;
     case "pruefen": // Werkzeug oder Gerät in der rechten Hand ansehen
       h.arm[1] = [-0.6 * e, 0.1 - 0.05 * e]; h.ell[1] = [-0.18 - 1.45 * e, -0.4 * e + w * 0.05 * e];
       h.kopfX = 0.3 * e; h.kopfY = h.kopfY * (1 - e) - 0.3 * e;
+      break;
+  }
+}
+
+/** Grundhaltung über die Gewichtsverlagerung legen (g: -1…1, welches Bein gerade trägt). */
+function grundhaltung(grund, h, zeit, g) {
+  switch (grund) {
+    case "ruecken": // Hände hinter dem Rücken verschränkt, aufrecht
+      h.arm = [[0.6, -0.14], [0.6, 0.14]]; h.armY = [1.85, -1.85];
+      h.ell = [[-1.4, 0], [-1.4, 0]];
+      h.rumpfX -= 0.05; h.kopfX -= 0.04;
+      break;
+    case "denker": // linker Arm quer vor dem Bauch, rechter Ellbogen darauf, Hand am Kinn
+      h.arm[0] = [-0.3, -0.12]; h.ell[0] = [-1.55, 0.95];
+      h.arm[1] = [-0.95, 0.06]; h.ell[1] = [-2.35 + Math.sin(zeit * 3.2) * 0.07 * Math.max(0, Math.sin(zeit * 0.7)), -0.42];
+      h.kopfX = 0.14 + h.kopfX * 0.4; h.kopfY *= 0.4; h.kopfZ += 0.12; h.rumpfX += 0.03;
+      break;
+    case "hueften": // Hände in die Hüften gestemmt, nachdenklicher Blick
+      h.arm = [[0.12, -0.62], [0.12, 0.62]];
+      h.ell = [[-0.35, 1.5], [-0.35, -1.5]];
+      h.kopfX = 0.1 + h.kopfX * 0.5; h.kopfZ += 0.1 * Math.sin(zeit * 0.3);
+      h.rumpfX -= 0.03;
+      break;
+    case "verschraenkt": // breitbeinig, Arme vor der Brust verschränkt
+      h.arm = [[-0.22, -0.02], [-0.22, 0.02]];
+      h.ell = [[-1.63, 0.95], [-1.53, -0.95]];
+      h.beinZ = [-0.1, 0.1]; h.knie = [h.knie[0] * 0.3, h.knie[1] * 0.3]; h.becken *= 0.4; h.seite *= 0.4;
+      h.rumpfX -= 0.04;
+      break;
+    case "breit": // breitbeinig, Schultern zurück
+      h.beinZ = [-0.11, 0.11]; h.knie = [h.knie[0] * 0.3, h.knie[1] * 0.3]; h.becken *= 0.4; h.seite *= 0.4;
+      h.arm = [[0.04, -0.2], [0.04, 0.2]]; h.ell = [[-0.3, 0], [-0.3, 0]];
+      h.rumpfX -= 0.05;
       break;
   }
 }
@@ -559,8 +620,9 @@ export function figurBauen(d, schluessel = null, portrait = null) {
       kopf.rotation.y = -s * 0.08 * amp;
       kopf.rotation.x = 0;
       // Haltung aus der Ruhe (Gewicht, Gesten) zurücknehmen
-      arme.forEach((a, i) => { a.rotation.z += ((i ? 1 : -1) * 0.1 - a.rotation.z) * k; });
+      arme.forEach((a, i) => { a.rotation.z += ((i ? 1 : -1) * 0.1 - a.rotation.z) * k; a.rotation.y *= 1 - k; });
       for (const e of ellbogen) e.rotation.z -= e.rotation.z * k;
+      for (const b of beine) b.rotation.z *= 1 - k;
       becken.rotation.z *= 1 - k; rumpf.rotation.z *= 1 - k; koerperGanz.position.x *= 1 - k; kopf.rotation.z *= 1 - k;
       ruhe.aktion = null;
     } else {
@@ -570,9 +632,9 @@ export function figurBauen(d, schluessel = null, portrait = null) {
       const h = ruhe.haltung;
       // Weiche Annäherung an die Zielhaltung (auch nach dem Laufen)
       const nah = (obj, achse, ziel) => { obj.rotation[achse] += (ziel - obj.rotation[achse]) * k; };
-      beine.forEach((b) => nah(b, "x", 0));
+      beine.forEach((b, i) => { nah(b, "x", 0); nah(b, "z", h.beinZ[i]); });
       knie.forEach((b, i) => nah(b, "x", h.knie[i]));
-      arme.forEach((a, i) => { nah(a, "x", h.arm[i][0]); nah(a, "z", h.arm[i][1]); });
+      arme.forEach((a, i) => { nah(a, "x", h.arm[i][0]); nah(a, "z", h.arm[i][1]); nah(a, "y", h.armY[i]); });
       ellbogen.forEach((e, i) => { nah(e, "x", h.ell[i][0]); nah(e, "z", h.ell[i][1]); });
       koerperGanz.position.y = Math.sin(zeit * 2.1) * 0.008 + h.senken;
       koerperGanz.position.x += (h.seite - koerperGanz.position.x) * k;
@@ -580,12 +642,14 @@ export function figurBauen(d, schluessel = null, portrait = null) {
       nah(rumpf, "z", h.rumpfZ); nah(rumpf, "x", h.rumpfX); nah(rumpf, "y", h.rumpfY);
       rumpf.scale.set(1 + Math.sin(zeit * 2.1) * 0.01, 1 + Math.sin(zeit * 2.1) * 0.006, 1);
       if (sprichtSeit >= 0) {
-        // Beim Sprechen: nicken und mit einer Hand gestikulieren
+        // Beim Sprechen: nicken und mit einer Hand gestikulieren (wer die Arme verschränkt hat, nickt nur)
         const st = zeit - sprichtSeit;
         kopf.rotation.x = Math.sin(st * 5.3) * 0.06;
         kopf.rotation.y = Math.sin(st * 1.7) * 0.1;
-        arme[0].rotation.x = -0.5 - Math.sin(st * 3.1) * 0.15;
-        ellbogen[0].rotation.x = -0.9 + Math.sin(st * 4.2) * 0.2;
+        if (!ARMHALTUNG.has(ruhe.grund)) {
+          arme[0].rotation.x = -0.5 - Math.sin(st * 3.1) * 0.15;
+          ellbogen[0].rotation.x = -0.9 + Math.sin(st * 4.2) * 0.2;
+        }
       } else {
         const kk = Math.min(1, dt * 2.5);
         kopf.rotation.y += (h.kopfY - kopf.rotation.y) * kk;

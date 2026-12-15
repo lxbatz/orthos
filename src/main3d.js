@@ -35,6 +35,5 @@ titelZeigen({
     szene: (nr) => { const [id, fahrt] = INTRO[Math.min(nr, INTRO.length - 1)]; spiel.introSzene(id, fahrt); },
     ende: () => spiel.introEnde(),
   },
-  titelBild: "npc_vega",
-  bildGroesse: 128,
+  logo: true,
 });

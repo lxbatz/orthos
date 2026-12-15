@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="planet" cx=".36" cy=".3" r=".85">
+      <stop offset="0" stop-color="#b6f5ff"/><stop offset=".45" stop-color="#3db6d2"/><stop offset="1" stop-color="#0d4862"/>
+    </radialGradient>
+    <clipPath id="vorne"><rect x="0" y="100" width="200" height="80"/></clipPath>
+  </defs>
+  <polygon points="100.0,4.0 183.1,52.0 183.1,148.0 100.0,196.0 16.9,148.0 16.9,52.0" fill="#7ae4f4"/>
+  <polygon points="100.0,20.0 169.3,60.0 169.3,140.0 100.0,180.0 30.7,140.0 30.7,60.0" fill="#0a1422"/>
+  <g transform="rotate(-18 100 100)">
+    <ellipse cx="100" cy="100" rx="74" ry="19" fill="none" stroke="#9fe6f2" stroke-width="11" opacity=".55"/>
+  </g>
+  <circle cx="100" cy="100" r="42" fill="url(#planet)"/>
+  <g transform="rotate(-18 100 100)">
+    <ellipse cx="100" cy="100" rx="74" ry="19" fill="none" stroke="#d8fbff" stroke-width="11" clip-path="url(#vorne)"/>
+  </g>
+</svg>

@@ -70,8 +70,10 @@ function spielzeitMessen() {
  * titelBild:   Schlüssel des Bildes über dem Titel
  * bildGroesse: Anzeigegröße des Bildes in Pixeln
  * intro:       optional { szene(nr), ende() } – zeigt zu jeder Prolog-Tafel eine Szene im Hintergrund (3D: Flug über die Welten)
+ * logo:        true = großer Titelbildschirm (3D): links Abzeichen und Schriftzug, rechts die Knöpfe,
+ *              im Hintergrund Kommandantin Vega vor dem Ringplaneten, dazu funkelnde Sterne
  */
-export function titelZeigen({ beimStart, untertitel = null, titelBild = "npc_vega", bildGroesse = 96, intro = null }) {
+export function titelZeigen({ beimStart, untertitel = null, titelBild = "npc_vega", bildGroesse = 96, intro = null, logo = false }) {
   const starten = () => {
     schliessen();
     hudZeigen();
@@ -105,7 +107,7 @@ export function titelZeigen({ beimStart, untertitel = null, titelBild = "npc_veg
 
   const hatSpielstand = Boolean(zustand.held) || zustand.xp > 0;
   const meldung = el("div", { class: "feedback", hidden: true });
-  const zurueck = () => titelZeigen({ beimStart, untertitel, titelBild, bildGroesse, intro });
+  const zurueck = () => titelZeigen({ beimStart, untertitel, titelBild, bildGroesse, intro, logo });
   const ladeKnopf = knopf("📂 Spiel laden", () => dateiLaden(meldung, { direkt: true, zurueck }), "knopf zweitrangig");
   const knoepfe = hatSpielstand
     ? [knopf("▶ Weiterspielen", () => { vollbildBeimStart(); starten(); }), knopf("Neues Spiel", async () => {
@@ -115,6 +117,30 @@ export function titelZeigen({ beimStart, untertitel = null, titelBild = "npc_veg
       }, "knopf zweitrangig"), ladeKnopf]
     : [knopf("▶ Mission starten", neuesSpiel), ladeKnopf];
 
+  if (logo) {
+    // Funkelnde Sterne: Lage in Prozent des Hintergrundbildes, nur im Himmel über der Station
+    const STERNE = [[8, 12], [17, 31], [24, 8], [31, 22], [12, 44], [38, 6], [44, 17], [61, 9], [69, 24], [76, 13], [84, 30], [91, 8], [95, 21], [56, 27], [27, 40], [88, 44]];
+    const sterne = STERNE.map(([x, y], i) => el("i", { class: "titel-stern", style: `left:${x}%;top:${y}%;animation-delay:${(i * 0.73) % 5}s` }));
+    zeigen(
+      el("div", { class: "titel-hg", "aria-hidden": "true" }, sterne),
+      el("div", { class: "titel-seite" },
+        el("div", { class: "titel-logo" },
+          el("img", { src: "bilder/abzeichen.svg", alt: "" }),
+          el("h1", { class: "kein-weltwort", "data-text": "Orthos" }, "Orthos"),
+          el("p", { class: "titel-unterzeile kein-weltwort" }, "Funkstille im Sprachsystem")),
+        el("div", { class: "titel-menue" },
+          el("p", { class: "titel-motto" }, "Nur eine fehlerfreie Nachricht kommt an."),
+          untertitel ? el("p", { class: "titel-version" }, untertitel) : null,
+          hatSpielstand && zustand.held ? el("p", { class: "titel-willkommen" }, `Willkommen zurück, ${zustand.held.name}! (${zustand.xp} XP)`) : null,
+          el("div", { class: "titel-knoepfe" }, knoepfe),
+          meldung,
+          el("p", { class: "titel-steuerung" }, "Steuerung: Pfeiltasten oder WASD · E oder Leertaste zum Sprechen"))),
+    );
+    document.getElementById("overlay").classList.add("titelseite");
+    fokus(knoepfe[0]);
+    return;
+  }
+
   zeigen(
     el("div", { class: "titelbild" },
       el("img", {
@@ -122,7 +148,7 @@ export function titelZeigen({ beimStart, untertitel = null, titelBild = "npc_veg
         style: `width:${bildGroesse}px;height:${bildGroesse}px;image-rendering:pixelated`,
       }),
       el("h1", {}, "Orthos"),
-      el("p", {}, "Funkstille im Orthos-System"),
+      el("p", {}, "Funkstille im Sprachsystem"),
       untertitel ? el("p", { class: "titel-version" }, untertitel) : null,
       hatSpielstand && zustand.held ? el("p", {}, `Willkommen zurück, ${zustand.held.name}! (${zustand.xp} XP)`) : null),
     el("div", { class: "knopfleiste", style: "justify-content:center" }, knoepfe),

@@ -9,7 +9,10 @@
 //   Hinter # steht die Regel aus inhalte/regeln.js; sie erscheint als Regelkarte, wenn hier ein Fehler bleibt.
 //   Zeichen ohne Klammern (z. B. ein Punkt in „Dr.“) sind fest und gehören nicht zur Aufgabe.
 // zeichen: was man zwischen zwei Wörter setzen kann (Standard: nur Komma). Bei zwei Möglichkeiten
-//   schaltet ein Tipp um, bei mehr öffnet sich eine kleine Zeichenleiste.
+//   schaltet ein Tipp um, bei mehr öffnet sich eine kleine Zeichenleiste mit einzelnen Zeichen.
+//   Brauchen Lösungen mehrere Zeichen an einer Stelle (z. B. ?“ oder “, bei wörtlicher Rede), setzt man
+//   sie nacheinander; ⌫ löscht das letzte Zeichen. Mit der Tastatur: Zeichen eintippen, " setzt das
+//   passende Anführungszeichen („ oder “), Rücktaste löscht, Pfeiltasten springen zur nächsten Stelle.
 // ende: was am Textende stehen kann (Standard: . ? !), nur wenn dort eine Lösung steht.
 // regel: Regel für Zeichen, die zu viel gesetzt wurden (oder für alle Lücken ohne eigene Regel).
 //
@@ -69,6 +72,11 @@ export function satzzeichen(a) {
   const endeOpt = einmalig(["", ...(a.ende ?? [".", "?", "!"]), ...luecken.filter((l) => l.art === "ende" && l.loesung).map((l) => l.loesung)]);
   const anfangOpt = einmalig(["", "„", ...luecken.filter((l) => l.art === "anfang" && l.loesung).map((l) => l.loesung)]);
 
+  // Einzelne Zeichen für die Leiste; Zeichenfolgen werden aus ihnen zusammengesetzt
+  const folge = luecken.some((l) => [...ohneLeer(l.loesung)].length > 1);
+  const einzeln = (liste) => [...new Set(liste.flatMap((z) => [...ohneLeer(z)]))];
+  const EINZELN = { mitte: einzeln(mitteOpt), ende: einzeln(endeOpt), anfang: einzeln(anfangOpt) };
+
   let gesperrt = false;
   let leiste = null;
   const werte = luecken.map(() => "");
@@ -82,7 +90,8 @@ export function satzzeichen(a) {
     const b = knoepfe[i];
     if (!b) return;
     const v = werte[i];
-    b.textContent = v;
+    // „ nach einem anderen Zeichen mit kleinem Abstand zeigen: “, „ statt “,„
+    b.textContent = v.replace(/(\S)„/g, "$1\u2009„");
     b.classList.toggle("leer", !v);
     b.classList.toggle("oeffnend", /„$/.test(v));
     b.classList.remove("richtig", "falsch", "fehlt", "frei");
@@ -103,10 +112,71 @@ export function satzzeichen(a) {
     if (leiste && !leiste.contains(ev.target)) leisteSchliessen();
   }
 
+  /** Welches Anführungszeichen passt hier? Ist vorher eins geöffnet und nicht geschlossen: “, sonst „ */
+  function anfuehrung(i) {
+    const davor = werte.slice(0, i + 1).join("");
+    return (davor.match(/„/g)?.length ?? 0) > (davor.match(/“/g)?.length ?? 0) ? "“" : "„";
+  }
+
+  /** Ein Zeichen setzen (Leiste oder Tastatur): in Zeichenfolgen anhängen, sonst ersetzen */
+  function zeichenSetzen(i, z) {
+    const l = luecken[i];
+    if (optionenVon(l).length <= 2) { setzen(i, z); return; }
+    if (!folge) { setzen(i, z); return; }
+    if ([...werte[i]].length >= 4) return;
+    setzen(i, werte[i] + z);
+  }
+
+  function taste(i, ev) {
+    if (gesperrt || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    const l = luecken[i];
+    const erlaubt = EINZELN[l.art];
+    let z = ev.key;
+    if (z === '"' || z === "„" || z === "“") z = erlaubt.includes("„") || erlaubt.includes("“") ? anfuehrung(i) : null;
+    if (z && z.length === 1 && erlaubt.includes(z)) {
+      ev.preventDefault();
+      zeichenSetzen(i, z);
+      if (leiste) { leisteSchliessen(); if (folge) antippen(i); }
+    } else if (ev.key === "Backspace") {
+      ev.preventDefault();
+      setzen(i, [...werte[i]].slice(0, -1).join(""));
+    } else if (ev.key === "Delete") {
+      ev.preventDefault();
+      setzen(i, "");
+    } else if (ev.key === "ArrowRight" || ev.key === "ArrowLeft") {
+      const schritt = ev.key === "ArrowRight" ? 1 : -1;
+      for (let j = i + schritt; j >= 0 && j < knoepfe.length; j += schritt) {
+        if (knoepfe[j]) { ev.preventDefault(); leisteSchliessen(); knoepfe[j].focus(); break; }
+      }
+    } else if (ev.key === "Escape" && leiste) {
+      ev.preventDefault(); ev.stopPropagation();
+      leisteSchliessen();
+    }
+  }
+
   function antippen(i) {
     if (gesperrt) return;
+    // Fokus auf die Stelle, damit man danach auch mit der Tastatur weiterschreiben kann
+    if (document.activeElement !== knoepfe[i]) knoepfe[i]?.focus({ preventScroll: true });
     const l = luecken[i];
     const opt = optionenVon(l);
+    if (folge && opt.length > 2) {
+      // Zeichen nacheinander setzen: Leiste bleibt offen, bis man außerhalb tippt
+      if (leiste?.dataset.index === String(i)) { leisteSchliessen(); return; }
+      leisteSchliessen();
+      const zeichen = EINZELN[l.art];
+      leiste = el("div", { class: "sz-leiste", role: "menu" },
+        zeichen.map((z) => el("button", {
+          type: "button", class: "sz-wahl", title: `„${z}“ anfügen`,
+          onclick: () => { zeichenSetzen(i, z); knoepfe[i].focus(); },
+        }, z)),
+        el("button", { type: "button", class: "sz-wahl sz-taste", title: "letztes Zeichen löschen", "aria-label": "letztes Zeichen löschen",
+          onclick: () => { setzen(i, [...werte[i]].slice(0, -1).join("")); knoepfe[i].focus(); } }, "⌫"),
+        el("button", { type: "button", class: "sz-wahl sz-taste sz-fertig", title: "fertig",
+          onclick: () => { leisteSchliessen(); knoepfe[i].focus(); } }, "✓"));
+      leisteZeigen(i);
+      return;
+    }
     if (opt.length <= 2) {
       // Umschalten zwischen „nichts“ und dem einen Zeichen
       setzen(i, werte[i] ? "" : opt[1]);
@@ -119,6 +189,10 @@ export function satzzeichen(a) {
         type: "button", class: "sz-wahl" + (ohneLeer(z) === ohneLeer(werte[i]) ? " gewaehlt" : ""), title: z ? `„${z}“ setzen` : "kein Zeichen",
         onclick: () => { setzen(i, z); leisteSchliessen(); knoepfe[i].focus(); },
       }, z || "–")));
+    leisteZeigen(i);
+  }
+
+  function leisteZeigen(i) {
     leiste.dataset.index = String(i);
     // Unter der Stelle anzeigen, aber immer ganz im Textfeld
     text.append(leiste);
@@ -136,6 +210,7 @@ export function satzzeichen(a) {
     if (aktiv(l)) {
       const b = el("button", { type: "button", class: `sz-luecke leer sz-${l.art}`, "aria-label": `Stelle ${i + 1}: Satzzeichen setzen` });
       b.addEventListener("click", (ev) => { ev.stopPropagation(); antippen(i); });
+      b.addEventListener("keydown", (ev) => taste(i, ev));
       knoepfe[i] = b;
       text.append(el("span", { class: "sz-halter" }, b));
     } else if (l.art === "mitte") {
@@ -159,9 +234,11 @@ export function satzzeichen(a) {
 
   return {
     element: el("div", {},
-      el("div", { class: "fortschritt" }, (a.zeichen?.length ?? 1) > 1
-        ? "Tippe auf die Stelle zwischen zwei Wörtern (oder auf das Wort davor) und wähle das Zeichen."
-        : "Tippe auf die Stelle zwischen zwei Wörtern (oder auf das Wort davor), um ein Komma zu setzen oder zu entfernen."),
+      el("div", { class: "fortschritt" }, folge
+        ? "Tippe auf die Stelle zwischen zwei Wörtern (oder auf das Wort davor) und wähle die Zeichen nacheinander, ⌫ löscht das letzte. Mit der Tastatur: Zeichen eintippen, \" setzt Anführungszeichen, ← → springen weiter."
+        : (a.zeichen?.length ?? 1) > 1
+          ? "Tippe auf die Stelle zwischen zwei Wörtern (oder auf das Wort davor) und wähle das Zeichen – oder tippe es mit der Tastatur ein."
+          : "Tippe auf die Stelle zwischen zwei Wörtern (oder auf das Wort davor), um ein Komma zu setzen oder zu entfernen."),
       text, zaehler),
     erstesFeld: knoepfe.find(Boolean),
     pruefen() {

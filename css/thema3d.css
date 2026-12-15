@@ -226,3 +226,118 @@ body.mit-tastatur .umlaute { display: none; } /* Umlaute und Zeichen hat die Tas
 }
 @media (max-width: 760px), (max-height: 500px) { .terminal-reiter { top: -12px; } }
 .archiv-bereich span { color: var(--hell-2); text-transform: none; letter-spacing: 0; font-size: 14px; }
+
+/* ---------- Titelbildschirm (3D): links Abzeichen und Schriftzug, rechts die Knöpfe,
+   in der Mitte Kommandantin Vega vor dem Ringplaneten ---------- */
+#overlay.titelseite { background: #03050a; padding: 0; overflow: hidden; }
+#overlay.titelseite #fenster {
+  width: 100%; max-width: none; max-height: none; height: 100%; padding: 0; overflow-y: auto;
+  background: none; border: 0; border-radius: 0; box-shadow: none; backdrop-filter: none;
+}
+/* Das Bild deckt den Bildschirm wie „cover“ ab; die Sterne sitzen in Prozent darauf */
+.titel-hg {
+  position: fixed; left: 50%; top: 50%; z-index: 0; pointer-events: none;
+  width: max(100vw, 177.78vh); height: max(56.25vw, 100vh);
+  --ty: -50%;
+  transform: translate(-50%, var(--ty));
+  background: url("../bilder/titel_station.jpg") center / 100% 100% no-repeat;
+  animation: titel-zoom 30s ease-in-out infinite alternate;
+}
+.titel-hg::after {
+  content: ""; position: absolute; inset: 0;
+  background:
+    linear-gradient(90deg, rgba(3, 6, 12, .85) 0%, rgba(3, 6, 12, .45) 26%, rgba(3, 6, 12, 0) 40%, rgba(3, 6, 12, 0) 62%, rgba(3, 6, 12, .45) 76%, rgba(3, 6, 12, .85) 100%),
+    radial-gradient(ellipse at 50% 45%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, .45) 100%);
+}
+/* Himmel nach oben verlängern, falls das Bild im Hochformat nach unten rückt */
+.titel-hg::before { content: ""; position: absolute; left: 0; right: 0; bottom: 99.9%; height: 40vh; background: #000; }
+@keyframes titel-zoom { from { transform: translate(-50%, var(--ty)) scale(1); } to { transform: translate(-50%, var(--ty)) scale(1.05); } }
+.titel-stern {
+  position: absolute; width: 0; height: 0; z-index: 1;
+}
+.titel-stern::before {
+  content: ""; position: absolute; left: -.9vh; top: -.9vh; width: 1.8vh; height: 1.8vh;
+  background:
+    radial-gradient(circle, #fff 0 8%, rgba(190, 245, 255, .7) 14%, rgba(122, 228, 244, 0) 40%),
+    linear-gradient(90deg, transparent 47%, rgba(200, 248, 255, .8) 50%, transparent 53%),
+    linear-gradient(0deg, transparent 47%, rgba(200, 248, 255, .8) 50%, transparent 53%);
+  opacity: 0; transform: scale(.3); animation: titel-funkeln 5s ease-in-out infinite; animation-delay: inherit;
+}
+@keyframes titel-funkeln {
+  0%, 100% { opacity: 0; transform: scale(.3) rotate(0deg); }
+  12% { opacity: 1; transform: scale(1) rotate(20deg); }
+  26% { opacity: 0; transform: scale(.4) rotate(40deg); }
+}
+.titel-seite {
+  position: relative; z-index: 1; min-height: 100%;
+  display: grid; grid-template-columns: 1fr minmax(0, 28%) 1fr; align-items: center;
+  padding: max(24px, env(safe-area-inset-top)) 3vw max(24px, env(safe-area-inset-bottom));
+}
+.titel-logo { grid-column: 1; text-align: center; }
+.titel-logo img { display: block; margin: 0 auto; width: min(30vh, 20vw); height: auto; filter: drop-shadow(0 0 18px rgba(63, 184, 208, .35)) drop-shadow(0 8px 16px rgba(0, 0, 0, .7)); }
+.titel-logo h1 {
+  position: relative; display: inline-block; margin: 1.2vh 0 0; padding: 0 0 0 .18em;
+  font-family: var(--logoschrift); font-weight: 600; font-size: min(8.5vh, 5.4vw); line-height: 1;
+  letter-spacing: .18em; text-transform: uppercase;
+  background: linear-gradient(180deg, #f2fdff 0%, #bff5ff 40%, #57cde4 62%, #2a93ad 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 14px rgba(122, 228, 244, .45)) drop-shadow(0 4px 0 #06202b);
+}
+/* Ab und zu stört das Rauschen den Schriftzug: kurz versetzte rote und cyanfarbene Streifen */
+.titel-logo h1::before, .titel-logo h1::after {
+  content: attr(data-text); position: absolute; inset: 0; padding: inherit;
+  -webkit-text-fill-color: currentColor; opacity: 0; pointer-events: none;
+}
+.titel-logo h1::before { color: #ff6b4a; animation: titel-rauschen-a 9s steps(1) infinite 2s; }
+.titel-logo h1::after { color: #7ae4f4; animation: titel-rauschen-b 9s steps(1) infinite 2s; }
+@keyframes titel-rauschen-a {
+  0%, 4.5%, 100% { opacity: 0; }
+  1% { opacity: .8; transform: translate(-.06em, 0); clip-path: inset(10% 0 62% 0); }
+  2% { opacity: .8; transform: translate(.05em, 0); clip-path: inset(58% 0 18% 0); }
+  3% { opacity: .7; transform: translate(-.03em, 0); clip-path: inset(32% 0 44% 0); }
+}
+@keyframes titel-rauschen-b {
+  0%, 4.5%, 100% { opacity: 0; }
+  1.5% { opacity: .8; transform: translate(.06em, 0); clip-path: inset(48% 0 30% 0); }
+  2.5% { opacity: .8; transform: translate(-.05em, 0); clip-path: inset(4% 0 72% 0); }
+  3.5% { opacity: .6; transform: translate(.04em, 0); clip-path: inset(70% 0 6% 0); }
+}
+.titel-unterzeile {
+  margin: 1.6vh 0 0; font-family: var(--titelschrift); font-size: min(2vh, 1.3vw);
+  letter-spacing: .35em; text-transform: uppercase; color: #9fdbe8; text-shadow: 0 2px 10px rgba(0, 0, 0, .8);
+}
+.titel-menue {
+  grid-column: 3; justify-self: center; width: min(400px, 100%);
+  background: linear-gradient(var(--glas-2), var(--glas));
+  border: 1px solid rgba(63, 184, 208, .55); border-top: 2px solid var(--rahmen); border-radius: 4px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(122, 228, 244, .12), 0 0 24px rgba(63, 184, 208, .15), 0 20px 50px rgba(0, 0, 0, .6);
+  backdrop-filter: blur(6px); padding: 22px 24px; text-align: center;
+}
+.titel-motto { margin: 0 0 4px; color: var(--akzent-text); font-family: var(--titelschrift); font-size: 16px; letter-spacing: .5px; text-wrap: balance; }
+.titel-willkommen { margin: 10px 0 0; color: var(--hell); }
+.titel-menue .titel-version { margin: 4px 0 0; }
+.titel-knoepfe { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+.titel-knoepfe .knopf { width: 100%; padding: 11px 18px; font-size: 17px; }
+.titel-menue .titel-steuerung { margin: 16px 0 0; font-size: 13px; color: var(--hell-2); }
+.titel-menue .feedback { margin-top: 12px; }
+/* Hochformat und schmale Bildschirme: Logo oben, Knöpfe unten, Vega und der Planet dazwischen */
+@media (max-aspect-ratio: 4/3), (max-width: 760px) {
+  .titel-hg { --ty: calc(-50% + 8vh); }
+  .titel-seite { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; justify-items: center; gap: 12px; }
+  .titel-logo, .titel-menue { grid-column: 1; }
+  .titel-logo { grid-row: 1; }
+  .titel-menue { grid-row: 3; }
+  .titel-logo img { width: min(14vh, 30vw); }
+  .titel-logo h1 { font-size: min(6.5vh, 12vw); margin-top: .6vh; }
+  .titel-unterzeile { font-size: min(1.8vh, 3.2vw); letter-spacing: .25em; margin-top: 1vh; }
+  .titel-hg::after { background: linear-gradient(180deg, rgba(3, 6, 12, .9) 0%, rgba(3, 6, 12, .45) 12%, rgba(3, 6, 12, 0) 28%, rgba(3, 6, 12, 0) 55%, rgba(3, 6, 12, .85) 100%); }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 4/3) {
+  .titel-menue { padding: 14px 18px; }
+  .titel-knoepfe { margin-top: 10px; gap: 8px; }
+  .titel-knoepfe .knopf { padding: 8px 14px; font-size: 15px; }
+  .titel-menue .titel-steuerung { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .titel-hg, .titel-stern::before, .titel-logo h1::before, .titel-logo h1::after { animation: none; }
+}

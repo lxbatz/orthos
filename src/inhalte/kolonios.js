@@ -149,9 +149,9 @@ export const FUNK = [
       ["Kade, bitte melden Sie sich bei der Flugleitung.", true],
       ["Nein das Signal ist noch nicht stabil.", false],
       ["„Wir verlieren Druck“, meldete die Technikerin.", true],
-      ["„Wir verlieren Druck.“, meldete die Technikerin.", false],
+      ["„Der Tank ist gleich leer.“, rief der Pilot.", false],
     ],
-    erklaerung: "Nach „Nein“ fehlt das Komma (Stellungnahme). Steht der Begleitsatz hinten, fällt der Punkt der wörtlichen Rede weg – es bleibt nur das Komma nach dem schließenden Anführungszeichen.",
+    erklaerung: "Nach „Nein“ fehlt das Komma (Stellungnahme). Steht der Begleitsatz hinten, fällt der Punkt der wörtlichen Rede weg – es bleibt nur das Komma nach dem schließenden Anführungszeichen: „Der Tank ist gleich leer“, rief der Pilot.",
     regel: ["Z8", "Z11"],
   },
 ];
