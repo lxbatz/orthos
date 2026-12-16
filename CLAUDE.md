@@ -47,6 +47,7 @@ Daraus werden nur Fehlertypen, Regeln und Aufgabenformate übernommen; alle Sät
 - Neue Karten: Raster in `src/welt/<karte>.js`, Bauer in `src/grafik3d/<karte>3d.js`, eintragen in `src/welt/karten.js` und `BAUER` in `src/grafik3d/spiel.js`.
 - Sprungcodes stehen im Spiel nur als SHA-256-Hash in `src/inhalte/codes.js`. Die Klartext-Liste für die Lehrkraft liegt
   auf ihren Wunsch in `tools/.lehrkraft/sprungcodes.md`; neue Sprungcodes dort mit eintragen.
+  Das ist eine Ausnahme nur für *Orthos*: Im Schwesterprojekt *Eldoria* kommen Klartext-Codes nie ins Repository.
   Passwörter und andere Geheimnisse kommen nie ins Repository.
 - Vor dem Commit mit einem automatischen Playwright-Durchlauf testen (Sprungpunkt setzen, Objekte benutzen, Aufgaben lösen, keine Seitenfehler).
 - Keine Modellbezeichnungen in Commits, Code oder Doku.
