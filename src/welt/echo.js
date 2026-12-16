@@ -1,4 +1,4 @@
-// Echo: das Finale. Auf dem toten Mond Echo liegt das alte Funkarchiv des Orthos-Systems.
+// Echo: das Finale. Auf dem toten Mond Echo liegt das alte Funkarchiv des Sprachsystems.
 // Dort ist MEDIAN gewachsen: eine kybernetische Lebensform, die aus allen gespeicherten Funksprüchen gelernt hat
 // und seitdem jeden Text zur wahrscheinlichsten Fassung „glättet“ – samt der häufigsten Fehler. Das ist das Rauschen.
 // Grundriss: welt/echo_layout.js, 3D: grafik3d/echo3d.js, Aufgaben: inhalte/echo.js
@@ -149,6 +149,7 @@ async function median(welt) {
     await dialog(MEDIAN.name, "Das Auge leuchtet nur noch schwach. „Prüfmodus aktiv. Ich markiere mögliche Fehler und nenne die Regel. Entscheiden musst du.“", B);
     return;
   }
+  await welt.film?.("boss", { id: "median" }); // erster Auftritt mit Kinobalken (grafik3d/szenen.js)
   const bereit = await frage(MEDIAN.name, "Im Kern schwebt eine Kugel aus dunklen Bildschirmen. Ein einzelnes Auge öffnet sich. „Da bist du ja! Ich habe schon eine Zusammenfassung deiner Reise geschrieben. Möchtest du sie lesen?“", ["Ich will MEDIAN abschalten", "Noch nicht"], B);
   if (bereit !== 0) return;
   const sieg = await kampf({ ...MEDIAN, musik: "endboss", siegJingle: "endsieg", bild: B, quest: "echo_boss" }, MEDIAN.fragen);

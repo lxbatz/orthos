@@ -14,6 +14,9 @@
 //   hyperraum  Anflug: Sprung durch den Hyperraum       austritt  Rücksturz in den Normalraum (Schlag)
 //   triebwerk  Landedüsen (etwa 5 Sekunden)             aufsetzen das Shuttle setzt auf
 //   alarm      Warnsignal im Cockpit (Anflug auf Echo)  herzschlag Organon: dumpfer Doppelschlag
+//   abschalten Finale: MEDIANs Strahl erlischt          klarwelle Finale: eine helle Welle läuft durchs System
+//   funk       Finale: Funkspruch kommt herein (Knistern, dann klar)
+//   bossauftritt  ein Endgegner zeigt sich: tiefer Schlag, darüber ein schiefer, steigender Klang
 
 import { istStumm } from "./musik.js";
 
@@ -274,6 +277,32 @@ const EFFEKTE = {
       ton1(c, { typ: "square", frequenz: [660, 520], start: i * 0.62, dauer: 0.28, laut: 0.07, filter: { typ: "lowpass", frequenz: 2200 } });
       ton1(c, { typ: "square", frequenz: [520, 440], start: i * 0.62 + 0.3, dauer: 0.28, laut: 0.07, filter: { typ: "lowpass", frequenz: 2200 } });
     }
+  },
+  abschalten(c) {
+    // MEDIANs Strahl erlischt: ein hohes Summen sinkt ab, ein dumpfer Schlag, dann Stille
+    ton1(c, { typ: "sawtooth", frequenz: [NOTE(76), NOTE(40)], dauer: 1.6, laut: 0.12, angriff: 0.02, filter: { typ: "lowpass", frequenz: 1800 } });
+    ton1(c, { typ: "sine", frequenz: [NOTE(64), NOTE(28)], dauer: 1.6, laut: 0.25, angriff: 0.02 });
+    ton1(c, { typ: "sine", frequenz: [80, 30], start: 1.4, dauer: 0.9, laut: 0.7, angriff: 0.004 });
+    rauschen(c, { start: 1.4, dauer: 1.2, laut: 0.18, typ: "lowpass", frequenz: [2000, 200], angriff: 0.004 });
+  },
+  klarwelle(c) {
+    // Eine helle Welle: schimmerndes Aufsteigen, weiter Nachhall
+    rauschen(c, { dauer: 2.4, laut: 0.2, typ: "bandpass", frequenz: [300, 4200], q: 1.2, angriff: 0.6 });
+    [67, 71, 74, 79].forEach((n, i) => fm(c, { frequenz: NOTE(n), verhaeltnis: 2, index: 0.4, start: 0.5 + i * 0.12, dauer: 1.6, laut: 0.06, angriff: 0.08 }));
+    flattern(c, { frequenz: [NOTE(84), NOTE(91)], start: 0.4, dauer: 1.8, laut: 0.03, angriff: 0.5, rate: 18 });
+  },
+  bossauftritt(c) {
+    // Endgegner: Schlag, Dröhnen, zwei schiefe Töne steigen gegeneinander
+    ton1(c, { typ: "sine", frequenz: [110, 26], dauer: 1.6, laut: 0.95, angriff: 0.004 });
+    rauschen(c, { dauer: 1.4, laut: 0.35, typ: "lowpass", frequenz: [5000, 200], angriff: 0.004 });
+    ton1(c, { typ: "sawtooth", frequenz: [NOTE(38), NOTE(50)], start: 0.1, dauer: 2.2, laut: 0.12, angriff: 0.3, filter: { typ: "lowpass", frequenz: 900 } });
+    ton1(c, { typ: "sawtooth", frequenz: [NOTE(39), NOTE(49)], start: 0.1, dauer: 2.2, laut: 0.1, angriff: 0.3, filter: { typ: "lowpass", frequenz: 900 } });
+    flattern(c, { frequenz: [NOTE(70), NOTE(82)], start: 0.3, dauer: 1.8, laut: 0.03, angriff: 0.6, rate: 11 });
+  },
+  funk(c) {
+    // Funkspruch: kurzes Knistern, dann zwei klare Piepser
+    rauschen(c, { dauer: 0.55, laut: 0.2, typ: "bandpass", frequenz: [2400, 900], q: 3, angriff: 0.01 });
+    [88, 95].forEach((n, i) => fm(c, { frequenz: NOTE(n), verhaeltnis: 2, index: 0.5, start: 0.5 + i * 0.1, dauer: 0.08, laut: 0.09 }));
   },
   herzschlag(c) {
     // Organon: tiefer Doppelschlag wie ein riesiges Herz

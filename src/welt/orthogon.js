@@ -191,12 +191,14 @@ async function steleArchiv(welt) {
 
 async function obliquus(welt) {
   const B = bild("boss_obliquus");
+  await welt.film?.("boss", { id: "obliquus" }); // erster Auftritt mit Kinobalken (grafik3d/szenen.js)
   const bereit = await frage(OBLIQUUS.name, "Vor der Normtafel dreht sich ein Wesen aus bunten Würfeln. Keiner davon steht gerade. Mit jeder Drehung flackert die Tafel. Wollen Sie es aufhalten?", ["Ja, aufhalten", "Noch nicht"], B);
   if (bereit !== 0) return;
   const sieg = await kampf({ ...OBLIQUUS, bild: B, quest: "orthogon_boss" }, OBLIQUUS.fragen);
   if (!sieg) return;
   erledigen("orthogon_boss");
   welt.aktualisieren();
+  await welt.film?.("sieg", { id: "orthogon" }); // das Rauschen verfliegt, die Station meldet sich
   await belohnung({ xp: 160, grund: "Endgegner besiegt: Obliquus", fanfare: true });
   await dialog(LOT, [
     "LOT-4 rollt die Treppe herauf und vermisst die Trümmer. „Diese Würfel stammen nicht von hier. Sie tragen dieselbe Signatur wie der Rauschkern aus dem Kolonios-Gürtel.“",

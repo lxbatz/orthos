@@ -147,7 +147,7 @@ async function terminalSonde(welt) {
 
 async function sorell(welt) {
   const B = bild("npc_sorell");
-  if (await nachDemSieg(SORELL, "Ich untersuche noch die Reste des Rauschkerns. Kein Hersteller aus dem Orthos-System, keine Seriennummer. Wer ihn gebaut hat, wollte nicht gefunden werden. Aber dank Ihnen sind meine Messprotokolle wieder lesbar.", B)) return;
+  if (await nachDemSieg(SORELL, "Ich untersuche noch die Reste des Rauschkerns. Kein Hersteller aus dem Sprachsystem, keine Seriennummer. Wer ihn gebaut hat, wollte nicht gefunden werden. Aber dank Ihnen sind meine Messprotokolle wieder lesbar.", B)) return;
   if (istErledigt("kolonios_labor")) {
     await dialog(SORELL, "Die Brücke zum Doppelpunkt ist offen. Funkerin Kade sitzt dort an der Relaisstation. Wenn jemand weiß, woher das Signal kommt, dann sie.", B);
     return;
@@ -214,12 +214,14 @@ async function terminalWarnung(welt) {
 
 async function rauschkern(welt) {
   const B = bild("boss_rauschkern");
+  await welt.film?.("boss", { id: "rauschkern" }); // erster Auftritt mit Kinobalken (grafik3d/szenen.js)
   const bereit = await frage(RAUSCHKERN.name, "Eine Maschine, halb so groß wie ein Shuttle. Ihre Ringe drehen sich, aus dem Kern dringt ein Rauschen, das alle Satzzeichen frisst. Wollen Sie sie abschalten?", ["Ja, abschalten", "Noch nicht"], B);
   if (bereit !== 0) return;
   const sieg = await kampf({ ...RAUSCHKERN, bild: B, quest: "kolonios_boss" }, RAUSCHKERN.fragen);
   if (!sieg) return;
   erledigen("kolonios_boss");
   welt.aktualisieren();
+  await welt.film?.("sieg", { id: "kolonios" }); // das Rauschen verfliegt, die Station meldet sich
   await belohnung({ xp: 150, grund: "Endgegner besiegt: Der Rauschkern", fanfare: true });
   await dialog(KADE, [
     "Kade im Helmfunk: „Alle Kanäle klar! Okafor flucht schon wieder in ganzen Sätzen.“",

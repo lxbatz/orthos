@@ -3,7 +3,7 @@
 Ein 3D-Browserspiel für den Deutschunterricht: Wer Funksprüche repariert, übt Rechtschreibung, Grammatik,
 Zeichensetzung und Satzbau. Zielgruppe sind Schülerinnen und Schüler auf dem Weg zum Fachabitur oder Abitur.
 
-> Im Orthos-System kommt nur eine fehlerfreie Nachricht sicher an. Seit ein seltsames Rauschen die Funksprüche
+> Im Sprachsystem kommt nur eine fehlerfreie Nachricht sicher an. Seit ein seltsames Rauschen die Funksprüche
 > stört, braucht die Station jedes Crewmitglied, das Fehler findet und verbessert.
 
 **Stand:** vollständig durchspielbar, von der Ankunft auf der Station bis zum Endgegner.
@@ -19,6 +19,14 @@ Zeichensetzung und Satzbau. Zielgruppe sind Schülerinnen und Schüler auf dem W
 Beim ersten Flug zu jeder Welt zeigt eine kurze **Anflugsequenz** mit Kinobalken, wie das Shuttle aus dem Hyperraum kommt,
 das Ziel ansteuert und landet (auf Echo mit Störsignal und Alarm). Sie lässt sich mit „Überspringen“ oder Esc abbrechen;
 danach geht jeder Flug wie gewohnt mit einer Schwarzblende (`src/grafik3d/anflug.js`).
+
+Weitere Zwischensequenzen (alle einmal pro Spielstand, alle überspringbar):
+- **Andocken** an der Station nach dem Prolog (`src/grafik3d/andocken.js`; nicht, wenn das Intro übersprungen wird).
+- **Auftritt** jedes Endgegners vor dem Kampf mit Namenstafel und einem Störsignal voller typischer Fehler seines Bereichs,
+  **Sieg-Szene** danach: Das Rauschen steigt auf und verfliegt, die Station meldet sich wieder (`src/grafik3d/szenen.js`).
+- **Finale** nach MEDIAN: Welt für Welt verschwindet das Rauschen, die Funksprüche werden vor den Augen korrigiert,
+  dann feiert die Station, die Crew stellt sich vor und der Abspann läuft (`src/grafik3d/finale.js`).
+  Kommandantin Vega bietet den Abspann danach noch einmal an.
 
 **MEDIAN** ist eine kybernetische Lebensform, die aus allen gespeicherten Funksprüchen gelernt hat und jeden Text
 zur wahrscheinlichsten Fassung glättet – samt der häufigsten Fehler. Das Finale zeigt so nebenbei, warum

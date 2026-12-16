@@ -178,7 +178,9 @@ async function organonGespraech(welt, B) {
 async function echoGespraech(welt, B) {
   if (istErledigt("echo_boss")) {
     if (istErledigt("echo_bericht")) {
-      await dialog(VEGA, "Das System sendet wieder klar. Wenn Sie wollen, üben Sie im Sprachlabor weiter oder besuchen Sie die anderen Welten – die Crew dort freut sich.", B);
+      const wahl = await frage(VEGA, "Das System sendet wieder klar. Wenn Sie wollen, üben Sie im Sprachlabor weiter oder besuchen Sie die anderen Welten – die Crew dort freut sich.", [
+        ...(welt.film ? ["🎬 Abspann noch einmal ansehen"] : []), "Bis später"], B);
+      if (welt.film && wahl === 0) await welt.film("finale");
       return;
     }
     const name = zustand.held?.name ?? "Crewmitglied";
@@ -192,9 +194,11 @@ async function echoGespraech(welt, B) {
     geben("orden");
     welt.aktualisieren();
     await belohnung({ xp: 50, grund: "Mission erfüllt: Funkstille beendet", fanfare: true });
+    // 3D: das Finale mit Kinobalken – das Rauschen verstummt im ganzen System, dann der Abspann (grafik3d/finale.js)
+    if (welt.film) await welt.film("finale");
     musik("intro"); // Die Station hellt sich auf: wieder die Musik vom Anfang („Enchanted Tiki 86“) – so schließt sich der Kreis
     await dialog("Orthos", [
-      "Das Rauschen ist verstummt. Im Orthos-System laufen die Funksprüche wieder klar und fehlerfrei zusammen.",
+      "Das Rauschen ist verstummt. Im Sprachsystem laufen die Funksprüche wieder klar und fehlerfrei zusammen.",
       "Auf der Station, im Kolonios-Gürtel, auf Orthogon, auf Organon und auf Echo warten noch Aufgaben, die du wiederholen kannst. Der Bordcomputer (Taste B) zeigt dir, wo deine Baustellen sind, und im Regelarchiv kannst du sie als Karteikarten üben.",
       "Danke fürs Spielen – und denk daran: Prüfen musst du selbst.",
     ]);

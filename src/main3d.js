@@ -12,7 +12,7 @@ const spiel = new Spiel3D(document.getElementById("spiel"));
 window.orthos = { spiel3d: spiel, zustand };
 spiel.vorbereiten();
 
-// Intro: Zu jeder Prolog-Tafel fliegt die Kamera über eine Welt des Orthos-Systems
+// Intro: Zu jeder Prolog-Tafel fliegt die Kamera über eine Welt des Sprachsystems
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const INTRO = [
   // Station Orthos: weiter Kreis über dem Kommandodeck
@@ -33,7 +33,7 @@ titelZeigen({
   beimStart: () => spiel.starten(),
   intro: {
     szene: (nr) => { const [id, fahrt] = INTRO[Math.min(nr, INTRO.length - 1)]; spiel.introSzene(id, fahrt); },
-    ende: () => spiel.introEnde(),
+    ende: (komplett) => { spiel.introEnde(); spiel.andockenNachStart = komplett; },
   },
   logo: true,
 });

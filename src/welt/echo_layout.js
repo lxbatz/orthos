@@ -1,4 +1,4 @@
-// Echo: der tote Mond mit dem alten Funkarchiv des Orthos-Systems. Dort ist MEDIAN gewachsen.
+// Echo: der tote Mond mit dem alten Funkarchiv des Sprachsystems. Dort ist MEDIAN gewachsen.
 // Reine Daten (ohne Grafik) für Spiellogik (welt/echo.js) und 3D-Bau (grafik3d/echo3d.js).
 // 1 Kachel = 2 Welteinheiten. Norden (oben) ist kleines y.
 //

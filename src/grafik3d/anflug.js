@@ -47,14 +47,14 @@ export function anflugNoetig(id) {
   return Boolean(ANFLUEGE[id]) && !zustand.anfluege?.[id];
 }
 
-const pause = (ms) => new Promise((r) => setTimeout(r, ms));
-const bis = (fn) => new Promise((fertig) => {
+export const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+export const bis = (fn) => new Promise((fertig) => {
   const takt = () => (fn() ? fertig() : requestAnimationFrame(takt));
   takt();
 });
-const glatt = (x) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); };
+export const glatt = (x) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); };
 
-function leinwand(w, h) {
+export function leinwand(w, h) {
   const c = document.createElement("canvas");
   c.width = w; c.height = h;
   return [c, c.getContext("2d")];
@@ -63,7 +63,7 @@ function leinwand(w, h) {
 // ---------- Planeten und Monde ----------
 
 /** Ein Leuchthof um einen Himmelskörper (Atmosphäre). */
-function hof(radius, farbe, staerke = 1) {
+export function hof(radius, farbe, staerke = 1) {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({
     map: textur(lichtTextur(farbe)), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: staerke, fog: false,
   }));
@@ -71,7 +71,7 @@ function hof(radius, farbe, staerke = 1) {
   return s;
 }
 
-function kugel(radius, karte, { leucht = null, leuchtStaerke = 1, rau = 0.95 } = {}) {
+export function kugel(radius, karte, { leucht = null, leuchtStaerke = 1, rau = 0.95 } = {}) {
   return new THREE.Mesh(new THREE.SphereGeometry(radius, 64, 32), new THREE.MeshStandardMaterial({
     map: karte, roughness: rau, metalness: 0, fog: false,
     ...(leucht ? { emissiveMap: leucht, emissive: "#ffffff", emissiveIntensity: leuchtStaerke } : {}),
@@ -79,7 +79,7 @@ function kugel(radius, karte, { leucht = null, leuchtStaerke = 1, rau = 0.95 } =
 }
 
 /** Der Ringplanet Orthos (Hintergrund bei Kolonios und Echo). */
-function orthosPlanet(radius) {
+export function orthosPlanet(radius) {
   const [c, x] = leinwand(512, 256);
   const g = x.createLinearGradient(0, 0, 0, 256);
   g.addColorStop(0, "#2a6a8a"); g.addColorStop(0.5, "#3aa0a8"); g.addColorStop(1, "#1e4a6a");
@@ -127,7 +127,7 @@ function orthogonPlanet(radius) {
 }
 
 /** Organon: rosafarbener, lebender Planet mit dunklen Adern, der wie ein Herz schlägt. */
-function organonPlanet(radius) {
+export function organonPlanet(radius) {
   const [c, x] = leinwand(1024, 512);
   const g = x.createLinearGradient(0, 0, 0, 512);
   g.addColorStop(0, "#f2a0a8"); g.addColorStop(0.5, "#d8606e"); g.addColorStop(1, "#f0a6ae");
@@ -160,7 +160,7 @@ function organonPlanet(radius) {
 }
 
 /** Echo: dunkler Mond voller Leiterbahnen, rot pulsierend, mit einem Strahl aus dem Archiv. */
-function echoMond(radius) {
+export function echoMond(radius) {
   const [c, x] = leinwand(1024, 512);
   x.fillStyle = "#4a4d58"; x.fillRect(0, 0, 1024, 512);
   for (let i = 0; i < 160; i++) {
@@ -210,6 +210,7 @@ function echoMond(radius) {
     blitze.push(l);
   }
   const blitzen = (zeit) => {
+    if (zeit == null) { for (const l of blitze) l.material.opacity = 0; return; }
     for (const [i, l] of blitze.entries()) {
       const takt = Math.floor(zeit * 3 + i * 1.7);
       const an = hash(takt, i, 3) > 0.55 && (zeit * 3 + i * 1.7) % 1 < 0.22;
@@ -483,7 +484,7 @@ function raumBauen(id, a) {
 
 // ---------- Kinobalken, Titel, Überspringen, Störsignal ----------
 
-function oberflaecheBauen(a, ueberspringen) {
+export function oberflaecheBauen(a, ueberspringen) {
   const ebene = document.createElement("div");
   ebene.className = "film-ebene" + (a.bedrohlich ? " bedrohlich" : "");
   ebene.innerHTML = `
@@ -505,7 +506,7 @@ function oberflaecheBauen(a, ueberspringen) {
   const rx = rauschen.getContext("2d");
   const daten = rx.createImageData(200, 112);
   let rauschUhr = null;
-  if (a.bedrohlich) {
+  if (a.bedrohlich || a.rauschen) {
     rauschUhr = setInterval(() => {
       const d = daten.data;
       for (let i = 0; i < d.length; i += 4) {
@@ -524,6 +525,8 @@ function oberflaecheBauen(a, ueberspringen) {
   return {
     status(text, warnung = false) { status.textContent = text; status.classList.toggle("warnung", warnung); },
     titel(an) { ebene.classList.toggle("titel-an", an); },
+    ort(titel, unter = "") { ebene.querySelector(".film-ort").textContent = titel; ebene.querySelector(".film-unter").textContent = unter; },
+    ebene,
     stoerung(wert, rot) {
       rauschen.style.opacity = String(Math.min(0.32, wert));
       ebene.style.setProperty("--alarm", String(rot));

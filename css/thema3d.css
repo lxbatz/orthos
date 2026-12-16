@@ -379,3 +379,50 @@ body.mit-tastatur .umlaute { display: none; } /* Umlaute und Zeichen hat die Tas
 @media (max-width: 640px) { .film-weiter { padding: 5px 10px; font-size: 12px; } .film-ort { letter-spacing: .18em; } }
 @media (prefers-reduced-motion: reduce) { .film-status::before, .film-status.warnung { animation: none; } }
 body.film #toasts { opacity: 0; pointer-events: none; }
+
+/* Finale (finale.js): Funksprüche, die vom Rauschen in einen korrekten Satz übergehen, Abspann und Schlussbild */
+.film-funk {
+  position: absolute; right: 4vw; bottom: calc(11vh + 2.4vh); width: min(52ch, 46vw);
+  padding: 12px 16px 10px; border: 1px solid rgba(122, 228, 244, .45); border-radius: 6px;
+  background: linear-gradient(180deg, rgba(6, 20, 28, .86), rgba(4, 12, 18, .82)); box-shadow: 0 0 24px rgba(63, 184, 208, .18);
+  opacity: 0; transform: translateY(10px); transition: opacity .5s, transform .5s;
+}
+.film-funk.an { opacity: 1; transform: none; }
+.film-funk-kopf { display: flex; align-items: center; gap: 8px; font-family: var(--titelschrift); font-size: clamp(10px, 1.6vh, 13px); letter-spacing: .12em; text-transform: uppercase; color: #7ae4f4; }
+.film-funk-symbol { width: 9px; height: 9px; border-radius: 50%; background: #ff6a5a; box-shadow: 0 0 8px #ff6a5a; animation: film-cursor .5s steps(1) infinite; }
+.film-funk.klar .film-funk-symbol { background: #7dffa8; box-shadow: 0 0 8px #7dffa8; animation: none; }
+.film-funk-text { margin: 8px 0 6px; font-size: clamp(14px, 2.3vh, 19px); line-height: 1.45; color: #eafcff; min-height: 2.9em; }
+.film-funk-text.gestoert { color: #ffb4a8; text-shadow: 1px 0 rgba(255, 60, 50, .7), -1px 0 rgba(90, 230, 255, .6); font-family: ui-monospace, "Courier New", monospace; font-size: clamp(13px, 2.1vh, 17px); }
+.film-funk-text mark { background: rgba(125, 255, 168, .22); color: #b8ffd0; border-radius: 3px; padding: 0 2px; box-shadow: 0 0 0 1px rgba(125, 255, 168, .55); animation: film-korrektur 3.2s ease-out forwards; }
+@keyframes film-korrektur { 0% { background: rgba(125, 255, 168, .7); color: #04140a; } 35% { background: rgba(125, 255, 168, .3); color: #d8ffe4; } 100% { background: rgba(125, 255, 168, .14); color: #d8ffe4; } }
+.film-funk-fuss { min-height: 1.2em; font-size: clamp(10px, 1.5vh, 12px); letter-spacing: .08em; color: #7dffa8; }
+.film-abspann { position: absolute; left: 6vw; top: 11vh; bottom: 11vh; width: min(46ch, 44vw); overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent); }
+.film-abspann-rolle { text-align: center; color: #e8fbff; text-shadow: 0 2px 8px rgba(0, 0, 0, .9); will-change: transform; padding-bottom: 4vh; }
+.film-abspann-rolle h3 { margin: 4.2vh 0 .8vh; font-family: var(--titelschrift); font-size: clamp(11px, 1.7vh, 14px); font-weight: 600; letter-spacing: .24em; text-transform: uppercase; color: #7ae4f4; }
+.film-abspann-rolle p { margin: .35vh 0; font-size: clamp(14px, 2.2vh, 18px); }
+.abspann-titel { font-family: var(--titelschrift); font-size: clamp(28px, 6vh, 54px); font-weight: 700; letter-spacing: .32em; color: #f2fdff; text-shadow: 0 0 22px rgba(63, 184, 208, .55); }
+.abspann-unter { font-family: var(--titelschrift); font-size: clamp(11px, 1.8vh, 15px); letter-spacing: .2em; color: #9fdbe8; margin-top: .6vh; }
+.abspann-held { font-size: clamp(18px, 3vh, 26px) !important; color: #ffd27a; }
+.abspann-klein { font-size: clamp(11px, 1.6vh, 13px) !important; color: #9fdbe8; }
+.abspann-schluss { margin-top: 5vh !important; color: #ffd27a; font-style: italic; }
+.film-ende { position: absolute; inset: 11vh 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.6vh;
+  background: radial-gradient(ellipse at center, rgba(1, 4, 8, .55), rgba(1, 4, 8, .9)); opacity: 0; transition: opacity 2s; }
+.film-ende.an { opacity: 1; }
+.film-ende img { width: min(22vh, 34vw); filter: drop-shadow(0 0 20px rgba(63, 184, 208, .45)); }
+.film-ende p { margin: 0; font-family: var(--titelschrift); font-size: clamp(13px, 2.4vh, 20px); letter-spacing: .16em; color: #ffd27a; }
+.film-ebene.abspann-an .film-oben { opacity: 0; }
+@media (max-width: 640px) { .film-funk { left: 4vw; width: auto; } .film-abspann { left: 4vw; right: 4vw; width: auto; } }
+@media (prefers-reduced-motion: reduce) { .film-funk-symbol { animation: none; } .film-funk-text mark { animation: none; } }
+.film-funk.feindlich { border-color: rgba(255, 90, 70, .55); box-shadow: 0 0 24px rgba(255, 60, 40, .2); background: linear-gradient(180deg, rgba(30, 8, 8, .88), rgba(18, 4, 6, .84)); }
+.film-funk.feindlich .film-funk-kopf { color: #ff8a78; }
+.film-funk.feindlich .film-funk-fuss { color: #ffb0a4; }
+/* Boss-Auftritt (szenen.js): großer Name in der Bildmitte */
+.film-boss { position: absolute; left: 0; right: 0; top: 30%; text-align: center; pointer-events: none; opacity: 0; transition: opacity .5s; }
+.film-boss.an { opacity: 1; }
+.film-boss-name { font-family: var(--titelschrift); font-weight: 800; font-size: clamp(30px, 8.5vh, 84px); letter-spacing: .5em; padding-left: .5em; text-transform: uppercase;
+  color: #fff1ee; text-shadow: 0 0 18px var(--boss, #ff5a3a), 0 0 42px var(--boss, #ff5a3a), 0 4px 12px rgba(0, 0, 0, .9); transition: letter-spacing 1.6s cubic-bezier(.2, .8, .2, 1); }
+.film-boss.an .film-boss-name { letter-spacing: .2em; padding-left: .2em; }
+.film-boss-unter { margin-top: 1vh; font-family: var(--titelschrift); font-size: clamp(12px, 2.2vh, 19px); letter-spacing: .24em; text-transform: uppercase; color: #ffd6cf; text-shadow: 0 2px 8px rgba(0, 0, 0, .9); }
+.film-boss::before { content: ""; display: block; margin: 0 auto 1.4vh; width: 0; height: 2px; background: var(--boss, #ff5a3a); box-shadow: 0 0 12px var(--boss, #ff5a3a); transition: width 1.2s .2s; }
+.film-boss.an::before { width: min(60vw, 640px); }

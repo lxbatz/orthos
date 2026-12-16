@@ -468,7 +468,7 @@ export class Action {
       const k = knopf("Los geht's! ⚔️", weiter);
       zeigen(
         el("h2", {}, `⚔️ Vorsicht: ${g.def.name}!`),
-        el("p", {}, `Im Orthos-System laufen freche Wesen herum. Kommt dir eines zu nahe, verlierst du ein Herz.`),
+        el("p", {}, `Im Sprachsystem laufen freche Wesen herum. Kommt dir eines zu nahe, verlierst du ein Herz.`),
         el("ul", {},
           el("li", {}, touch ? "Angreifen: Tippe auf den roten Schwertknopf oder auf den Gegner." : "Angreifen: Taste F, rechte Maustaste oder Klick auf den Gegner."),
           el("li", {}, "Bei jedem Treffer fliegen Wörter heraus – lies sie!"),

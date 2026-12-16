@@ -33,6 +33,9 @@ import { herzenJetzt, herzenMax, herzenSetzen, vorrat, vorratAendern } from "../
 import { Schattenwerfer } from "./schatten.js";
 import { Zusammenfassung } from "./zusammenfassen.js";
 import { anflugNoetig, anflugSpielen } from "./anflug.js";
+import { finaleSpielen } from "./finale.js";
+import { bossAuftritt, bossSieg } from "./szenen.js";
+import { andockenSpielen } from "./andocken.js";
 import { detailsSetzen } from "./oberflaechen.js";
 import { STUFEN, startStufe, gewaehlteStufe, stufeSpeichern, Messung, istTouch, geraetInfo, Leistung, bildrateAn, bildrateSetzen } from "./qualitaet.js";
 
@@ -359,6 +362,65 @@ export class Spiel3D {
     }, 450);
   }
 
+  /**
+   * Zwischensequenz (finale.js, szenen.js): zeigt die Karte id mit einer festen Kamerafahrt
+   * fahrt(sekunden) → { pos, blick }. Die Spielfigur bleibt, wo sie ist; Gegner ruhen, Marker sind aus.
+   * direkt: Kamera folgt der Fahrt genau (sonst weich).
+   */
+  filmKarteZeigen(id, fahrt, { direkt = true } = {}) {
+    this.heimatKarte ??= this.karte;
+    const karte = this.karten[id] ??= this.karteBauen(id);
+    if (karte !== this.karte) {
+      this.karte = karte;
+      for (const k of Object.values(this.karten)) k.bau.aktiv?.(k === karte);
+      if (this.renderPass) this.renderPass.scene = karte.szene;
+      this.ersteAktualisierung = true;
+      this.aktualisieren();
+      this.ersteAktualisierung = false;
+      if (!karte.zusammenfassung) this.zusammenfassen(karte);
+      try { this.renderer.compile(karte.szene, this.kamera); } catch { /* egal */ }
+    }
+    for (const o of karte.objekte) if (o.marker) o.marker.visible = false;
+    karte.ring.visible = false;
+    hinweis(null);
+    this.filmFahrt = { fahrt, start: this.uhr.elapsedTime, neu: true, direkt };
+  }
+
+  /** Ende der Zwischensequenz: zurück zur Karte der Spielfigur, Kamera wieder hinter der Figur. */
+  filmKarteEnde() {
+    this.filmFahrt = null;
+    const k = this.heimatKarte;
+    this.heimatKarte = null;
+    if (k && k !== this.karte) {
+      this.karte = k;
+      for (const x of Object.values(this.karten)) x.bau.aktiv?.(x === k);
+      if (this.renderPass) this.renderPass.scene = k.szene;
+    }
+    this.ersteAktualisierung = true;
+    this.aktualisieren();
+    this.ersteAktualisierung = false;
+    const p = this.held.gruppe.position;
+    this.kamera.position.set(p.x - Math.sin(this.yaw) * this.abstand, p.y + this.hoehe, p.z + Math.cos(this.yaw) * this.abstand);
+  }
+
+  /** Spielt eine Zwischensequenz mit Kinobalken (finale.js, szenen.js). Fehler beenden sie still. */
+  async filmSpielen(name, daten) {
+    const FILME = { finale: finaleSpielen, boss: bossAuftritt, sieg: bossSieg, andocken: andockenSpielen };
+    if (!FILME[name]) return;
+    schliessen(); // ein noch offenes Gespräch (z. B. die Belohnung) verschwindet vor dem Film
+    hinweis(null);
+    this.tasten.clear();
+    try { await FILME[name](this, daten); } catch (fehler) {
+      console.error(fehler);
+      if (this.filmFahrt || this.heimatKarte) this.filmKarteEnde();
+      this.film = null; this.kino = null;
+      this.kamera.fov = 55; this.kamera.far = 900; this.kamera.updateProjectionMatrix();
+      this.blende.classList.remove("an");
+      document.body.classList.remove("kino", "film");
+      document.querySelectorAll(".film-ebene").forEach((e) => e.remove());
+    }
+  }
+
   introEnde() {
     this.introNr = (this.introNr ?? 0) + 1;
     this.introFahrt = null;
@@ -393,6 +455,12 @@ export class Spiel3D {
     this.gestartet = true;
     document.body.classList.add("im-spiel");
     window.orthos = { ...(window.orthos ?? {}), spiel3d: this, zustand };
+    // Neues Spiel mit ganz gesehenem Prolog: das Shuttle dockt an der Station an (andocken.js)
+    if (this.andockenNachStart) {
+      this.andockenNachStart = false;
+      this.beschaeftigt = true;
+      this.filmSpielen("andocken").finally(() => { this.beschaeftigt = false; });
+    }
   }
 
   async wechseln(id, spawn, { sofort = false } = {}) {
@@ -672,6 +740,8 @@ export class Spiel3D {
       erschuettern: () => { this.wackelnBis = performance.now() + 450; },
       dreiD: true,
       effekte: karte.effekte,
+      // Große Zwischensequenzen mit Kinobalken (z. B. "finale"), siehe filmSpielen()
+      film: (name, daten) => this.filmSpielen(name, daten),
       // Zwischensequenzen der 3D-Welt (z. B. das Sprachsiegel und der Einsturz in Schattenzahn)
       szene: (name) => karte.bau.ereignis?.(name) ?? Promise.resolve(),
       // Die Spielfigur läuft von selbst zu einer Kachel (für Zwischensequenzen)
@@ -961,8 +1031,8 @@ export class Spiel3D {
       }
     }
     karte.effekte.update(dt);
-    this.action.update(dt, t);
-    if (this.gestartet) {
+    if (!this.filmFahrt) this.action.update(dt, t);
+    if (this.gestartet && !this.filmFahrt) {
       this.bewegen(dt);
       this.held.animieren(t, this.tempo / TEMPO, dt);
       karte.bau.licht?.(this.held.gruppe.position, t);
@@ -990,12 +1060,12 @@ export class Spiel3D {
         karte.ring.scale.setScalar(groesse * (1 + Math.sin(t * 4) * 0.05));
         karte.ring.material.opacity = 0.5 + Math.sin(t * 4) * 0.2;
       }
-    } else if (this.introFahrt) {
-      // Intro: vorgegebene Kamerafahrt über die Welt
-      const f = this.introFahrt;
+    } else if (this.introFahrt || this.filmFahrt) {
+      // Intro oder Zwischensequenz: vorgegebene Kamerafahrt über die Welt
+      const f = this.filmFahrt ?? this.introFahrt;
       const { pos, blick } = f.fahrt(t - f.start);
       karte.bau.licht?.(blick, t);
-      if (f.neu) { this.kamera.position.copy(pos); f.neu = false; }
+      if (f.neu || f.direkt) { this.kamera.position.copy(pos); f.neu = false; }
       else this.kamera.position.lerp(pos, 1 - Math.exp(-dt * 3));
       this.kamera.lookAt(blick);
     } else {

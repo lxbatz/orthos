@@ -287,12 +287,14 @@ async function signalknoten(welt) {
 
 async function malformis(welt) {
   const B = bild("boss_malformis");
+  await welt.film?.("boss", { id: "malformis" }); // erster Auftritt mit Kinobalken (grafik3d/szenen.js)
   const bereit = await frage(MALFORMIS.name, "Vor dem Herz hängt eine Masse aus kranken Knollen. Ihre Fangarme stecken tief im Herzmuskel. Um sie herum kreisen falsche Formen. Wollen Sie den Parasiten lösen?", ["Ja, angreifen", "Noch nicht"], B);
   if (bereit !== 0) return;
   const sieg = await kampf({ ...MALFORMIS, bild: B, quest: "organon_boss" }, MALFORMIS.fragen);
   if (!sieg) return;
   erledigen("organon_boss");
   welt.aktualisieren();
+  await welt.film?.("sieg", { id: "organon" }); // das Rauschen verfliegt, die Station meldet sich
   await belohnung({ xp: 180, grund: "Endgegner besiegt: Malformis", fanfare: true });
   await dialog(VITA, [
     "VITA schwebt heran und scannt die Reste. „Puls: 62, regelmäßig. Patient stabil.“",

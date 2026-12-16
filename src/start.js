@@ -41,7 +41,7 @@ document.addEventListener("keydown", (ev) => {
 }, true);
 
 export const PROLOG = [
-  "Im Jahr 2387 liegt am Rand der Galaxis das Orthos-System. Auf der Raumstation Orthos laufen alle Funksprüche zusammen, und hier gilt eine einfache Regel: Nur eine fehlerfreie Nachricht kommt sicher an.",
+  "Im Jahr 2387 liegt am Rand der Galaxis das Sprachsystem. Auf der Raumstation Orthos laufen alle Funksprüche zusammen, und hier gilt eine einfache Regel: Nur eine fehlerfreie Nachricht kommt sicher an.",
   "Draußen im Kolonios-Gürtel schürft eine kleine Kolonie Erz – auf Asteroiden, die aussehen wie riesige Satzzeichen.",
   "Auf dem Wüstenplaneten Orthogon steht ein Tempel aus lauter rechten Winkeln, älter als jede Kolonie. Seine Erbauer haben dort festgehalten, wie man richtig schreibt.",
   "Und tief im Inneren des Planeten Organon schlägt ein Herz: Der ganze Planet ist ein lebender Organismus aus Knochen, Muskeln und Nerven. Er hält die Formen der Sprache zusammen.",
@@ -69,7 +69,7 @@ function spielzeitMessen() {
  * untertitel:  optionaler Zusatz (z. B. „16-Bit-Demo“)
  * titelBild:   Schlüssel des Bildes über dem Titel
  * bildGroesse: Anzeigegröße des Bildes in Pixeln
- * intro:       optional { szene(nr), ende() } – zeigt zu jeder Prolog-Tafel eine Szene im Hintergrund (3D: Flug über die Welten)
+ * intro:       optional { szene(nr), ende(komplett) } – zeigt zu jeder Prolog-Tafel eine Szene im Hintergrund (3D: Flug über die Welten)
  * logo:        true = großer Titelbildschirm (3D): links Abzeichen und Schriftzug, rechts die Knöpfe,
  *              im Hintergrund Kommandantin Vega vor dem Ringplaneten, dazu funkelnde Sterne
  */
@@ -87,13 +87,14 @@ export function titelZeigen({ beimStart, untertitel = null, titelBild = "npc_veg
     musik("intro");
     if (intro) {
       // Zu jeder Tafel eine kurze Szene; das Intro lässt sich überspringen
+      let komplett = true;
       for (let i = 0; i < PROLOG.length; i++) {
         await intro.szene(i);
         const weiter = await dialog("Orthos", PROLOG[i], null,
           { weiter: i < PROLOG.length - 1 ? "Weiter ▸" : "Los geht's!", ueberspringen: i < PROLOG.length - 1 ? "Intro überspringen" : null });
-        if (!weiter) break;
+        if (!weiter) { komplett = false; break; }
       }
-      intro.ende();
+      intro.ende(komplett); // komplett: Der Prolog wurde ganz gelesen (3D: danach dockt das Shuttle an)
     } else {
       await dialog("Orthos", PROLOG);
     }
