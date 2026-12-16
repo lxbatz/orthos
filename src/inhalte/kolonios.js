@@ -233,7 +233,7 @@ export const RAUSCHKERN = {
       frage: "Welcher Satz ist richtig?",
       optionen: [
         "Es fällt schwer, bei diesem Lärm einen klaren Gedanken zu fassen.",
-        "Es fällt schwer bei diesem Lärm, einen klaren Gedanken zu fassen.",
+        "Es fällt schwer bei diesem Lärm einen klaren Gedanken zu fassen.",
         "Es fällt schwer bei diesem Lärm einen klaren Gedanken, zu fassen.",
       ],
       richtig: 0,

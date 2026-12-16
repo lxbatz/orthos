@@ -236,11 +236,11 @@ export const OBLIQUUS = {
       optionen: [
         "Wir treffen uns morgen früh am großen Becken.",
         "Wir treffen uns Morgen früh am grossen Becken.",
-        "Wir treffen uns morgen Früh am großen Becken.",
+        "Wir treffen uns Morgen Früh am großen Becken.",
       ],
       richtig: 0,
       regel: ["R4", "R10"],
-      erklaerung: "„morgen“ ist hier ein Adverb (wann? morgen) – klein, ebenso „früh“. „groß“ schreibt man mit ß: langer Vokal.",
+      erklaerung: "„morgen“ ist hier ein Adverb (wann? morgen) – klein. Bei „früh“ ist beides erlaubt (morgen früh, morgen Früh). „groß“ schreibt man mit ß: langer Vokal.",
     },
     {
       typ: "auswahl",

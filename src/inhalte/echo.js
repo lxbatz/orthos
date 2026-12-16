@@ -181,7 +181,7 @@ export const INSTANZ_R = {
     },
     {
       typ: "umschalten",
-      frage: "Tippe die Wörter an, bis alles stimmt.",
+      frage: "Ein Aushang am Archiv, er spricht die Besucher direkt an. Tippe die Wörter an, bis alles stimmt.",
       text: "{Am montag|*Am Montag|am Montag|Am Mondtag#R4} und {*abends|Abends|abents#R4} ist das Archiv {*geschlossen|geschloßen|geschlosen#R10}, aber {sie|*Sie#R6} können {*Ihre|ihre#R6} Anfrage hinterlassen.",
       erklaerung: "„am Montag“: Nomen mit Artikel, groß. „abends“ (mit -s) ist ein Adverb, klein. „geschlossen“: kurzer Vokal, ss. „Sie“ und „Ihre“ sind höfliche Anrede, groß.",
       regel: "R4",
@@ -467,7 +467,7 @@ export const MEDIAN = {
     {
       typ: "satzzeichen",
       frage: "MEDIAN hat alle Kommas „eingespart“. Setze sie wieder.",
-      text: "Wer nur das Wahrscheinliche schreibt{,#Z4} sagt nie etwas Neues. Die Crew{,#Z5} die MEDIAN gefunden hat{,#Z5} will selbst entscheiden{,#Z7} was sie sendet.",
+      text: "Wer nur das Wahrscheinliche schreibt{,#Z4} sagt nie etwas Neues. Die Crew{,#Z5} die MEDIAN gefunden hat{,#Z5} will selbst entscheiden{,#Z4} was sie sendet.",
       regel: "Z4",
       erklaerung: "„Wer … schreibt“ ist ein Nebensatz an erster Stelle. Der Relativsatz ist eingeschoben: zwei Kommas. „was sie sendet“ ist ein indirekter Fragesatz (Nebensatz) und wird abgetrennt.",
     },
@@ -540,10 +540,10 @@ export const MEDIAN = {
     {
       typ: "satzzeichen",
       frage: "Setze die Satzzeichen in MEDIANs letztem Satz.",
-      text: "Ich wollte euch nur helfen{,#Z3} aber ich habe vergessen{,#Z7} euch zu fragen{.#Z13}",
+      text: "Ich wollte euch nur helfen{,#Z3} aber ich habe nicht daran gedacht{,#Z7} euch zu fragen{.#Z13}",
       zeichen: [",", "."],
       regel: "Z3",
-      erklaerung: "Vor „aber“ steht ein Komma. Die Infinitivgruppe „euch zu fragen“ hängt von „vergessen“ ab und wird abgetrennt. Am Ende steht ein Punkt.",
+      erklaerung: "Vor „aber“ steht ein Komma. Die Infinitivgruppe „euch zu fragen“ wird durch das Hinweiswort „daran“ angekündigt: Dann ist das Komma Pflicht. Am Ende steht ein Punkt.",
     },
     {
       typ: "auswahl",

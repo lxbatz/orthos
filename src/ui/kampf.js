@@ -25,7 +25,10 @@ export async function kampf(gegner, roheFragen) {
   let herzen = Math.max(1, herzenJetzt());
   let lp = gegner.lp;
   const schaden = gegner.schaden ?? 20;
-  let stapel = mischen(fragen);
+  // Der Stapel enthält nur so viele Fragen, wie Treffer nötig sind. Falsch beantwortete Fragen kommen
+  // hinten wieder dazu – so tauchen sie sicher noch einmal auf, bevor der Gegner fällt.
+  const treffer = () => Math.max(1, Math.ceil(lp / schaden));
+  let stapel = mischen(fragen).slice(0, treffer());
   let runde = 0;
   const verlauf = [];
   const musikVorher = aktuelleMusik();
@@ -50,7 +53,7 @@ export async function kampf(gegner, roheFragen) {
   });
 
   while (lp > 0 && herzen > 0) {
-    if (!stapel.length) stapel = mischen(fragen);     // nur, falls alle Fragen schon richtig beantwortet sind
+    if (!stapel.length) stapel = mischen(fragen).slice(0, treffer()); // nur, falls der Gegner mehr Treffer braucht, als es Fragen gibt
     const a = stapel.shift();
     runde++;
 
