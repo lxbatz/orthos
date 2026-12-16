@@ -128,7 +128,10 @@ function orthogonPlanet(radius) {
 
 /** Organon: rosafarbener, lebender Planet mit dunklen Adern, der wie ein Herz schlägt. */
 export function organonPlanet(radius) {
-  const [c, x] = leinwand(1024, 512);
+  // In doppelter Auflösung zeichnen (Koordinaten bleiben 1024 × 512), damit die Adern im Nahflug nicht treppig wirken
+  const S = 2;
+  const [c, x] = leinwand(1024 * S, 512 * S);
+  x.scale(S, S);
   const g = x.createLinearGradient(0, 0, 0, 512);
   g.addColorStop(0, "#f2a0a8"); g.addColorStop(0.5, "#d8606e"); g.addColorStop(1, "#f0a6ae");
   x.fillStyle = g; x.fillRect(0, 0, 1024, 512);
@@ -137,19 +140,24 @@ export function organonPlanet(radius) {
     x.beginPath(); x.arc(hash(i, 2, 5) * 1024, hash(i, 3, 5) * 512, 20 + hash(i, 4, 5) * 70, 0, Math.PI * 2); x.fill();
   }
   // Adern: verzweigte, leicht gewundene Linien
-  const [lc, lx] = leinwand(1024, 512);
+  const [lc, lx] = leinwand(1024 * S, 512 * S);
+  lx.scale(S, S);
+  // Jeder Ast ist ein durchgehender Pfad: Einzelne Stücke würden sich an den Gelenken überlagern und wie Perlen aussehen
   const ader = (px, py, w, dicke, tiefe, k) => {
     let ax = px, ay = py;
     const n = 8 + Math.floor(hash(k, 1, 9) * 10);
+    const punkte = [[ax, ay]], aeste = [];
     for (let i = 0; i < n; i++) {
-      const nx = ax + Math.cos(w) * 14, ny = ay + Math.sin(w) * 14;
-      for (const [ctx, farbe] of [[x, `rgba(110,10,30,${0.55})`], [lx, "rgba(255,90,110,0.9)"]]) {
-        ctx.strokeStyle = farbe; ctx.lineWidth = dicke; ctx.lineCap = "round";
-        ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(nx, ny); ctx.stroke();
-      }
-      ax = nx; ay = ny; w += (hash(k, i, 2) - 0.5) * 0.9;
-      if (tiefe > 0 && hash(k, i, 4) > 0.78) ader(ax, ay, w + (hash(k, i, 6) > 0.5 ? 0.9 : -0.9), dicke * 0.6, tiefe - 1, k * 7 + i);
+      ax += Math.cos(w) * 14; ay += Math.sin(w) * 14;
+      punkte.push([ax, ay]);
+      w += (hash(k, i, 2) - 0.5) * 0.9;
+      if (tiefe > 0 && hash(k, i, 4) > 0.78) aeste.push([ax, ay, w + (hash(k, i, 6) > 0.5 ? 0.9 : -0.9), dicke * 0.6, tiefe - 1, k * 7 + i]);
     }
+    for (const [ctx, farbe] of [[x, "rgba(110,10,30,0.55)"], [lx, "rgba(255,90,110,0.9)"]]) {
+      ctx.strokeStyle = farbe; ctx.lineWidth = dicke; ctx.lineCap = ctx.lineJoin = "round";
+      ctx.beginPath(); punkte.forEach(([qx, qy], j) => (j ? ctx.lineTo(qx, qy) : ctx.moveTo(qx, qy))); ctx.stroke();
+    }
+    for (const a of aeste) ader(...a);
   };
   for (let i = 0; i < 46; i++) ader(hash(i, 5, 5) * 1024, hash(i, 6, 5) * 512, hash(i, 7, 5) * Math.PI * 2, 3.2, 2, i + 1);
   const gruppe = new THREE.Group();
