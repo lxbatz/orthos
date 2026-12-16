@@ -927,6 +927,10 @@ export class Spiel3D {
       if (kino.direkt) this.kamera.position.copy(kino.pos); // Kamerafahrt, die genau folgen muss (Landung)
       else this.kamera.position.lerp(kino.pos, 1 - Math.exp(-dt * 2.4));
       blick = kino.blick.clone();
+    } else if (o?.kamera && o.modell.visible) {
+      // Eigene Gesprächskamera eines Objekts (z. B. KASI: klein und am Boden, darum tief und seitlich)
+      ({ pos: ziel, blick } = o.kamera(p));
+      this.kamera.position.lerp(ziel, 1 - Math.exp(-dt * 3.5));
     } else if (o && o.modell.visible) {
       // Gesprächskamera: über die Schulter auf das Gegenüber
       const m = o.modell.position;

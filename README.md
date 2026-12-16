@@ -72,6 +72,7 @@ Dann `http://localhost:8000/` im Browser öffnen.
 
 Das technische Grundgerüst stammt aus *Die Chroniken von Eldoria*, einem Rollenspiel für Deutsch als Fremdsprache.
 Idee, Game Direction und fachliche Leitung: Alexander Batzke. Programmierung, Grafik und Texte: Claude Code.
+*KASI*, die Roboterkatze der Station, ist ein Geschenk aus dem Projekt *Flurfunk* (Modell: `tools/blender/robokatze.py`).
 
 Musik: OpenGameArt.org (CC0), Interpreten und Links in [`Sound/README.md`](Sound/README.md).
 

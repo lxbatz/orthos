@@ -14,7 +14,7 @@ export const WELTWOERTER = [
   "Vega", "Tarek", "Moreno", "Ilka Moreno", "Okafor", "Bram Okafor", "Sorell", "Kade", "Rauschkern", "Ilves", "Runa Ilves",
   "Castell", "Mira Castell", "LOT-4", "Paulsen", "Nakamura", "Aiko Nakamura", "Obliquus",
   "Lind", "Yara Lind", "Falk", "Brandt", "Osei", "Diallo", "Amadou Diallo", "Systemrat", "MEDIAN", "Echo",
-  "Haddad", "Selma Haddad", "Wilk", "Tomasz Wilk", "Carvalho", "Ines Carvalho", "Dr. Berg", "Linnea Berg", "VITA", "Malformis", "Olsen", "Mats Olsen",
+  "Haddad", "Selma Haddad", "Wilk", "Tomasz Wilk", "Carvalho", "Ines Carvalho", "Dr. Berg", "Linnea Berg", "VITA", "Malformis", "Olsen", "Mats Olsen", "KASI",
   // Besondere Dinge
   "Medipack", "Medipacks", "Störfilter", "Crewausweis",
 ];

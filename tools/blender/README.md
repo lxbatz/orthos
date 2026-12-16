@@ -7,10 +7,12 @@ Die Skripte sind die Quelle; die erzeugten Daten liegen als JavaScript-Module in
 |---|---|---|
 | `koerper.py` | `src/grafik3d/koerper_daten.js` | durchgehende Körperhülle (Rumpf, Arme, Beine, Stiefel) mit Händen, Körperart `m` und `w` |
 | `objekte.py` | `src/grafik3d/objekte_daten.js` | Objekte mit eingebackener Umgebungsverschattung: Shuttle, Terminals, Funkkonsole, Konsole, Schleuse, Lichtsäule, Kistenstapel, Ausrüstungskisten, Frachtcontainer, Antenne |
+| `robokatze.py` | `src/grafik3d/robokatze_daten.js` | *KASI*, die Roboterkatze der Station: Schalenteile, Kugelgelenke, 24 Knochen, Leuchtteile als eigenes Netz. Ein Geschenk aus dem Flurfunk-Projekt; Laufzeit in `src/grafik3d/robokatze.js` |
 
 ```bash
 python3 tools/blender/koerper.py -- export src/grafik3d/koerper_daten.js
 python3 tools/blender/objekte.py -- export src/grafik3d/objekte_daten.js
+python3 tools/blender/robokatze.py -- export src/grafik3d/robokatze_daten.js
 ```
 
 **Körper:** Ein Skelettgraph mit dem Skin-Modifier ergibt eine geschlossene Hülle, die Gelenke liegen genau dort,

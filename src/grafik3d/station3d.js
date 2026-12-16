@@ -17,6 +17,9 @@ import { hash } from "../grafik16/pinsel.js";
 import { E, welt } from "./raster.js";
 import { blenderObjekt } from "./blenderobjekte.js";
 import { stationBoden, stationWand, kachelMaterial, detailAuflegen } from "./oberflaechen.js";
+import { Robokatze } from "./robokatze.js";
+import { dialog } from "../ui/fenster.js";
+import { ton } from "../ton.js";
 
 const BLOCK = new Set(["#", "F", "K", "C", "L", " "]);
 const WAND_H = 4.2;
@@ -272,7 +275,7 @@ export function stationBauen(szene, raster, kontext) {
     },
     objektModell: (o) => (o.bild === "funkkonsole" ? { modell: funkkonsoleBauen(animationen) } : o.bild === "schleuse" ? { modell: schleuseBauen(animationen) }
       : o.bild === "bordcomputer" ? { modell: bordcomputerBauen(animationen) } : null),
-    zusatz: [],
+    zusatz: [kasiBauen(szene)],
     licht: () => {},
     zustandGeaendert: feiern,
     kamera: { hoehe: 3.2, abstand: 6.6, maxHoehe: 7 },
@@ -381,4 +384,44 @@ export function objektBauen(o, animationen) {
   wuerfel.position.y = 1.1; g.add(wuerfel);
   animationen.push((t) => { wuerfel.rotation.y = t * 0.8 + o.x; wuerfel.position.y = 1.1 + Math.sin(t * 2 + o.y) * 0.08; });
   return g;
+}
+
+/**
+ * KASI, die Roboterkatze (Geschenk aus dem Flurfunk-Projekt, Modell: tools/blender/robokatze.py).
+ * Sie streift über das Deck; wer sie anspricht, bekommt eine Salve Grammatik-Fachbegriffe.
+ * Als bewegliches Objekt (dynamisch) bewegt sie die Spielschleife selbst, siehe spiel.js.
+ */
+function kasiBauen(szene) {
+  let frei = () => true;
+  const kasi = new Robokatze({ x: welt(10), z: welt(11), radius: 10, istFrei: (x, z) => frei(x, z), sprechblase: false });
+  detailAuflegen(kasi.matKoerper, "metall"); // abgenutztes Metall auf „Hoch“ und „Mittel“
+  szene.add(kasi.gruppe);
+  return {
+    def: { id: "kasi", art: "npc", name: "KASI", hinweis: "KASI ansprechen", x: 0, y: 0 },
+    modell: kasi.gruppe,
+    dynamisch: true,
+    // Gesprächskamera: tief und seitlich, KASI vorn im Bild, die Spielfigur am Rand
+    kamera(held) {
+      const m = kasi.gruppe.position;
+      const d = new THREE.Vector3(held.x - m.x, 0, held.z - m.z);
+      if (d.lengthSq() < 0.01) d.set(0, 0, 1);
+      d.normalize();
+      const seite = new THREE.Vector3(d.z, 0, -d.x);
+      return {
+        pos: new THREE.Vector3(m.x, 0.85, m.z).addScaledVector(d, 0.8).addScaledVector(seite, 1.45),
+        blick: new THREE.Vector3(m.x, 0.08, m.z).addScaledVector(d, 0.2), // tiefer zielen: KASI steht über dem Dialogfeld
+      };
+    },
+    async aktion() {
+      const text = kasi.ansprechen();
+      kasi.c.timer = 1e9; // sitzen bleiben, solange das Gespräch offen ist
+      ton("kasi");
+      await dialog("KASI", text);
+      kasi.c.timer = 1.5;
+    },
+    update(t, dt, spieler, tempo, istFrei) {
+      frei = istFrei;
+      kasi.update(dt, spieler);
+    },
+  };
 }

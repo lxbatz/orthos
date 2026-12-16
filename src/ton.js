@@ -17,6 +17,7 @@
 //   abschalten Finale: MEDIANs Strahl erlischt          klarwelle Finale: eine helle Welle läuft durchs System
 //   funk       Finale: Funkspruch kommt herein (Knistern, dann klar)
 //   bossauftritt  ein Endgegner zeigt sich: tiefer Schlag, darüber ein schiefer, steigender Klang
+//   kasi       KASI, die Roboterkatze, plappert: eine Reihe kurzer, zufälliger Piepser
 
 import { istStumm } from "./musik.js";
 
@@ -303,6 +304,14 @@ const EFFEKTE = {
     // Funkspruch: kurzes Knistern, dann zwei klare Piepser
     rauschen(c, { dauer: 0.55, laut: 0.2, typ: "bandpass", frequenz: [2400, 900], q: 3, angriff: 0.01 });
     [88, 95].forEach((n, i) => fm(c, { frequenz: NOTE(n), verhaeltnis: 2, index: 0.5, start: 0.5 + i * 0.1, dauer: 0.08, laut: 0.09 }));
+  },
+  kasi(c) {
+    // Roboterkatze: 6 bis 10 kurze Piepser mit zufälliger Tonhöhe, jeder rutscht ein wenig ab
+    const n = 6 + Math.floor(Math.random() * 5);
+    for (let i = 0; i < n; i++) {
+      const f = 700 + Math.random() * 900;
+      fm(c, { frequenz: [f, f * (0.6 + Math.random() * 0.3)], verhaeltnis: 1.5, index: 0.4, indexEnde: 0.05, start: i * 0.11, dauer: 0.08, laut: 0.07, angriff: 0.005 });
+    }
   },
   herzschlag(c) {
     // Organon: tiefer Doppelschlag wie ein riesiges Herz
