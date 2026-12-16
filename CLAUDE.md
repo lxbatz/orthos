@@ -45,6 +45,8 @@ Daraus werden nur Fehlertypen, Regeln und Aufgabenformate übernommen; alle Sät
 - Oberflächen mit Relief (Normal Maps, Glanzkarten, Detail-Texturen für Objekte und Figuren) entstehen beim Laden in `src/grafik3d/oberflaechen.js`.
   Nur auf den Stufen „Hoch“ und „Mittel“ (`details` in `qualitaet.js`); auf „Niedrig“ bleiben die einfachen Texturen. Neue Objekte bekommen eine `oberflaeche` (z. B. `"metall"`, `"stein"`, `"gestein"`, `"zelt"`).
 - Neue Karten: Raster in `src/welt/<karte>.js`, Bauer in `src/grafik3d/<karte>3d.js`, eintragen in `src/welt/karten.js` und `BAUER` in `src/grafik3d/spiel.js`.
-- Sprungcodes stehen nur als SHA-256-Hash in `src/inhalte/codes.js`, die Klartext-Codes nie ins Repository. Das gilt auch für Passwörter.
+- Sprungcodes stehen im Spiel nur als SHA-256-Hash in `src/inhalte/codes.js`. Die Klartext-Liste für die Lehrkraft liegt
+  auf ihren Wunsch in `tools/.lehrkraft/sprungcodes.md`; neue Sprungcodes dort mit eintragen.
+  Passwörter und andere Geheimnisse kommen nie ins Repository.
 - Vor dem Commit mit einem automatischen Playwright-Durchlauf testen (Sprungpunkt setzen, Objekte benutzen, Aufgaben lösen, keine Seitenfehler).
 - Keine Modellbezeichnungen in Commits, Code oder Doku.

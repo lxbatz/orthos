@@ -14,11 +14,11 @@
 //
 // Sprungcodes (nur für Lehrkräfte): { sprung: "<id aus sprungpunkte.js>" } springt an eine Stelle
 // im Spiel, { sprung: "menue" } zeigt eine Liste aller Stellen. Sie können beliebig oft benutzt
-// werden; der Spielstand wird dabei als Testspielstand markiert. Die Codes selbst stehen nicht im
-// Repository – die Lehrkraft hat die Liste.
+// werden; der Spielstand wird dabei als Testspielstand markiert. Die Klartext-Liste für die Lehrkraft
+// liegt in tools/.lehrkraft/sprungcodes.md (bewusst so entschieden: Finden Lernende sie, ist das kein Schaden).
 
 export const CODES = {
-  // Sprungcodes (Klartext nur bei der Lehrkraft)
+  // Sprungcodes (Klartext in tools/.lehrkraft/sprungcodes.md)
   "d4446226ff484b359558d516401d6a5688a2d986abbae973599abb1a6e26d17b": { sprung: "menue", grund: "Sprungmenü (alle Stellen)" },
   "474088f87d1a188145b091dbb57951731c8b204acd6c0275d13256f58bffd08e": { sprung: "station", grund: "Sprungcode" },
   "1ba1766acd2a3970404a6217f7a8da2cf2e915f0e746e9b10bafd59347829a05": { sprung: "station_quests", grund: "Sprungcode" },
