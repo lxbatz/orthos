@@ -491,12 +491,17 @@ export async function finaleSpielen(spiel, daten = {}) {
         ui.titel(false);
         await pause(260);
         if (abbruch) break;
+        // Die Spielfigur steht direkt bei Vega: Bei den anderen Figuren tritt sie aus dem Bild
+        spiel.heldVersteckt = f !== held;
+        spiel.held.gruppe.visible = f === held;
         spiel.filmKarteZeigen(stationId, vorstellen(f, 3.2));
         f.o?.figur?.sprechen?.(false);
         ui.ort(n, rolle);
         ui.titel(true);
         await warten(3.0);
       }
+      spiel.heldVersteckt = false;
+      spiel.held.gruppe.visible = true;
     }
 
     // 6. Abspann im Weltall
@@ -519,6 +524,8 @@ export async function finaleSpielen(spiel, daten = {}) {
       }
     }
   } finally {
+    spiel.heldVersteckt = false;
+    spiel.held.gruppe.visible = true;
     funkWeg();
     if (spiel.filmFahrt || spiel.heimatKarte) spiel.filmKarteEnde();
     spiel.blende.classList.add("an");
@@ -557,6 +564,10 @@ function abspannBauen(ebene) {
   zeile("p", "alle Stücke von OpenGameArt.org", "abspann-klein");
   zeile("h3", "Grafik und Geräusche");
   zeile("p", "im Browser erzeugt, Bild für Bild und Ton für Ton");
+  zeile("h3", "Idee, Game Direction und fachliche Leitung");
+  zeile("p", "Alexander Batzke");
+  zeile("h3", "Programmierung, Grafik und Texte");
+  zeile("p", "Claude Code");
   zeile("p", "Kein Satz in diesem Spiel wurde ungeprüft abgeschickt.", "abspann-schluss");
   box.append(rolle);
   const ende = document.createElement("div");
