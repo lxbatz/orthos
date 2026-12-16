@@ -291,7 +291,7 @@ export class Action {
     if (aktiv) this.unverwundbar = Math.max(0, this.unverwundbar - dt);
     const p = this.spiel.held.gruppe.position;
     // Blinken während der Unverwundbarkeit
-    this.spiel.held.gruppe.visible = !(this.unverwundbar > 0 && Math.floor(this.unverwundbar * 12) % 2 === 0) || !aktiv;
+    this.spiel.held.gruppe.visible = !this.spiel.heldVersteckt && (!(this.unverwundbar > 0 && Math.floor(this.unverwundbar * 12) % 2 === 0) || !aktiv);
 
     // Nachschub nach einiger Zeit (auch, wenn Gegner erst jetzt erlaubt sind)
     d.nachschub ??= [];

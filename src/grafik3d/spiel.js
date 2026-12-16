@@ -32,6 +32,7 @@ import { Action } from "./action.js";
 import { herzenJetzt, herzenMax, herzenSetzen, vorrat, vorratAendern } from "../zustand.js";
 import { Schattenwerfer } from "./schatten.js";
 import { Zusammenfassung } from "./zusammenfassen.js";
+import { anflugNoetig, anflugSpielen } from "./anflug.js";
 import { detailsSetzen } from "./oberflaechen.js";
 import { STUFEN, startStufe, gewaehlteStufe, stufeSpeichern, Messung, istTouch, geraetInfo, Leistung, bildrateAn, bildrateSetzen } from "./qualitaet.js";
 
@@ -395,10 +396,27 @@ export class Spiel3D {
   }
 
   async wechseln(id, spawn, { sofort = false } = {}) {
+    // Erster Flug zu einer Welt: Anflug-Zwischensequenz statt Schwarzblende (anflug.js)
+    if (!sofort && anflugNoetig(id)) {
+      try { await anflugSpielen(this, id, spawn); return; } catch (fehler) {
+        console.error(fehler);
+        this.film = null; this.filmTakt = null; this.kino = null; this.heldVersteckt = false;
+        document.body.classList.remove("kino", "film");
+      }
+    }
     if (!sofort) {
       this.blende.classList.add("an");
       await new Promise((r) => setTimeout(r, 450));
     }
+    this.karteSetzen(id, spawn);
+    if (!sofort) {
+      await new Promise((r) => setTimeout(r, 120));
+      this.blende.classList.remove("an");
+    }
+  }
+
+  /** Setzt die Karte id mit der Spielfigur am Startpunkt spawn (ohne Blende). still: ohne Ortsanzeige. */
+  karteSetzen(id, spawn, { still = false } = {}) {
     const karte = this.karten[id] ??= this.karteBauen(id);
     this.karte = karte;
     // Welten erfahren, ob sie gerade sichtbar sind (z. B. Frost-Rand am Bildschirm in Vocantia)
@@ -424,11 +442,7 @@ export class Spiel3D {
     this.zusammenfassen(karte);
     this.action.karteGewechselt(karte);
     try { this.renderer.compile(karte.szene, this.kamera); } catch { /* egal */ }
-    toast(`📍 ${karte.def.name}`);
-    if (!sofort) {
-      await new Promise((r) => setTimeout(r, 120));
-      this.blende.classList.remove("an");
-    }
+    if (!still) toast(`📍 ${karte.def.name}`);
   }
 
   aktualisieren() {
@@ -840,7 +854,8 @@ export class Spiel3D {
       this.kinoVorher = kino;
     }
     if (kino) {
-      this.kamera.position.lerp(kino.pos, 1 - Math.exp(-dt * 2.4));
+      if (kino.direkt) this.kamera.position.copy(kino.pos); // Kamerafahrt, die genau folgen muss (Landung)
+      else this.kamera.position.lerp(kino.pos, 1 - Math.exp(-dt * 2.4));
       blick = kino.blick.clone();
     } else if (o && o.modell.visible) {
       // Gesprächskamera: über die Schulter auf das Gegenüber
@@ -879,7 +894,7 @@ export class Spiel3D {
       blick = new THREE.Vector3(p.x, p.y + 1.55, p.z).addScaledVector(rechts, 0.42);
     }
     if (this.wackelnBis > performance.now()) blick.add(new THREE.Vector3((Math.random() - 0.5) * 0.2, (Math.random() - 0.5) * 0.2, 0));
-    this.blickPunkt = this.blickPunkt ? this.blickPunkt.lerp(blick, 1 - Math.exp(-dt * (kino ? 2.6 : 8))) : blick.clone();
+    this.blickPunkt = this.blickPunkt ? this.blickPunkt.lerp(blick, 1 - Math.exp(-dt * (kino ? (kino.direkt ? 14 : 2.6) : 8))) : blick.clone();
     this.kamera.lookAt(this.blickPunkt);
     // Die Erde bebt (Stärke 0–1 kommt von der Welt): Die Kamera zittert mit
     const beben = this.karte.bau.beben?.() ?? 0;
@@ -916,9 +931,12 @@ export class Spiel3D {
   bild() {
     const dt = Math.min(0.05, this.uhr.getDelta());
     const t = this.uhr.elapsedTime;
+    // Anflug im Weltall: eigene Szene, keine Spielwelt (anflug.js)
+    if (this.film) { this.filmZeichnen(dt, t); return; }
     const karte = this.karte;
     if (!karte) return;
     for (const a of karte.animationen) a(t, dt);
+    this.filmTakt?.(dt, t); // Landung nach dem Anflug
     const spieler = this.held?.gruppe.position ?? new THREE.Vector3(30, 0, 30);
     for (const o of karte.objekte) {
       if (o.dynamisch) {
@@ -1023,6 +1041,20 @@ export class Spiel3D {
         this.qualitaetSetzen(naechste);
         toast(`Grafik auf „${STUFEN[naechste].name}“ gestellt, damit es flüssiger läuft.`);
       }
+    }
+  }
+
+  /** Zeichnet die Weltraum-Szene eines Anflugs (mit Leuchten und Sonnenreflexen wie in der Spielwelt). */
+  filmZeichnen(dt, t) {
+    const f = this.film;
+    try { f.bild(dt, t, this.kamera); } catch (fehler) { console.error(fehler); f.zeit = Infinity; }
+    if (this.q.bloom) {
+      if (!this.composer) this.composerBauen();
+      if (this.renderPass.scene !== f.szene) this.renderPass.scene = f.szene;
+      this.sonnenlicht.aktualisieren(this.kamera, f.sonne, this.behaelter.clientWidth, this.behaelter.clientHeight, dt);
+      this.composer.render(dt);
+    } else {
+      this.renderer.render(f.szene, this.kamera);
     }
   }
 

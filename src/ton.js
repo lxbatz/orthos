@@ -11,6 +11,9 @@
 //   schaden    man wird selbst getroffen (Alarm)      herz     Energiezelle aufgenommen
 //   portal     Transporter beim Reisen                stufe    Levelaufstieg
 //   gameover   alle Herzen verloren: Systeme fahren herunter
+//   hyperraum  Anflug: Sprung durch den Hyperraum       austritt  Rücksturz in den Normalraum (Schlag)
+//   triebwerk  Landedüsen (etwa 5 Sekunden)             aufsetzen das Shuttle setzt auf
+//   alarm      Warnsignal im Cockpit (Anflug auf Echo)  herzschlag Organon: dumpfer Doppelschlag
 
 import { istStumm } from "./musik.js";
 
@@ -76,6 +79,7 @@ function rauschen(c, { start = 0, dauer = 0.2, laut = 0.5, typ = "bandpass", fre
   g.gain.exponentialRampToValueAtTime(laut, t + angriff);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dauer);
   q1.connect(f).connect(g).connect(ausgang);
+  q1.loop = dauer > 0.4; // der Puffer ist eine Sekunde lang
   q1.start(t, Math.random() * 0.5);
   q1.stop(t + dauer + 0.05);
 }
@@ -237,6 +241,43 @@ const EFFEKTE = {
     ton1(c, { typ: "square", frequenz: [210, 16], dauer: 1.8, laut: 0.08, angriff: 0.02, filter: { typ: "lowpass", frequenz: 800 } });
     [79, 74, 67].forEach((n, i) => fm(c, { frequenz: NOTE(n), verhaeltnis: 2, index: 0.5, start: i * 0.3, dauer: 0.22, laut: 0.12 }));
     rauschen(c, { start: 1.75, dauer: 0.03, laut: 0.4, typ: "lowpass", frequenz: 1800, angriff: 0.002 });
+  },
+  hyperraum(c) {
+    // Hyperraum: ein Sog, der immer höher und dichter wird, darunter tiefes Dröhnen
+    ton1(c, { typ: "sawtooth", frequenz: [NOTE(31), NOTE(43)], dauer: 2.8, laut: 0.12, angriff: 0.4, filter: { typ: "lowpass", frequenz: 700 } });
+    ton1(c, { typ: "sawtooth", frequenz: [NOTE(31) * 1.01, NOTE(43) * 1.01], dauer: 2.8, laut: 0.1, angriff: 0.4, filter: { typ: "lowpass", frequenz: 700 } });
+    rauschen(c, { dauer: 2.8, laut: 0.22, typ: "bandpass", frequenz: [400, 5200], q: 2, angriff: 0.5 });
+    flattern(c, { frequenz: [NOTE(79), NOTE(96)], dauer: 2.6, laut: 0.04, angriff: 0.9, rate: 26 });
+  },
+  austritt(c) {
+    // Rücksturz in den Normalraum: Schlag, Nachhall, abklingendes Rauschen
+    ton1(c, { typ: "sine", frequenz: [120, 28], dauer: 1.4, laut: 0.9, angriff: 0.004 });
+    ton1(c, { typ: "triangle", frequenz: [300, 60], dauer: 0.6, laut: 0.25, angriff: 0.004 });
+    rauschen(c, { dauer: 1.8, laut: 0.4, typ: "lowpass", frequenz: [6000, 300], angriff: 0.004 });
+    flattern(c, { frequenz: [NOTE(88), NOTE(70)], start: 0.05, dauer: 1.1, laut: 0.05, angriff: 0.01, rate: 30 });
+  },
+  triebwerk(c) {
+    // Landedüsen: anschwellendes Fauchen, tiefes Brummen, am Ende leiser
+    rauschen(c, { dauer: 5.2, laut: 0.32, typ: "lowpass", frequenz: [900, 500], q: 0.7, angriff: 0.8 });
+    rauschen(c, { dauer: 5, laut: 0.08, typ: "bandpass", frequenz: [2400, 1600], q: 1.5, angriff: 1 });
+    ton1(c, { typ: "sawtooth", frequenz: [NOTE(28), NOTE(26)], dauer: 5.2, laut: 0.1, angriff: 1, filter: { typ: "lowpass", frequenz: 260 } });
+  },
+  aufsetzen(c) {
+    // Aufsetzen: dumpfer Stoß, Zischen der Hydraulik, zwei Bestätigungspiepser
+    ton1(c, { typ: "sine", frequenz: [90, 40], dauer: 0.5, laut: 0.8 });
+    rauschen(c, { start: 0.15, dauer: 1.3, laut: 0.2, typ: "highpass", frequenz: [2500, 5000], angriff: 0.05 });
+    [84, 91].forEach((n, i) => fm(c, { frequenz: NOTE(n), verhaeltnis: 2, index: 0.6, start: 0.9 + i * 0.14, dauer: 0.1, laut: 0.1 }));
+  },
+  alarm(c) {
+    // Warnsignal: dreimal zweitönig, leicht verzerrt
+    for (let i = 0; i < 3; i++) {
+      ton1(c, { typ: "square", frequenz: [660, 520], start: i * 0.62, dauer: 0.28, laut: 0.07, filter: { typ: "lowpass", frequenz: 2200 } });
+      ton1(c, { typ: "square", frequenz: [520, 440], start: i * 0.62 + 0.3, dauer: 0.28, laut: 0.07, filter: { typ: "lowpass", frequenz: 2200 } });
+    }
+  },
+  herzschlag(c) {
+    // Organon: tiefer Doppelschlag wie ein riesiges Herz
+    [0, 0.26].forEach((start, i) => ton1(c, { typ: "sine", frequenz: [70 - i * 8, 34], start, dauer: 0.32, laut: 0.75 - i * 0.2, angriff: 0.01 }));
   },
 };
 

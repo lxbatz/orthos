@@ -341,3 +341,41 @@ body.mit-tastatur .umlaute { display: none; } /* Umlaute und Zeichen hat die Tas
 @media (prefers-reduced-motion: reduce) {
   .titel-hg, .titel-stern::before, .titel-logo h1::before, .titel-logo h1::after { animation: none; }
 }
+
+/* ---------- Anflug-Zwischensequenz (anflug.js): Statuszeile oben, Ortstitel unten, Überspringen ---------- */
+.film-ebene { position: absolute; inset: 0; z-index: 6; pointer-events: none; transition: opacity .6s; --alarm: 0; }
+.film-ebene.aus { opacity: 0; }
+.film-oben, .film-titel { position: absolute; left: 0; right: 0; height: 11vh; display: flex; padding: 0 4vw; }
+.film-oben { top: 0; align-items: center; }
+.film-status {
+  font-family: var(--logoschrift); font-size: clamp(10px, 1.7vh, 14px); letter-spacing: .22em; text-transform: uppercase;
+  color: rgba(122, 228, 244, .85);
+}
+.film-status::before { content: "▮ "; animation: film-cursor 1s steps(1) infinite; }
+.film-status.warnung { color: #ff6a5a; animation: film-warnung .5s steps(1) infinite; }
+@keyframes film-cursor { 50% { opacity: 0; } }
+@keyframes film-warnung { 50% { opacity: .35; } }
+.film-titel { bottom: 0; flex-direction: column; justify-content: center; opacity: 0; transform: translateY(6px); transition: opacity 1.2s, transform 1.2s; }
+.film-ebene.titel-an .film-titel { opacity: 1; transform: none; }
+.film-ort {
+  font-family: var(--logoschrift); font-weight: 600; font-size: clamp(16px, 3.6vh, 32px); letter-spacing: .3em; text-transform: uppercase;
+  color: #e8fbff; text-shadow: 0 0 14px rgba(122, 228, 244, .55);
+}
+.film-unter { font-family: var(--titelschrift); font-size: clamp(11px, 1.9vh, 16px); letter-spacing: .12em; color: #9fdbe8; margin-top: .4vh; }
+.film-ebene.bedrohlich .film-ort { color: #ffe4e0; text-shadow: 0 0 14px rgba(255, 70, 60, .7); }
+.film-ebene.bedrohlich .film-unter { color: #ffaaa0; }
+.film-weiter {
+  position: absolute; right: 3vw; bottom: calc(5.5vh - 17px); pointer-events: auto;
+  font: 600 14px var(--titelschrift); letter-spacing: .08em; color: #9fdbe8; background: rgba(255, 255, 255, .04);
+  border: 1px solid rgba(63, 184, 208, .6); border-radius: 3px; padding: 7px 14px; cursor: pointer;
+}
+.film-weiter:hover, .film-weiter:focus-visible { color: #fff; background: rgba(63, 184, 208, .2); }
+/* Echo: Rauschen im Bild und roter Alarmrand – nur zwischen den Balken */
+.film-rauschen, .film-alarm { position: absolute; left: 0; right: 0; top: 11vh; bottom: 11vh; }
+.film-rauschen { width: 100%; height: calc(100% - 22vh); image-rendering: pixelated; opacity: 0; mix-blend-mode: screen; }
+.film-alarm { box-shadow: inset 0 0 12vh rgba(255, 30, 20, .75); opacity: calc(var(--alarm) * .7); }
+.film-blitz { position: absolute; inset: 0; animation: film-blitz .9s ease-out forwards; }
+@keyframes film-blitz { 0% { opacity: 0; } 8% { opacity: 1; } 100% { opacity: 0; } }
+@media (max-width: 640px) { .film-weiter { padding: 5px 10px; font-size: 12px; } .film-ort { letter-spacing: .18em; } }
+@media (prefers-reduced-motion: reduce) { .film-status::before, .film-status.warnung { animation: none; } }
+body.film #toasts { opacity: 0; pointer-events: none; }

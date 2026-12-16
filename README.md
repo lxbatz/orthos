@@ -16,6 +16,10 @@ Zeichensetzung und Satzbau. Zielgruppe sind Schülerinnen und Schüler auf dem W
 | Organon | Grammatik (Gr) und Satzbau (Sb) | lebender Planet: Knochen, Muskeln, Nerven, Wirbelsäule, Nebenquest ein/kein (Olsen), Endgegner Malformis am Herz |
 | Echo | alle Bereiche | Finale im alten Funkarchiv: vier Ebenen (Z, R, Gr, Sb) und MEDIAN |
 
+Beim ersten Flug zu jeder Welt zeigt eine kurze **Anflugsequenz** mit Kinobalken, wie das Shuttle aus dem Hyperraum kommt,
+das Ziel ansteuert und landet (auf Echo mit Störsignal und Alarm). Sie lässt sich mit „Überspringen“ oder Esc abbrechen;
+danach geht jeder Flug wie gewohnt mit einer Schwarzblende (`src/grafik3d/anflug.js`).
+
 **MEDIAN** ist eine kybernetische Lebensform, die aus allen gespeicherten Funksprüchen gelernt hat und jeden Text
 zur wahrscheinlichsten Fassung glättet – samt der häufigsten Fehler. Das Finale zeigt so nebenbei, warum
 „klingt richtig“ und „ist richtig“ nicht dasselbe sind und warum man Werkzeuge nur nutzen kann, wenn man die Regeln selbst kennt.
