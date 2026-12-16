@@ -128,6 +128,23 @@ function adernTextur() {
   return c;
 }
 
+/** Leuchtende Adern für die Kuppel: groß gezeichnet, scharfer Kern mit weichem Schein und feine Seitenäste */
+function kuppelAdernTextur(G) {
+  const [c, x] = leinwand(G, G);
+  const s = G / 512;
+  x.fillStyle = "#000"; x.fillRect(0, 0, G, G);
+  x.scale(s, s);
+  // feines Netz im Hintergrund
+  x.shadowBlur = 0;
+  adernZeichnen(x, 512, "rgba(255,255,255,0.28)", 0.9, 53, 14);
+  // Hauptadern: erst der Schein, dann der helle Kern
+  x.shadowColor = "#fff"; x.shadowBlur = 5 * s;
+  adernZeichnen(x, 512, "rgba(255,255,255,0.6)", 3.2, 21);
+  x.shadowBlur = 0;
+  adernZeichnen(x, 512, "rgba(255,255,255,1)", 1.4, 21);
+  return c;
+}
+
 /** Membran: radiale Falten, in der Mitte dunkler */
 function membranTextur() {
   const [c, x] = leinwand(256, 256);
@@ -253,6 +270,9 @@ function kuppelBauen(szene, mitte, mats) {
   const m = gewebeMat("#6a2030", { side: THREE.BackSide, roughness: 0.6 });
   m.map = tex("fleisch_kuppel", fleischTextur);
   m.map.repeat.set(10, 6);
+  // Eigene, feine Aderkarte: Die geteilte 512er-Karte wäre über die ganze Kuppel gestreckt und unscharf
+  m.emissiveMap = textur(kuppelAdernTextur(mitDetails ? 2048 : 1024), { wiederholen: true });
+  m.emissiveMap.repeat.set(4, 2);
   mats.push(m);
   const k = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), m);
   k.scale.set(BREITE * E * 0.9, 36, HOEHE * E * 0.62);
