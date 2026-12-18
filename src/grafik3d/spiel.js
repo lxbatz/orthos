@@ -48,13 +48,31 @@ function winkelDiff(a, b) {
   return ((b - a + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
 }
 
+/** Sammelt Formen, Materialien und Texturen eines Teilbaums (für kartenFreigeben). */
+function ressourcen(wurzel, menge) {
+  const textur = (t) => { if (t?.isTexture) menge.add(t); };
+  if (wurzel.isScene) { textur(wurzel.background); textur(wurzel.environment); }
+  wurzel.traverse((o) => {
+    // Sprites teilen sich in three.js eine gemeinsame Form; die bleibt.
+    if (o.geometry && !o.isSprite) menge.add(o.geometry);
+    for (const m of [].concat(o.material ?? [])) {
+      menge.add(m);
+      for (const wert of Object.values(m)) textur(wert);
+      if (m.uniforms) for (const u of Object.values(m.uniforms)) [].concat(u?.value ?? []).forEach(textur);
+    }
+  });
+}
+
 export class Spiel3D {
   constructor(behaelter) {
     this.behaelter = behaelter;
     this.stufe = startStufe();
     this.q = { ...STUFEN[this.stufe] };
     detailsSetzen(this.q.details);
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    // Tablets und Handys sparen Speicher: keine Kantenglättung (MSAA kostet bei einem iPad-Bildschirm rund 50 MB)
+    // und nur die Welt, in der man gerade ist, bleibt im Grafikspeicher (kartenFreigeben).
+    this.speicherSparen = istTouch();
+    this.renderer = new THREE.WebGLRenderer({ antialias: !this.speicherSparen, powerPreference: "high-performance" });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.q.pixelRatio));
     this.renderer.shadowMap.enabled = this.q.schatten;
     this.renderer.shadowMap.type = this.q.schattenWeich ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
@@ -154,6 +172,35 @@ export class Spiel3D {
     }
     if (!this.q.bloom) { this.composer?.dispose(); this.composer = null; }
     this.groesseAnpassen();
+  }
+
+  /**
+   * Nur auf Tablets und Handys: Welten, die gerade nicht gebraucht werden, aus dem Grafikspeicher nehmen.
+   * Es bleiben die Station (Startpunkt und Titelbild), die aktuelle Welt und während einer Zwischensequenz
+   * die Welt der Spielfigur. Beim nächsten Besuch wird eine Welt aus dem Spielstand neu gebaut.
+   * Hintergrund: Im Klassentest stürzte Safari auf einem iPad (3 GB) immer wieder ab; mit allen Welten
+   * im Speicher (das Intro fliegt über alle) war der Grafikspeicher bis zu viermal so voll wie nötig.
+   */
+  kartenFreigeben() {
+    if (!this.speicherSparen) return;
+    const bleiben = new Set([this.karte, this.heimatKarte, this.karten.station].filter(Boolean));
+    // Was die verbleibenden Welten benutzen, wird nicht freigegeben (Figuren und Objekte teilen sich Formen)
+    const genutzt = new Set();
+    for (const k of bleiben) ressourcen(k.szene, genutzt);
+    if (this.held) ressourcen(this.held.gruppe, genutzt);
+    for (const [id, k] of Object.entries(this.karten)) {
+      if (bleiben.has(k)) continue;
+      delete this.karten[id];
+      try {
+        k.bau.aktiv?.(false);
+        k.bau.entsorgen?.();
+        const weg = new Set();
+        ressourcen(k.szene, weg);
+        for (const r of weg) if (!genutzt.has(r)) r.dispose();
+        k.szene.traverse((o) => { if (o.isLight && o.shadow?.map) { o.shadow.map.dispose(); o.shadow.map = null; } });
+        k.szene.clear();
+      } catch (fehler) { console.error(fehler); }
+    }
   }
 
   composerBauen() {
@@ -349,6 +396,7 @@ export class Spiel3D {
       try {
         const karte = this.karten[id] ??= this.karteBauen(id);
         this.karte = karte;
+        this.kartenFreigeben();
         for (const k of Object.values(this.karten)) k.bau.aktiv?.(k === karte);
         if (this.renderPass) this.renderPass.scene = karte.szene;
         this.ersteAktualisierung = true;
@@ -372,6 +420,7 @@ export class Spiel3D {
     const karte = this.karten[id] ??= this.karteBauen(id);
     if (karte !== this.karte) {
       this.karte = karte;
+      this.kartenFreigeben();
       for (const k of Object.values(this.karten)) k.bau.aktiv?.(k === karte);
       if (this.renderPass) this.renderPass.scene = karte.szene;
       this.ersteAktualisierung = true;
@@ -425,7 +474,8 @@ export class Spiel3D {
     this.introNr = (this.introNr ?? 0) + 1;
     this.introFahrt = null;
     this.blende.classList.remove("an");
-    this.karte = this.karten.station;
+    this.karte = this.karten.station ??= this.karteBauen("station");
+    this.kartenFreigeben();
     if (this.renderPass) this.renderPass.scene = this.karte.szene;
   }
 
@@ -487,6 +537,7 @@ export class Spiel3D {
   karteSetzen(id, spawn, { still = false } = {}) {
     const karte = this.karten[id] ??= this.karteBauen(id);
     this.karte = karte;
+    this.kartenFreigeben();
     // Welten erfahren, ob sie gerade sichtbar sind (z. B. Frost-Rand am Bildschirm in Vocantia)
     for (const k of Object.values(this.karten)) k.bau.aktiv?.(k === karte);
     if (this.renderPass) this.renderPass.scene = karte.szene;

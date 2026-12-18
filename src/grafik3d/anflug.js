@@ -13,7 +13,7 @@
 // spiel.film, die Landung läuft über spiel.filmTakt und die Kinokamera (spiel.kino).
 
 import * as THREE from "../../vendor/three.module.min.js";
-import { shuttleBauen } from "./kolonios3d.js";
+import { shuttleBauen, gasriesenTextur, wolkenbandTextur, ringTextur } from "./kolonios3d.js";
 import { textur, lichtTextur } from "./texturen.js";
 import { hash } from "../grafik16/pinsel.js";
 import { welt } from "./raster.js";
@@ -78,7 +78,7 @@ export function kugel(radius, karte, { leucht = null, leuchtStaerke = 1, rau = 0
   }));
 }
 
-/** Der Ringplanet Orthos (Hintergrund bei Kolonios und Echo). */
+/** Der Ringplanet Orthos (Hintergrund bei Echo, beim Andocken und im Finale). */
 export function orthosPlanet(radius) {
   const [c, x] = leinwand(512, 256);
   const g = x.createLinearGradient(0, 0, 0, 256);
@@ -96,6 +96,26 @@ export function orthosPlanet(radius) {
     new THREE.MeshBasicMaterial({ color: "#a8d8e8", transparent: true, opacity: 0.4, side: THREE.DoubleSide, fog: false, depthWrite: false }));
   ring.rotation.set(-1.2, 0.15, 0.35);
   gruppe.add(ring, hof(radius, "rgba(110,200,230,0.45)"));
+  return { gruppe, planet: p };
+}
+
+/** Der Gasriese Kolonios (Hintergrund beim Anflug auf den Gürtel): dieselben braunen Wolkenbänder und Ringe wie in kolonios3d.js. */
+function koloniosRiese(radius) {
+  const gruppe = new THREE.Group();
+  const p = kugel(radius, textur(gasriesenTextur()));
+  p.material.emissive = new THREE.Color("#2a1408"); p.material.emissiveIntensity = 0.35;
+  p.rotation.set(0.12, 0, -0.18);
+  const wolken = new THREE.Mesh(new THREE.SphereGeometry(radius * 1.013, 64, 32),
+    new THREE.MeshBasicMaterial({ map: textur(wolkenbandTextur(), { wiederholen: true }), transparent: true, opacity: 0.55, depthWrite: false, fog: false }));
+  wolken.rotation.copy(p.rotation);
+  // Ringe mit feinen Bändern und Lücken, UV radial wie im Level
+  const innen = radius * 1.35, aussen = radius * 2.3;
+  const ringGeo = new THREE.RingGeometry(innen, aussen, 160, 1);
+  const pos = ringGeo.attributes.position, uv = ringGeo.attributes.uv;
+  for (let i = 0; i < pos.count; i++) uv.setXY(i, (Math.hypot(pos.getX(i), pos.getY(i)) - innen) / (aussen - innen), 0.5);
+  const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ map: textur(ringTextur()), transparent: true, opacity: 0.7, side: THREE.DoubleSide, depthWrite: false, fog: false, color: "#d8c8b0" }));
+  ring.rotation.set(-1.2, 0.15, 0.35);
+  gruppe.add(p, wolken, ring, hof(radius, "rgba(255,180,120,0.4)"));
   return { gruppe, planet: p };
 }
 
@@ -325,7 +345,7 @@ function raumBauen(id, a) {
   // Ziel
   let ziel = {};
   if (id === "kolonios") {
-    const o = orthosPlanet(420);
+    const o = koloniosRiese(420);   // der braune Gasriese, in dessen Ring der Gürtel liegt (wie im Level)
     o.gruppe.position.set(-520, 140, -1500);
     const g = asteroidenGuertel(weg);
     szene.add(o.gruppe, g.gruppe);

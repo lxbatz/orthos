@@ -717,8 +717,13 @@ function frisur(t, kopf, d) {
     }
   }
   if (f === "lang" || d.langhaar) {
-    t.add(DREH([V(0.2, 0.36), V(0.285, 0.26), V(0.3, 0.05), V(0.29, -0.2), V(0.25, -0.33), V(0.2, -0.34)], 22, "langhaar", Math.PI * 0.3, Math.PI * 1.4),
-      h, [0, KOPF_MITTE - 0.02, -0.06], [0, 0, 0], [1, 1, 0.8], { zu: dunkler(h, 0.85) });
+    // Offene Haarschale: Eine Drehfläche ist nur von einer Seite sichtbar. Darum zweimal anlegen,
+    // einmal mit der Innenseite (von vorn neben dem Gesicht) und einmal mit der Außenseite (von hinten).
+    const profil = [V(0.2, 0.36), V(0.285, 0.26), V(0.3, 0.05), V(0.29, -0.2), V(0.25, -0.33), V(0.2, -0.34)];
+    for (const [punkte, key] of [[profil, "langhaar"], [[...profil].reverse(), "langhaar_aussen"]]) {
+      t.add(DREH(punkte, 22, key, Math.PI * 0.3, Math.PI * 1.4),
+        h, [0, KOPF_MITTE - 0.02, -0.06], [0, 0, 0], [1, 1, 0.8], { zu: dunkler(h, 0.85) });
+    }
     for (const s of [-1, 1]) {
       t.add(KAPSEL(), h, [s * 0.235, KOPF_MITTE - 0.15, 0.08], [0.1, 0, s * 0.06], [0.05, 0.2, 0.05]);
       t.add(KAPSEL(), glanz, [s * 0.26, KOPF_MITTE - 0.13, 0.0], [0, 0, s * 0.04], [0.035, 0.22, 0.035]);

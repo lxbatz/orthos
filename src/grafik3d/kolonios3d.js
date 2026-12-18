@@ -42,9 +42,8 @@ function regolithTextur() {
   return c;
 }
 
-/** Gasriese: Wolkenbänder in Ocker, Creme und Rostbraun mit einem großen Sturm. */
 /** Wolkenbänder des Gasriesen: helle, unscharfe Streifen auf durchsichtigem Grund. */
-function wolkenbandTextur() {
+export function wolkenbandTextur() {
   const [c, x] = leinwand(512, 256);
   x.clearRect(0, 0, 512, 256);
   for (let k = 0; k < 260; k++) {
@@ -55,7 +54,8 @@ function wolkenbandTextur() {
   return c;
 }
 
-function gasriesenTextur() {
+/** Gasriese: Wolkenbänder in Ocker, Creme und Rostbraun mit einem großen Sturm (auch im Anflug, anflug.js). */
+export function gasriesenTextur() {
   const [c, x] = leinwand(512, 256);
   const farben = ["#c8915a", "#e8d2a8", "#b0683a", "#d8b07a", "#8a4a2e", "#f0dcb8", "#c07a48", "#a85a36"];
   let y = 0, i = 0;
@@ -81,7 +81,7 @@ function gasriesenTextur() {
 }
 
 /** Ring: viele feine Bänder mit Lücken (Alphakanal). */
-function ringTextur() {
+export function ringTextur() {
   const [c, x] = leinwand(1024, 4);
   for (let i = 0; i < 1024; i++) {
     const u = i / 1024;

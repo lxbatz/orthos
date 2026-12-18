@@ -426,3 +426,10 @@ body.film #toasts { opacity: 0; pointer-events: none; }
 .film-boss-unter { margin-top: 1vh; font-family: var(--titelschrift); font-size: clamp(12px, 2.2vh, 19px); letter-spacing: .24em; text-transform: uppercase; color: #ffd6cf; text-shadow: 0 2px 8px rgba(0, 0, 0, .9); }
 .film-boss::before { content: ""; display: block; margin: 0 auto 1.4vh; width: 0; height: 2px; background: var(--boss, #ff5a3a); box-shadow: 0 0 12px var(--boss, #ff5a3a); transition: width 1.2s .2s; }
 .film-boss.an::before { width: min(60vw, 640px); }
+
+/* Tablets und Handys: kein Weichzeichner hinter Fenstern. Ein unscharfer Hintergrund über der laufenden 3D-Szene
+   kostet Safari auf älteren iPads viel Grafikspeicher (im Klassentest stürzte es beim Gespräch ab).
+   Die Glasflächen sind ohnehin fast deckend. */
+@media (pointer: coarse) {
+  #fenster, #hinweis, .titel-menue { backdrop-filter: none; -webkit-backdrop-filter: none; }
+}

@@ -458,7 +458,7 @@ export async function finaleSpielen(spiel, daten = {}) {
       await schwarz(true, 500);
       musik("intro"); // die Musik vom Anfang: Der Kreis schließt sich
       const stationId = spiel.heimatKarte?.id ?? "station";
-      const karte = spiel.karten[stationId];
+      const karte = spiel.karten[stationId] ??= spiel.karteBauen(stationId); // auf Tablets kann sie freigegeben sein
       const B = karte.raster[0].length * 2, T = karte.raster.length * 2;
       spiel.filmKarteZeigen(stationId, (s) => ({
         pos: new THREE.Vector3(B / 2 + Math.sin(s * 0.12) * 4, 9.5 - Math.min(s, 7) * 0.35, T / 2 + 15 - Math.min(s, 7) * 0.9),
