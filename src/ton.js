@@ -18,6 +18,7 @@
 //   funk       Finale: Funkspruch kommt herein (Knistern, dann klar)
 //   bossauftritt  ein Endgegner zeigt sich: tiefer Schlag, darüber ein schiefer, steigender Klang
 //   kasi       KASI, die Roboterkatze, plappert: eine Reihe kurzer, zufälliger Piepser
+//   sprung     Absprung: kurzer, leiser Luftstoß        landen   Landung: weicher, dumpfer Tritt
 
 import { istStumm } from "./musik.js";
 
@@ -265,6 +266,14 @@ const EFFEKTE = {
     rauschen(c, { dauer: 5.2, laut: 0.32, typ: "lowpass", frequenz: [900, 500], q: 0.7, angriff: 0.8 });
     rauschen(c, { dauer: 5, laut: 0.08, typ: "bandpass", frequenz: [2400, 1600], q: 1.5, angriff: 1 });
     ton1(c, { typ: "sawtooth", frequenz: [NOTE(28), NOTE(26)], dauer: 5.2, laut: 0.1, angriff: 1, filter: { typ: "lowpass", frequenz: 260 } });
+  },
+  sprung(c) {
+    rauschen(c, { dauer: 0.16, laut: 0.07, typ: "bandpass", frequenz: [700, 1800], q: 1.2 });
+    ton1(c, { typ: "sine", frequenz: [180, 320], dauer: 0.12, laut: 0.06 });
+  },
+  landen(c) {
+    ton1(c, { typ: "sine", frequenz: [110, 55], dauer: 0.14, laut: 0.16 });
+    rauschen(c, { dauer: 0.12, laut: 0.06, typ: "lowpass", frequenz: 900 });
   },
   aufsetzen(c) {
     // Aufsetzen: dumpfer Stoß, Zischen der Hydraulik, zwei Bestätigungspiepser

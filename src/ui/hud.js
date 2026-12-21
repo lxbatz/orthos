@@ -285,7 +285,7 @@ function vollbildKnopf() {
 
 function menueAnzeigen() {
   const meldung = el("div", { class: "feedback", hidden: true });
-  const steuerung = einstellungen.steuerung?.() ?? "Laufen: Pfeiltasten oder W A S D · Sprechen/Benutzen: E oder Leertaste · Aufgaben: Q · Inventar: I · Bordcomputer: B (Crewakte: P, Status: L) · Musik an/aus: M · Menü: Esc";
+  const steuerung = einstellungen.steuerung?.() ?? "Laufen: Pfeiltasten oder W A S D · Springen: Leertaste · Sprinten: Shift · Sprechen/Benutzen: E · Aufgaben: Q · Inventar: I · Bordcomputer: B (Crewakte: P, Status: L) · Musik an/aus: M · Menü: Esc";
 
   const tonKnopf = knopf(tonText(), () => { stummSchalten(); tonKnopf.textContent = tonText(); }, "knopf zweitrangig");
   zeigen(

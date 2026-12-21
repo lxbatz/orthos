@@ -1,4 +1,4 @@
-// Touch-Steuerung für Handy und Tablet: Joystick links, Aktionsknopf rechts,
+// Touch-Steuerung für Handy und Tablet: Joystick links, Aktionsknopf rechts, darüber Springen und Sprinten,
 // Wischen dreht die Kamera, zwei Finger zoomen, Tippen läuft zu einer Stelle.
 //
 // Wichtig (Erfahrung aus einem früheren Projekt): Läuft das Spiel eingebettet
@@ -10,11 +10,14 @@
 
 import { istTouch } from "./qualitaet.js";
 
-const IST_BEDIENELEMENT = "button, a, input, textarea, select, label, #overlay, #hud, #aktion-knopf, .knopf";
+const IST_BEDIENELEMENT = "button, a, input, textarea, select, label, #overlay, #hud, #aktion-knopf, #sprung-knopf, #sprint-knopf, .knopf";
+
+const PFEIL_HOCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l7 8h-4.5v7h-5v-7H5z" fill="currentColor"/></svg>';
+const DOPPELPFEIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l7 7-7 7M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 export class Touchsteuerung {
   /**
-   * spiel: { aktiv(): bool, drehen(dx, dy), zoomen(f), tippen(x, y), aktion() }
+   * spiel: { aktiv(): bool, drehen(dx, dy), zoomen(f), tippen(x, y), aktion(), springen() }
    */
   constructor(spiel) {
     this.spiel = spiel;
@@ -23,6 +26,7 @@ export class Touchsteuerung {
     this.blickTouch = null;
     this.finger = new Map();
     this.pinch = null;
+    this.sprintAn = false; // Sprint-Knopf rastet ein: einmal tippen = an, nochmal = aus
 
     this.joyEl = document.createElement("div");
     this.joyEl.id = "joystick";
@@ -34,11 +38,34 @@ export class Touchsteuerung {
     this.aktionEl.innerHTML = "<span>💬</span><small></small>";
     this.aktionEl.hidden = true;
     const buehne = document.getElementById("buehne");
-    buehne.append(this.joyEl, this.aktionEl);
+    // Springen und Sprinten reagieren schon beim Antippen (nicht erst beim Loslassen),
+    // damit man auch springen kann, während der andere Daumen den Joystick hält.
+    this.sprungEl = this.knopf("sprung-knopf", PFEIL_HOCH, "Springen", () => this.spiel.springen());
+    this.sprintEl = this.knopf("sprint-knopf", DOPPELPFEIL, "Sprint", () => this.sprintSetzen(!this.sprintAn));
+    this.sprintEl.setAttribute("aria-pressed", "false");
+    this.sprungEl.dataset.stumm = "1"; // der Sprung hat seinen eigenen Klang
+    buehne.append(this.joyEl, this.sprintEl, this.sprungEl, this.aktionEl);
     this.aktionEl.addEventListener("click", (ev) => { ev.preventDefault(); this.spiel.aktion(); });
 
     if (istTouch()) this.einschalten();
     this.hoeren();
+  }
+
+  knopf(id, symbol, text, aktion) {
+    const b = document.createElement("button");
+    b.id = id;
+    b.type = "button";
+    b.title = text;
+    b.innerHTML = `<span>${symbol}</span><small>${text}</small>`;
+    b.addEventListener("pointerdown", (ev) => { ev.preventDefault(); aktion(); });
+    b.addEventListener("click", (ev) => ev.preventDefault());
+    return b;
+  }
+
+  sprintSetzen(an) {
+    this.sprintAn = an;
+    this.sprintEl.classList.toggle("an", an);
+    this.sprintEl.setAttribute("aria-pressed", String(an));
   }
 
   einschalten() {

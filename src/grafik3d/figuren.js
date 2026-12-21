@@ -203,7 +203,7 @@ function aufGesicht(x, y, aussen = 0) {
 /**
  * Baut eine Figur aus einer AUSSEHEN-Beschreibung.
  * portrait: eigene Porträt-Angaben (Augen, Ausdruck), sonst PORTRAITS[schluessel].
- * Liefert { gruppe, animieren(zeit, tempo, dt), kopf, sprechen(an) }.
+ * Liefert { gruppe, animieren(zeit, tempo, dt, luft), kopf, sprechen(an) }. luft (0–1): Sprungpose.
  * Ursprung: zwischen den Füßen, Blick in Richtung +z.
  */
 // ---------- Körperhülle aus Blender ----------
@@ -603,7 +603,7 @@ export function figurBauen(d, schluessel = null, portrait = null) {
   // ----- Animation -----
   let phase = 0, blinzeln = 2 + Math.random() * 3, sprichtSeit = -1;
   const ruhe = ruheZustand(d, schluessel);
-  const animieren = (zeit, tempo, dt = 0.016) => {
+  const animieren = (zeit, tempo, dt = 0.016, luft = 0) => {
     if (tempo > 0.05) {
       phase += dt * 8.5 * Math.min(1.5, 0.6 + tempo * 0.7);
       const s = Math.sin(phase), c = Math.cos(phase);
@@ -657,6 +657,16 @@ export function figurBauen(d, schluessel = null, portrait = null) {
         kopf.rotation.z += (h.kopfZ - kopf.rotation.z) * kk;
       }
     }
+    // Sprung: In der Luft (luft 0–1) zieht die Figur die Knie an und hebt die Arme leicht
+    luftGewicht += (luft - luftGewicht) * Math.min(1, dt * 14);
+    if (luftGewicht > 0.01) {
+      const w = luftGewicht;
+      beine[0].rotation.x += (-0.95 - beine[0].rotation.x) * w; beine[1].rotation.x += (-0.35 - beine[1].rotation.x) * w;
+      knie[0].rotation.x += (1.45 - knie[0].rotation.x) * w; knie[1].rotation.x += (0.9 - knie[1].rotation.x) * w;
+      arme.forEach((a, i) => { a.rotation.x += (-0.45 - a.rotation.x) * w; a.rotation.z += ((i ? 1 : -1) * 0.45 - a.rotation.z) * w; });
+      ellbogen.forEach((e) => { e.rotation.x += (-0.6 - e.rotation.x) * w; });
+      koerperGanz.position.y *= 1 - w;
+    }
     // Angriff: der rechte Arm holt aus und schlägt nach vorn, der Oberkörper dreht mit
     if (angriff >= 0) {
       angriff += dt / angriffDauer;
@@ -674,7 +684,7 @@ export function figurBauen(d, schluessel = null, portrait = null) {
     extras?.(zeit, dt);
   };
   const sprechen = (an, zeit = performance.now() / 1000) => { sprichtSeit = an ? zeit : -1; };
-  let angriff = -1, angriffDauer = 0.35;
+  let angriff = -1, angriffDauer = 0.35, luftGewicht = 0;
   const angreifen = (dauer = 0.35) => { angriff = 0; angriffDauer = dauer; };
   return { gruppe: wurzel, animieren, kopf, sprechen, angreifen, ruhe };
 }

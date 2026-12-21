@@ -135,7 +135,7 @@ export function titelZeigen({ beimStart, untertitel = null, titelBild = "npc_veg
           hatSpielstand && zustand.held ? el("p", { class: "titel-willkommen" }, `Willkommen zurück, ${zustand.held.name}! (${zustand.xp} XP)`) : null,
           el("div", { class: "titel-knoepfe" }, knoepfe),
           meldung,
-          el("p", { class: "titel-steuerung" }, "Steuerung: Pfeiltasten oder WASD · E oder Leertaste zum Sprechen"))),
+          el("p", { class: "titel-steuerung" }, "Steuerung: Pfeiltasten oder WASD · Leertaste springen · Shift sprinten · E zum Sprechen"))),
     );
     document.getElementById("overlay").classList.add("titelseite");
     fokus(knoepfe[0]);
@@ -154,7 +154,7 @@ export function titelZeigen({ beimStart, untertitel = null, titelBild = "npc_veg
       hatSpielstand && zustand.held ? el("p", {}, `Willkommen zurück, ${zustand.held.name}! (${zustand.xp} XP)`) : null),
     el("div", { class: "knopfleiste", style: "justify-content:center" }, knoepfe),
     meldung,
-    el("p", { class: "titel-steuerung" }, "Steuerung: Pfeiltasten oder WASD · E oder Leertaste zum Sprechen"),
+    el("p", { class: "titel-steuerung" }, "Steuerung: Pfeiltasten oder WASD · Leertaste springen · Shift sprinten · E zum Sprechen"),
   );
   fokus(knoepfe[0]);
 }

@@ -41,6 +41,9 @@ import { STUFEN, startStufe, gewaehlteStufe, stufeSpeichern, Messung, istTouch, 
 
 const BAUER = { station: stationBauen, kolonios: koloniosBauen, orthogon: orthogonBauen, organon: organonBauen, echo: echoBauen };
 const TEMPO = 5.2;
+const SPRINT = 1.65;       // Faktor beim Sprinten (Shift oder Sprint-Knopf)
+const SPRUNG_V = 6.6;      // Absprunggeschwindigkeit (m/s): etwa 1 m hoch
+const SCHWERKRAFT = 22;
 const RADIUS = 0.38;
 const REICHWEITE = 1.5;
 
@@ -103,6 +106,8 @@ export class Spiel3D {
     this.gestartet = false;
     globalThis.orthosDreiD = true;
     this.tempo = 0;
+    this.sprungH = 0;    // Höhe über dem Boden beim Springen
+    this.sprungV = 0;
     this.karten = {};
     this.karte = null;
     this.laufZiel = null;
@@ -124,6 +129,7 @@ export class Spiel3D {
       zoomen: (f) => { this.abstand = THREE.MathUtils.clamp(this.abstand * f, 3.2, 11); },
       tippen: (x, y) => this.tippen(x, y),
       aktion: () => { const o = this.naechstesObjekt(); if (o && !this.beschaeftigt && !istOffen()) this.interagieren(o); },
+      springen: () => this.springen(),
     });
 
     this.action = new Action(this);
@@ -223,8 +229,8 @@ export class Spiel3D {
   einstellungen() {
     hudEinstellungen({
       steuerung: () => istTouch()
-        ? "Laufen: Joystick links oder auf eine Stelle tippen · Sprechen: runder Knopf rechts oder Figur antippen · Angreifen: Schwertknopf oder Gegner antippen · Kamera: wischen, mit zwei Fingern zoomen"
-        : "Laufen: W A S D oder Pfeiltasten (oder Klick auf eine Stelle) · Sprechen/Benutzen: E, Leertaste oder Klick · Kamera: Maus ziehen, Mausrad zoomt, C setzt sie zurück · Angreifen: F, rechte Maustaste oder Klick auf den Gegner · Medipack: H · Aufgaben: Q · Inventar: I · Bordcomputer: B (Crewakte: P, Status: L) · Musik: M · Menü: Esc",
+        ? "Laufen: Joystick links oder auf eine Stelle tippen · Sprechen: runder Knopf rechts oder Figur antippen · Springen: Pfeilknopf darüber · Sprinten: Knopf » antippen (bleibt an, bis man ihn wieder antippt) · Angreifen: Schwertknopf oder Gegner antippen · Kamera: wischen, mit zwei Fingern zoomen"
+        : "Laufen: W A S D oder Pfeiltasten (oder Klick auf eine Stelle) · Springen: Leertaste · Sprinten: Shift gedrückt halten · Sprechen/Benutzen: E oder Klick · Kamera: Maus ziehen, Mausrad zoomt, C setzt sie zurück · Angreifen: F, rechte Maustaste oder Klick auf den Gegner · Medipack: H · Aufgaben: Q · Inventar: I · Bordcomputer: B (Crewakte: P, Status: L) · Musik: M · Menü: Esc",
       zusatz: () => {
         const gewaehlt = gewaehlteStufe();
         const knoepfe = [["auto", "Automatisch"], ...Object.entries(STUFEN).map(([k, v]) => [k, v.name])].map(([k, name]) => {
@@ -545,6 +551,7 @@ export class Spiel3D {
     const [sx, sy] = karte.def.spawns[spawn] ?? karte.def.spawns.start;
     const startY = karte.bau.boden?.(welt(sx), welt(sy)) ?? 0;
     this.held.gruppe.position.set(welt(sx), startY, welt(sy));
+    this.sprungH = 0; this.sprungV = 0;
     this.held.gruppe.rotation.y = Math.PI;
     this.yaw = 0;
     this.hoehe = karte.bau.kamera?.hoehe ?? 2.9;
@@ -615,7 +622,8 @@ export class Spiel3D {
       if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(k)) ev.preventDefault();
       this.tasten.add(k);
       this.laufZiel = null;
-      if ((k === "e" || k === " ") && !ev.repeat && performance.now() > this.sperreBis) {
+      if (k === " " && !ev.repeat) this.springen();
+      if (k === "e" && !ev.repeat && performance.now() > this.sperreBis) {
         const obj = this.naechstesObjekt();
         if (obj) this.interagieren(obj);
       }
@@ -880,7 +888,9 @@ export class Spiel3D {
       }
     }
 
-    const zielTempo = staerke > 0.1 ? TEMPO * staerke : 0;
+    // Sprinten: Shift gedrückt halten oder den Sprint-Knopf (Touch) einrasten
+    const sprint = frei && !automatisch && (k.has("shift") || this.touch.sprintAn);
+    const zielTempo = staerke > 0.1 ? TEMPO * staerke * (sprint ? SPRINT : 1) : 0;
     this.tempo += (zielTempo - this.tempo) * Math.min(1, dt * 10);
     if (staerke > 0.1) {
       richtung.normalize();
@@ -908,15 +918,38 @@ export class Spiel3D {
       }
       // Staubwölkchen
       this.schrittZeit = (this.schrittZeit ?? 0) - dt;
-      if (this.schrittZeit < 0 && this.tempo > TEMPO * 0.6) {
-        this.schrittZeit = 0.16;
+      if (this.schrittZeit < 0 && this.tempo > TEMPO * 0.6 && this.sprungH === 0) {
+        this.schrittZeit = this.tempo > TEMPO * 1.2 ? 0.1 : 0.16;
         this.karte.effekte.schritt(g.position);
       }
     }
     if (this.heldBlick != null) g.rotation.y += winkelDiff(g.rotation.y, this.heldBlick) * Math.min(1, dt * 8);
     // Treppen und Etagen: Die Figur folgt der Bodenhöhe der Welt (ohne „boden“ bleibt sie auf 0)
     const sollY = this.karte.bau.boden?.(g.position.x, g.position.z) ?? 0;
-    g.position.y += (sollY - g.position.y) * Math.min(1, dt * 14);
+    let basis = g.position.y - this.sprungH;
+    basis += (sollY - basis) * Math.min(1, dt * 14);
+    // Sprung: nur nach oben und wieder herunter – über Wände und Hindernisse hilft er nicht
+    if (this.sprungH > 0 || this.sprungV > 0) {
+      this.sprungV -= SCHWERKRAFT * dt;
+      this.sprungH += this.sprungV * dt;
+      if (this.sprungH <= 0) {
+        this.sprungH = 0; this.sprungV = 0;
+        ton("landen");
+        g.position.y = basis;
+        this.karte.effekte.schritt(g.position);
+        this.karte.effekte.schritt(g.position);
+      }
+    }
+    g.position.y = basis + this.sprungH;
+  }
+
+  /** Springen (Leertaste oder Sprung-Knopf): nur vom Boden aus und wenn gerade nichts anderes läuft. */
+  springen() {
+    if (!this.gestartet || this.beschaeftigt || istOffen() || this.action.gameOver || this.kino || this.skriptLauf || this.filmFahrt) return;
+    if (this.sprungH > 0 || this.sprungV > 0) return;
+    this.sprungV = SPRUNG_V;
+    this.sprungH = 0.001;
+    ton("sprung");
   }
 
   /** Auf welcher Seite hat die Gesprächskamera freie Sicht? (1 = rechts, -1 = links) */
@@ -965,7 +998,9 @@ export class Spiel3D {
   }
 
   kameraFolgen(dt) {
-    const p = this.held.gruppe.position;
+    // Beim Springen geht die Kamera nur zur Hälfte mit, sonst wackelt das Bild
+    const p = this.held.gruppe.position.clone();
+    p.y -= this.sprungH * 0.5;
     let ziel, blick;
     const o = this.gespraech;
     const kino = this.kino;
@@ -1089,7 +1124,7 @@ export class Spiel3D {
     if (!this.filmFahrt) this.action.update(dt, t);
     if (this.gestartet && !this.filmFahrt) {
       this.bewegen(dt);
-      this.held.animieren(t, this.tempo / TEMPO, dt);
+      this.held.animieren(t, this.tempo / TEMPO, dt, this.sprungH > 0.05 ? 1 : 0);
       karte.bau.licht?.(this.held.gruppe.position, t);
       this.kameraFolgen(dt);
       grollen(karte.bau.beben?.() ?? 0);

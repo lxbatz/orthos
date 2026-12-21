@@ -308,6 +308,32 @@ body.touch #aktion-knopf:not([hidden]) {
 @keyframes pulsieren { 50% { transform: scale(1.06); } }
 body.touch #hinweis { display: none !important; }
 body.touch:not(.im-spiel) #joystick { display: none; }
+/* Springen (direkt über dem Aktionsknopf) und Sprinten (links daneben, rastet ein) */
+#sprung-knopf, #sprint-knopf { display: none; }
+body.touch.im-spiel #sprung-knopf, body.touch.im-spiel #sprint-knopf {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  position: absolute; z-index: 4; border-radius: 50%; font: inherit; padding: 0;
+  touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  background: radial-gradient(circle at 40% 35%, #ffffff30, #ffffff10); color: #fff;
+  border: 2px solid #ffffff70; box-shadow: 0 4px 14px #0007;
+}
+body.touch.im-spiel #sprung-knopf {
+  right: calc(max(18px, env(safe-area-inset-right)) + 10px); bottom: calc(max(28px, env(safe-area-inset-bottom)) + 112px);
+  width: 76px; height: 76px;
+}
+body.touch.im-spiel #sprint-knopf {
+  right: calc(max(18px, env(safe-area-inset-right)) + 98px); bottom: calc(max(28px, env(safe-area-inset-bottom)) + 94px);
+  width: 62px; height: 62px;
+}
+#sprung-knopf span, #sprint-knopf span { display: block; width: 28px; height: 28px; }
+#sprint-knopf span { width: 24px; height: 24px; }
+#sprung-knopf svg, #sprint-knopf svg { width: 100%; height: 100%; display: block; }
+#sprung-knopf small, #sprint-knopf small { font-size: 10px; font-weight: bold; line-height: 1; }
+#sprung-knopf:active { transform: scale(.92); background: radial-gradient(circle at 40% 35%, #ffffff55, #ffffff22); }
+body.touch.im-spiel #sprint-knopf.an {
+  background: radial-gradient(circle at 40% 35%, #8ef0ff, #2a9fc0); color: #0b2430;
+  border-color: #dffbff; box-shadow: 0 0 16px #6fe6ffaa, 0 4px 14px #0007;
+}
 
 /* ---------- Kleine Bildschirme (Handy hoch und quer) ---------- */
 @media (max-width: 760px), (max-height: 500px) {
@@ -335,6 +361,8 @@ body.touch:not(.im-spiel) #joystick { display: none; }
   body.touch #joystick { width: 104px; height: 104px; }
   body.touch #joystick i { left: 28px; top: 28px; }
   body.touch #aktion-knopf:not([hidden]) { width: 80px; height: 80px; }
+  body.touch.im-spiel #sprung-knopf { width: 64px; height: 64px; bottom: calc(max(28px, env(safe-area-inset-bottom)) + 92px); }
+  body.touch.im-spiel #sprint-knopf { width: 54px; height: 54px; right: calc(max(18px, env(safe-area-inset-right)) + 86px); bottom: calc(max(28px, env(safe-area-inset-bottom)) + 90px); }
 }
 @media (max-width: 480px) {
   #hud-name, #hud-stufe { display: none; }

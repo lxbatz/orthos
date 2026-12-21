@@ -97,8 +97,8 @@ body:not(.im-spiel) .kompass { display: none; }
 #spiel::before { top: 0; }
 #spiel::after { bottom: 0; }
 body.kino #spiel::before, body.kino #spiel::after { height: 11vh; }
-#hud, .kompass, #joystick, #aktion-knopf { transition: opacity .6s; }
-body.kino #hud, body.kino .kompass, body.kino #joystick, body.kino #aktion-knopf, body.kino #hinweis { opacity: 0; pointer-events: none; }
+#hud, .kompass, #joystick, #aktion-knopf, #sprung-knopf, #sprint-knopf { transition: opacity .6s; }
+body.kino #hud, body.kino .kompass, body.kino #joystick, body.kino #aktion-knopf, body.kino #sprung-knopf, body.kino #sprint-knopf, body.kino #hinweis { opacity: 0; pointer-events: none; }
 .ton-schalter { color: var(--hell); border-color: rgba(63, 184, 208, .7); background: rgba(255, 255, 255, .06); }
 .ton-schalter:hover { background: rgba(255, 255, 255, .14); }
 
