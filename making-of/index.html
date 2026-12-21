@@ -161,10 +161,10 @@
   <div class="titel-innen">
     <p class="ueberzeile">Ein Lernspiel für den Deutschunterricht · Making-of</p>
     <h1>Orthos <span>Wie das Spiel entstanden ist</span></h1>
-    <p class="lead">In sechs Tagen ist aus dem DSD-Rollenspiel <i>Eldoria</i> ein zweites Spiel geworden: ein Science-Fiction-Abenteuer, in dem Schülerinnen und Schüler auf dem Weg zum Fachabitur Rechtschreibung, Grammatik, Zeichensetzung und Satzbau üben. Programmiert hat es Claude Code, eine KI. Die Idee, die Welten und die fachliche Prüfung kamen von einer Lehrkraft. Danach bekam es mit Blender und berechneten Oberflächen den grafischen Feinschliff und einen Bordcomputer, in dem Lernende Regelkarten sammeln und üben. Zum Schluss kamen Zwischensequenzen wie im Kino dazu, und eine erste Klasse hat das Spiel getestet. Hier steht, wie das ablief, was schnell ging und wo es Grenzen gibt.</p>
+    <p class="lead">In sechs Tagen ist aus dem DSD-Rollenspiel <i>Eldoria</i> ein zweites Spiel geworden: ein Science-Fiction-Abenteuer, in dem Schülerinnen und Schüler auf dem Weg zum Fachabitur Rechtschreibung, Grammatik, Zeichensetzung und Satzbau üben. Programmiert hat es Claude Code, eine KI. Die Idee, die Welten und die fachliche Prüfung kamen von einer Lehrkraft. Danach bekam es mit Blender und berechneten Oberflächen den grafischen Feinschliff und einen Bordcomputer, in dem Lernende Regelkarten sammeln und üben. Zum Schluss kamen Zwischensequenzen wie im Kino dazu, und zwei Klassen haben das Spiel getestet. Hier steht, wie das ablief, was schnell ging und wo es Grenzen gibt.</p>
     <ul class="eckdaten" aria-label="Eckdaten">
-      <li><b>12 Tage</b>7. bis 18. Dezember 2026</li>
-      <li><b>57</b>Commits im Repository</li>
+      <li><b>15 Tage</b>7. bis 21. Dezember 2026</li>
+      <li><b>59</b>Commits im Repository</li>
       <li><b>194</b>selbst geschriebene Aufgaben</li>
       <li><b>45</b>Regelkarten</li>
       <li><b>5 Orte</b>Station, 3 Welten, Mond Echo</li>
@@ -191,6 +191,7 @@
       <li><a href="#bordcomputer">Der Bordcomputer</a></li>
       <li><a href="#kino">Show, don't tell</a></li>
       <li><a href="#klassentest">Der erste Klassentest</a></li>
+      <li><a href="#springen">Springen und Sprinten</a></li>
       <li><a href="#lernende">Für Lernende gebaut</a></li>
       <li><a href="#grenzen">Grenzen und Abstriche</a></li>
       <li><a href="#fazit">Was wir mitnehmen</a></li>
@@ -323,6 +324,7 @@ Um es mit Captain Picards Worten zu sagen: Engage!</blockquote>
         <li><time>15. Dezember, abends</time><b>Titelbildschirm und Grundhaltungen</b><span>Logo und Untertitel „Funkstille im Sprachsystem“, Icon für den Browser, Satzzeichen Zeichen für Zeichen, eigene Haltungen für 13 Figuren</span></li>
         <li class="gross"><time>16. Dezember</time><b>Zwischensequenzen und <i>KASI</i></b><span>Anflüge auf jeden Planeten, Andocken, Auftritte der Endgegner, Szenen nach jedem Sieg und ein Finale mit Abspann; falsche Antworten kommen im Bosskampf sicher wieder; die Roboterkatze <i>KASI</i> als Geschenk aus <i>Flurfunk</i>; ein scharfer Himmel über Organon</span></li>
         <li class="gross"><time>18. Dezember</time><b>Der erste Klassentest</b><span>Fenster passen auf das iPhone, lange Haare sind von hinten zu sehen, die Säule steht hinter der Funkkonsole, der Gasriese ist im Anflug braun; Tablets und Handys sparen Grafikspeicher</span></li>
+        <li><time>21. Dezember</time><b>Der zweite Klassentest</b><span>Springen mit der Leertaste, Sprinten mit Shift; auf Handy und Tablet zwei neue Knöpfe, der Sprint rastet ein</span></li>
       </ol>
     </section>
 
@@ -785,6 +787,57 @@ Der Abspann ist eine gute Idee. Sehr nett, dass du auch die Musiker:innen nennst
       <p><i>Orthos</i> ist aus dem Gerüst von <i>Eldoria</i> entstanden. Deshalb steckten der Fehler mit dem Fenster und der mit den Haaren auch in <i>Eldoria</i>. Dort hätte man den Heldenpass auf dem iPhone auch nicht abschließen können. Auf Nachfrage wurden beide Fehler am selben Tag auch dort behoben.</p>
     </section>
 
+    <!-- Zweiter Klassentest -->
+    <section id="springen">
+      <h2><span class="zeit">21. Dezember</span>Springen und Sprinten</h2>
+      <p>Drei Tage nach dem ersten Test hat eine zweite Klasse <i>Orthos</i> gespielt. Diesmal kam keine Fehlerliste, sondern ein Wunsch:</p>
+      <figure class="prompt">
+        <figcaption><span class="wer">Herr Batzke</span><time datetime="2026-12-21T14:22">21.12.2026, 14:22</time></figcaption>
+        <blockquote>Eine weitere Klasse hat das Spiel getestet:
+Alle sind zufrieden, aber eine Sache wünschen sich alle:
+Man soll springen können.
+Dabei geht es nicht darum, dass man Jump n Run Passagen hat, sondern einfach nur die Möglichkeit besitzt, zu springen. Wo du schon dabei bist, kannst du aber vielleicht auch noch eine Sprinttaste einbauen, um schneller zu laufen.
+Am Computer: Mit Leertaste springen und mit Shift sprinten.
+Bei Mobile: Zwei extra Buttons, wobei der Sprint Button beim Drücken arretiert wird.
+Im Prinzip wie bei Flurfunk.</blockquote>
+      </figure>
+      <p>Mit den Aufgaben hat dieser Wunsch nichts zu tun. Kein Satz wird anders geprüft, keine Welt bekommt neue Wege. Gerade das fand Herr Batzke spannend:</p>
+      <figure class="prompt">
+        <figcaption><span class="wer">Herr Batzke</span><time datetime="2026-12-21T19:31">21.12.2026, 19:31</time></figcaption>
+        <blockquote>[…] der Änderungswunsch ist ja interessant: Es verändert nichts am Spiel an sich, macht die Bewegung aber dynamischer und damit spaßiger.</blockquote>
+      </figure>
+      <p>Eine Minute später kam noch eine Rückmeldung zur Klasse insgesamt:</p>
+      <figure class="prompt">
+        <figcaption><span class="wer">Herr Batzke</span><time datetime="2026-12-21T19:32">21.12.2026, 19:32</time></figcaption>
+        <blockquote>Insgesamt waren die SuS von dem Spiel sehr angetan. Es macht allen mehr Spaß als herkömmliches Rechtschreibung lernen.</blockquote>
+      </figure>
+      <p>Zwischen zwei Funksprüchen läuft man oft weite Wege, über die Station oder quer durch eine Welt. Das Spiel bleibt dasselbe. Nur der Weg zur nächsten Aufgabe wird lebendiger.</p>
+
+      <h3>Was eingebaut wurde</h3>
+      <p>Mit „wie bei <i>Flurfunk</i>“ ist das andere Spiel gemeint, aus dem schon die Roboterkatze <i>KASI</i> kam. Dessen Steuerung hatte Claude Code nicht vorliegen. Gebaut wurde nach der Beschreibung im Prompt.</p>
+      <ul class="punkte">
+        <li><b>Am Computer:</b> Die Leertaste springt. Wer Shift gedrückt hält, sprintet und ist dann 1,65-mal so schnell.</li>
+        <li><b>Auf Handy und Tablet:</b> Über dem runden Aktionsknopf gibt es zwei neue Knöpfe. Der Sprint-Knopf rastet ein und leuchtet, bis man ihn wieder antippt. Sonst bräuchte man zum Sprinten zwei Finger und zum Springen dabei einen dritten.</li>
+        <li><b>Sofort springen:</b> Der Sprung-Knopf reagiert schon beim Antippen, nicht erst beim Loslassen. So kommt der Sprung nicht zu spät, und der andere Daumen kann auf dem Joystick bleiben.</li>
+        <li><b>Kein Jump ’n’ Run:</b> Der Sprung ist etwa einen Meter hoch. Über Wände, Kisten und Absperrungen kommt man damit nicht. Abkürzungen gibt es also keine, und keine Welt musste umgebaut werden. In Gesprächen und Zwischensequenzen springt die Figur nicht.</li>
+      </ul>
+
+      <h3>Eine Taste bekommt eine neue Aufgabe</h3>
+      <p>Bisher war die Leertaste eine zweite Taste zum Sprechen, neben E. Hätte sie beides gemacht, wäre man vor jeder Figur hochgesprungen, statt mit ihr zu reden. Deshalb spricht man jetzt nur noch mit E oder per Klick. Die Hinweise zur Steuerung im Titel, im Menü und in der Hilfe sind angepasst.</p>
+
+      <h3>Kleine Dinge, die man spürt</h3>
+      <p>Wenn die Figur nur steif nach oben fährt, wirkt ein Sprung wie ein Fehler. Deshalb zieht sie in der Luft die Knie an und hebt die Arme. Beim Absprung gibt es einen leisen Luftstoß, bei der Landung einen dumpfen Tritt und etwas Staub. Die Kamera geht nur zur Hälfte mit nach oben, sonst würde bei jedem Sprung das ganze Bild wackeln.</p>
+      <figure class="bild">
+        <img src="bilder/sprung_pose.jpg" alt="Die Spielfigur springt vor der Funkkonsole, die Knie angezogen, der Schatten bleibt auf dem Boden" loading="lazy">
+        <figcaption>In der Luft zieht die Figur die Knie an.</figcaption>
+      </figure>
+      <div class="paar">
+        <figure><img src="bilder/sprung_tablet.jpg" alt="Die Station auf einem Tablet. Rechts unten der goldene Knopf Benutzen, darüber die Knöpfe Springen und Sprint" loading="lazy"><figcaption>Auf dem Tablet: Springen und Sprint über dem Aktionsknopf</figcaption></figure>
+        <figure><img src="bilder/sprung_handy.jpg" alt="Dieselbe Szene auf einem Handy im Querformat. Der Sprint-Knopf leuchtet türkis" loading="lazy"><figcaption>Auf dem Handy quer: Der eingerastete Sprint leuchtet.</figcaption></figure>
+      </div>
+      <p>Getestet hat Claude Code wieder in einem Browser, der nur so tut, als wäre er ein Tablet oder Handy. Geprüft wurde: Die Figur springt und landet wieder auf dem Boden, Sprinten ist schneller, der Sprint-Knopf lässt sich ein- und ausschalten, und die Leertaste öffnet kein Gespräch mehr. Dazu liefen zwei Welten komplett durch, mit allen Aufgaben, ohne Fehler. Ob sich Sprunghöhe und Tempo gut anfühlen, kann so ein Test nicht sagen. Das zeigt erst die nächste Klasse.</p>
+    </section>
+
     <!-- Für Lernende -->
     <section id="lernende">
       <h2><span class="zeit">Ein anderer Einsatz</span>Für Lernende gebaut, nicht für die Lehrkraft</h2>
@@ -832,6 +885,7 @@ Der Abspann ist eine gute Idee. Sehr nett, dass du auch die Musiker:innen nennst
         <li><b>Zeigen statt erklären.</b> Ein Anflug mit Kinobalken sagt mehr als ein Satz im Dialogfeld. Weil die Szenen nur einmal laufen und sich überspringen lassen, stören sie beim Üben nicht.</li>
         <li><b>Selbst spielen, am besten auf dem Gerät der Lernenden.</b> Die Wortvorschläge der Handytastatur und die verrutschten Rampen hätte kein automatischer Test gefunden.</li>
         <li><b>Eine Klasse findet, was einer allein nicht findet.</b> Viele verschiedene Geräte und viele Blickwinkel zeigen Fehler, die beim Durchspielen allein nicht auffallen: das Fenster auf dem iPhone, die Haare von hinten, den Absturz auf dem iPad.</li>
+        <li><b>Auch kleine Wünsche zählen.</b> Springen ändert nichts an den Aufgaben. Die Bewegung wird aber dynamischer, und das Spiel macht mehr Spaß. Wenn sich eine ganze Klasse dasselbe wünscht, lohnt sich der Aufwand. Hier war es eine Änderung in acht Dateien.</li>
       </ul>
       <footer class="ende">
         <p>Dieses Making-of hat Claude Code auf Wunsch von Herrn Batzke geschrieben, auf Grundlage des Projektverlaufs: der Prompts, der Commits im Repository und der Projektdokumentation. Die zitierten Prompts sind wörtlich übernommen, Auslassungen sind mit […] markiert, Anführungszeichen typografisch gesetzt. Die Uhrzeiten sind deutsche Zeit.</p>
