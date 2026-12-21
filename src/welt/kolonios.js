@@ -120,7 +120,7 @@ async function ilves(welt) {
     spaeter: "Gut. Aber fahren Sie bis dahin nicht ohne Helm ein.",
     titel: "Nebenquest: Die Sicherheitsordnung", untertitel: "Schweif des Komma-Asteroiden · Infinitivgruppen mit zu",
     aufgaben: INFINITIV, xp: 50,
-    danach: "Ausgezeichnet. Merken Sie sich: Vor „um“, „ohne“ und „statt“ steht immer ein Komma, nach einem Nomen oder Hinweiswort auch. Im Zweifel setzen Sie es – falsch ist es dann fast nie.",
+    danach: "Ausgezeichnet. Merken Sie sich: Eine Infinitivgruppe trennt man immer ab – ob mit „um“, „ohne“ oder „statt“, nach einem Nomen, einem Hinweiswort oder einem Verb. Nur wo „zu“ fest zum Prädikat gehört, bleibt es ohne Komma: Sie brauchen nicht zu warten.",
   });
 }
 

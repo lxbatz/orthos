@@ -96,7 +96,7 @@ export const LABOR = [
       "Wir kalibrieren die Sensoren täglich um verlässliche Werte, zu erhalten.",
     ],
     richtig: 0,
-    erklaerung: "„um … zu erhalten“ ist eine Infinitivgruppe mit „um“ – das Komma ist Pflicht und steht vor der ganzen Gruppe, also vor „um“, nicht dahinter.",
+    erklaerung: "„um … zu erhalten“ ist eine Infinitivgruppe mit „um“ – sie wird durch Komma abgetrennt. Das Komma steht vor der ganzen Gruppe, also vor „um“, nicht dahinter.",
     regel: "Z7",
   },
   {
@@ -114,9 +114,9 @@ export const LABOR = [
   {
     typ: "satzzeichen",
     frage: "Sorells Zusammenfassung ist durcheinandergeraten. Setze alle fehlenden Kommas.",
-    text: "Wir untersuchen die Kristalle{,#Z9} vor allem die violetten{,#Z9} seit drei Wochen. Es ist uns gelungen{,#Z7} ihre Strahlung zu messen{,#Z4} ohne dass die Proben beschädigt wurden. Statt die Ergebnisse sofort zu veröffentlichen{,#Z7} prüfen wir sie noch einmal{,#Z9} und zwar mit einem zweiten Messgerät.",
+    text: "Wir untersuchen die Kristalle{,#Z9} vor allem die violetten{(,)#Z9} seit drei Wochen. Es ist uns gelungen{,#Z7} ihre Strahlung zu messen{,#Z4} ohne dass die Proben beschädigt wurden. Statt die Ergebnisse sofort zu veröffentlichen{,#Z7} prüfen wir sie noch einmal{,#Z9} und zwar mit einem zweiten Messgerät.",
     regel: "Z7",
-    erklaerung: "„vor allem die violetten“ ist ein Einschub und braucht zwei Kommas. „Es ist uns gelungen, … zu messen“: Das Hinweiswort „es“ macht das Komma vor der Infinitivgruppe zur Pflicht, ebenso „statt … zu veröffentlichen“. „ohne dass“ leitet einen Nebensatz ein. Vor „und zwar“ steht ein Komma, weil ein Nachtrag folgt.",
+    erklaerung: "Vor „vor allem die violetten“ steht ein Komma, weil eine Erläuterung folgt; das zweite Komma dahinter ist üblich, darf hier aber auch fehlen. „ihre Strahlung zu messen“ und „Statt … zu veröffentlichen“ sind Infinitivgruppen: Sie werden immer abgetrennt. „ohne dass“ leitet einen Nebensatz ein. Vor „und zwar“ steht ein Komma, weil ein Nachtrag folgt.",
   },
 ];
 
@@ -237,7 +237,7 @@ export const RAUSCHKERN = {
         "Es fällt schwer bei diesem Lärm einen klaren Gedanken, zu fassen.",
       ],
       richtig: 0,
-      erklaerung: "Das Hinweiswort „es“ kündigt die Infinitivgruppe an – das Komma ist Pflicht und steht vor der ganzen Gruppe „bei diesem Lärm einen klaren Gedanken zu fassen“.",
+      erklaerung: "Das Hinweiswort „es“ kündigt die Infinitivgruppe an. Infinitivgruppen trennt man immer ab, und zwar vor der ganzen Gruppe „bei diesem Lärm einen klaren Gedanken zu fassen“.",
       regel: "Z7",
     },
     {
@@ -284,7 +284,7 @@ export const INFINITIV = [
       "Niemand fährt in den Schacht ein ohne einen Helm, zu tragen.",
     ],
     richtig: 0,
-    erklaerung: "„ohne einen Helm zu tragen“ ist eine Infinitivgruppe, die mit „ohne“ beginnt – das Komma ist Pflicht. Es steht vor der ganzen Gruppe, also vor „ohne“. „ohne“ gehört zur Gruppe und wird nie vom Rest abgetrennt.",
+    erklaerung: "„ohne einen Helm zu tragen“ ist eine Infinitivgruppe, die mit „ohne“ beginnt. Infinitivgruppen trennt man immer durch Komma ab. Es steht vor der ganzen Gruppe, also vor „ohne“. „ohne“ gehört zur Gruppe und wird nie vom Rest abgetrennt.",
     regel: "Z7",
   },
   {
@@ -294,10 +294,10 @@ export const INFINITIV = [
       ["Die Crew trägt Atemmasken, um sich vor dem Staub zu schützen.", "Die Gruppe beginnt mit um, ohne, statt, anstatt, außer oder als."],
       ["Die Anweisung, den Notausgang frei zu halten, gilt für alle.", "Die Gruppe hängt von einem Nomen ab."],
       ["Wir denken daran, die Filter täglich zu wechseln.", "Ein Hinweiswort (daran, darauf, es …) kündigt die Gruppe an."],
-      ["Okafor versucht, den Bohrer zu reparieren.", "Keine Pflicht: Das Komma darf stehen, es muss aber nicht."],
+      ["Okafor hat vergessen, den Bohrer zu warten.", "Die Gruppe hängt direkt von einem Verb ab, ohne Hinweiswort."],
     ],
     ablenker: ["Ein Nebensatz mit dem gebeugten Verb am Ende folgt."],
-    erklaerung: "Pflicht ist das Komma in drei Fällen: Die Gruppe beginnt mit um/ohne/statt/anstatt/außer/als, sie hängt von einem Nomen ab („die Anweisung, … zu halten“), oder ein Hinweiswort weist auf sie hin („daran, … zu wechseln“). In „Okafor versucht(,) den Bohrer zu reparieren“ trifft nichts davon zu – das Komma ist erlaubt. Ein Nebensatz kommt in keinem der Sätze vor: In Infinitivgruppen gibt es kein gebeugtes Verb.",
+    erklaerung: "Infinitivgruppen trennt man durch Komma ab. Die Gruppe kann mit um/ohne/statt/anstatt/außer/als beginnen, von einem Nomen abhängen („die Anweisung, … zu halten“), durch ein Hinweiswort angekündigt werden („daran, … zu wechseln“) oder direkt von einem Verb abhängen („vergessen, … zu warten“). Ältere Bücher nennen das Komma im letzten Fall noch freiwillig – seit 2024 gehört es auch dort hin. Nur nach wenigen Verben wie „versuchen“ oder „wagen“ geht es auch ohne; mit Komma bist du immer auf der sicheren Seite. Ein Nebensatz mit Einleitewort und gebeugtem Verb kommt in keinem der Sätze vor: In Infinitivgruppen gibt es kein gebeugtes Verb.",
     regel: "Z7",
   },
   {
@@ -310,8 +310,9 @@ export const INFINITIV = [
       ["Der Plan, neue Stützen einzubauen, wurde gestern angenommen.", true],
       ["Uns blieb nichts anderes übrig, als auf den Schlepper zu warten.", true],
       ["Sie hat sich darauf verlassen das Ventil rechtzeitig zu schließen.", false],
+      ["Den Notausgang brauchen Sie heute nicht zu kontrollieren.", true],
     ],
-    erklaerung: "Satz 1: Das Hinweiswort „es“ kündigt die Gruppe an – „Es ist verboten, den Förderkorb … zu benutzen.“ Satz 3: Das Komma steht vor „um“, und die eingeschobene Gruppe wird auch hinten abgetrennt: „Die Techniker arbeiten, um die Frist einzuhalten, auch nachts.“ Satz 6: „darauf“ ist ein Hinweiswort – „…, darauf verlassen, das Ventil … zu schließen.“ Bei Satz 4 hängt die Gruppe vom Nomen „Plan“ ab und steht mitten im Satz: zwei Kommas.",
+    erklaerung: "Satz 1: Das Hinweiswort „es“ kündigt die Gruppe an – „Es ist verboten, den Förderkorb … zu benutzen.“ Satz 3: Das Komma steht vor „um“, und die eingeschobene Gruppe wird auch hinten abgetrennt: „Die Techniker arbeiten, um die Frist einzuhalten, auch nachts.“ Satz 6: „darauf“ ist ein Hinweiswort – „…, darauf verlassen, das Ventil … zu schließen.“ Bei Satz 4 hängt die Gruppe vom Nomen „Plan“ ab und steht mitten im Satz: zwei Kommas. Satz 7 hat zu Recht kein Komma: „brauchen … zu kontrollieren“ ist ein zweiteiliges Prädikat, keine eigene Gruppe.",
     regel: "Z7",
   },
   {
@@ -319,7 +320,7 @@ export const INFINITIV = [
     frage: "Das Rauschen hat alle Kommas aus der Sicherheitsordnung gelöscht. Setze sie wieder ein – aber nur dort, wo sie hingehören.",
     text: "Es ist allen Personen untersagt{,#Z7} den Schacht ohne Helm zu betreten. Wer einfährt{,#Z4} hat die Pflicht{,#Z7} sich vorher im Schichtbuch einzutragen. Um Unfälle zu vermeiden{,#Z7} prüfen wir jeden Morgen die Stützen. Statt{#Z7} defekte Lampen zu reparieren{,#Z7} tauschen wir sie sofort aus. Niemand verlässt die Grube{,#Z7} ohne{#Z7} seine Ausrüstung abzugeben.",
     regel: "Z7",
-    erklaerung: "„untersagt, … zu betreten“: Das Hinweiswort „es“ macht das Komma zur Pflicht. „die Pflicht, sich … einzutragen“ hängt von einem Nomen ab. „Um …“, „Statt …“ und „ohne …“ leiten Infinitivgruppen ein: Komma vor der ganzen Gruppe bzw. nach ihr, wenn sie vorne steht – aber nie direkt hinter um, statt oder ohne. „Wer einfährt“ ist ein Nebensatz (Verb am Ende).",
+    erklaerung: "Alle Infinitivgruppen werden abgetrennt. „untersagt, … zu betreten“ wird durch das Hinweiswort „es“ angekündigt, „die Pflicht, sich … einzutragen“ hängt von einem Nomen ab. „Um …“, „Statt …“ und „ohne …“ leiten Infinitivgruppen ein: Komma vor der ganzen Gruppe bzw. nach ihr, wenn sie vorne steht – aber nie direkt hinter um, statt oder ohne. „Wer einfährt“ ist ein Nebensatz (Verb am Ende).",
   },
   {
     typ: "auswahl",

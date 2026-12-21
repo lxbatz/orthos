@@ -12,7 +12,6 @@ export const FUNKSPRUCH = [
     frage: "Im Funkspruch fehlt ein Wort: „Die Kommandantin meldet, ___ der Kontakt zur Sonde abgebrochen ist.“",
     optionen: ["dass", "das"],
     richtig: 0,
-    mischen: false,
     erklaerung: "„dass“ leitet hier einen Nebensatz ein (Konjunktion). Probe: Kannst du „dieses“ oder „welches“ einsetzen? Nein – also „dass“.",
     regel: "R1",
   },

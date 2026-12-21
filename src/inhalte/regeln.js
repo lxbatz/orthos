@@ -42,9 +42,9 @@ export const REGELN = {
   },
   Z7: {
     titel: "Infinitivgruppe mit zu",
-    regel: "Das Komma ist Pflicht, wenn die Gruppe mit um, ohne, statt, anstatt, außer oder als beginnt, von einem Nomen abhängt oder ein Hinweiswort hat (daran, darauf, es …). Sonst ist es erlaubt – im Zweifel setzen.",
-    probe: "Steht um/ohne/anstatt am Anfang oder ein Hinweiswort davor? Dann Komma vor der ganzen Gruppe, nicht hinter „um“.",
-    beispiel: "Die Crew trainiert täglich, um im Notfall bereit zu sein.",
+    regel: "Eine Infinitivgruppe (zu + Infinitiv + mindestens ein weiteres Wort) trennt man durch Komma ab – egal, ob sie mit um, ohne, statt … beginnt oder von einem Nomen, Hinweiswort oder Verb abhängt (amtliche Regel seit 2024). Kein Komma steht, wenn der Infinitiv zum Prädikat gehört: Du brauchst nicht zu warten. Das Signal scheint schwächer zu werden.",
+    probe: "Lässt sich die Gruppe in einen Nebensatz mit „dass“ oder „damit“ umformen? Dann Komma vor der ganzen Gruppe, nicht hinter „um“. Nach brauchen, scheinen, pflegen und drohen geht das nicht: kein Komma.",
+    beispiel: "Die Crew trainiert täglich, um im Notfall bereit zu sein. – Tarek hat vergessen, die Antenne zu prüfen.",
   },
   Z8: {
     titel: "Anrede und Ausruf",
@@ -54,7 +54,7 @@ export const REGELN = {
   },
   Z9: {
     titel: "Einschub und Nachtrag",
-    regel: "Einschübe und nachgestellte Erläuterungen trennt man ab, oft eingeleitet durch und zwar, nämlich, vor allem, insbesondere, d. h., z. B. Ein Einschub in der Mitte braucht zwei Kommas.",
+    regel: "Einschübe und nachgestellte Erläuterungen trennt man ab, oft eingeleitet durch und zwar, nämlich, vor allem, insbesondere, d. h., z. B. Ein Einschub in der Mitte braucht zwei Kommas. Nur nach Erläuterungen wie „vor allem …“ oder „insbesondere …“ darf das zweite Komma auch fehlen.",
     probe: "Lässt sich der Teil weglassen und erklärt er etwas genauer? Dann Kommas.",
     beispiel: "Wir landen morgen, und zwar auf dem Nordkontinent.",
   },

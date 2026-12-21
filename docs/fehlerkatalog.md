@@ -63,10 +63,12 @@ muss irgendwo dazwischen ein Komma stehen – außer, die Teile sind mit *und* /
 - **Beispiel:** Weil der Funkspruch, den Tarek empfangen hatte, verrauscht war, schickte Vega einen Scanner los.
 
 ### Z7 Infinitivgruppen
-- **Regel:** Eine Infinitivgruppe (*zu* + Infinitiv + mindestens ein weiteres Wort) **muss** mit Komma abgetrennt werden, wenn sie
-  mit *um, ohne, statt, anstatt, außer, als* beginnt, von einem Nomen abhängt (*die Idee, … zu*) oder ein Hinweiswort hat (*daran, darum, es, das*).
-  In allen anderen Fällen **darf** man ein Komma setzen – im Zweifel also immer setzen.
-- **Probe:** Steht *um / ohne / anstatt* davor oder ein Hinweiswort wie *daran*? → Komma Pflicht.
+- **Regel:** Eine Infinitivgruppe (*zu* + Infinitiv + mindestens ein weiteres Wort) wird **immer** mit Komma abgetrennt (Amtliches Regelwerk 2024, § 73):
+  mit *um, ohne, statt, anstatt, außer, als*, nach einem Nomen (*die Idee, … zu*), nach einem Hinweiswort (*daran, darum, es, das*) und nach einem Verb (*Sie hat vergessen, die Daten zu sichern.*).
+  Bis 2024 war das Komma in manchen Fällen freigestellt; ältere Übungsblätter sind hier überholt.
+- **Kein Komma:** wenn der Infinitiv zum Prädikat gehört (*brauchen, scheinen, pflegen, drohen … zu*; § 73 E4).
+- **Freigestellt, darum nicht als Fehler werten:** bloßer Infinitiv ohne weiteres Wort (*Sie hat versucht(,) anzurufen*; § 73 E2) und Gruppen nach *versuchen, erlauben, beabsichtigen, versprechen, gestatten, probieren, wagen* (2.5.5).
+- **Probe:** Lässt sich die Gruppe in einen *dass*- oder *damit*-Satz umformen? → Komma.
 - **Typische Fehler:** Komma nach *um* statt davor; Komma vergessen bei Hinweiswort.
 - **Beispiel:** Die Crew trainiert jeden Tag, um für den Notfall bereit zu sein.
 - **Mehrdeutigkeit (gute Rätselaufgabe):** *Ich empfehle ihm(,) die Daten zu prüfen.* – das Komma ändert, wer prüft.
@@ -80,6 +82,7 @@ muss irgendwo dazwischen ein Komma stehen – außer, die Teile sind mit *und* /
 ### Z9 Einschübe und nachgestellte Erläuterungen
 - **Regel:** Einschübe und Nachträge werden mit Komma (oder Gedankenstrich) abgetrennt. Typische Einleitewörter: *und zwar, d. h., vor allem, besonders, insbesondere, nämlich, z. B., also, genauer*.
 - **Kein Komma:** bei Beifügungen zwischen Artikel und Nomen (*die das Signal störenden Wellen*).
+- **Freigestellt:** das schließende Komma nach Erläuterungen (*viele Firmen, insbesondere kleine(,) sind betroffen*; Regelwerk 2024, § 72 E4).
 - **Freigestellt:** Name nach einer Berufsbezeichnung (*Die Ingenieurin(,) Dr. Sorell(,) prüft das Gerät.*).
 - **Beispiel:** Wir landen morgen, und zwar auf dem Nordkontinent.
 
@@ -96,6 +99,7 @@ muss irgendwo dazwischen ein Komma stehen – außer, die Teile sind mit *und* /
 ### Z12 Zitieren (Abitur-Sonderfall)
 - **Regel:** Zitate stehen in Anführungszeichen, danach die Belegstelle in Klammern. Auslassungen mit […], eigene Änderungen in eckigen Klammern. Ein Zitat im Zitat bekommt halbe Anführungszeichen.
 - **Typische Fehler:** Belegstelle fehlt; Zitat verändert ohne Klammer; Punkt vor statt nach der Klammer.
+- **Im Spiel:** *Echo*, Ebene der Zeichen (Auftrag „Die geglätteten Berichte“).
 - **Hinweis:** Gehört inhaltlich auch zu Sb (Zitat grammatisch in den eigenen Satz einbauen).
 
 ### Z13 Satzschlusszeichen
@@ -221,7 +225,7 @@ MEDIAN ersetzt jede Form durch die *häufigste* – so werden typische Fehler (*
 
 | Ebene | Korrekturauftrag | Regeln | Kampf |
 |---|---|---|---|
-| Zeichen | Die geglätteten Berichte | Z1–Z11 | Instanz der Zeichen (6 Fragen) |
+| Zeichen | Die geglätteten Berichte | Z1–Z12 | Instanz der Zeichen (6 Fragen) |
 | Wörter | Die häufigsten Schreibungen | R1–R14 | Instanz der Wörter (6 Fragen) |
 | Formen | Die natürlichen Formen | Gr1, Gr2, Gr4 | Instanz der Formen (6 Fragen, Gr1–Gr9) |
 | Sätze | Und dann, und dann | Sb1–Sb5 | Instanz der Sätze (6 Fragen) |

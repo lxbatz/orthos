@@ -40,6 +40,19 @@ export const ARCHIV_Z = [
     erklaerung: "Die Anrede (LOT-4) wird durch ein Komma abgetrennt. Der Nebensatz beginnt mit „ob“ – das Komma steht vor dem Einleitewort, nicht dahinter.",
     regel: ["Z8", "Z4"],
   },
+  {
+    typ: "auswahl",
+    frage: "Vega zitiert in ihrem Lagebericht aus dem Archiv. Dort steht in Zeile 12: „Die Siedler verständigten sich mit Lichtsignalen.“ Welche Fassung ist richtig zitiert?",
+    optionen: [
+      "Im Archiv heißt es, die Siedler hätten sich „mit Lichtsignalen“ (Z. 12) verständigt.",
+      "Im Archiv heißt es, die Siedler hätten sich „mit Lichtzeichen“ (Z. 12) verständigt.",
+      "Im Archiv heißt es, die Siedler hätten sich „mit Lichtsignalen“ verständigt. (Z. 12)",
+      "Im Archiv heißt es, die Siedler hätten sich „mit Lichtsignalen“ verständigt.",
+    ],
+    richtig: 0,
+    erklaerung: "Was in Anführungszeichen steht, muss Wort für Wort stimmen („Lichtsignalen“, nicht „Lichtzeichen“). Die Belegstelle gehört in Klammern in den Satz, also vor den Schlusspunkt. Ohne Belegstelle kann niemand das Zitat prüfen.",
+    regel: "Z12",
+  },
 ];
 
 export const INSTANZ_Z = {
@@ -84,7 +97,7 @@ export const INSTANZ_Z = {
         ["Er versprach, morgen zu kommen.", true],
         ["Sie hat nicht nur das Archiv geöffnet sondern auch die Daten gesichert.", false],
       ],
-      erklaerung: "Die Infinitivgruppe „morgen zu kommen“ hängt von „versprach“ ab und wird hier mit Komma abgetrennt. Vor „sondern“ steht immer ein Komma.",
+      erklaerung: "Die Infinitivgruppe „morgen zu kommen“ hängt von „versprach“ ab. Mit dem Komma ist der Satz richtig. Vor „sondern“ steht immer ein Komma.",
       regel: ["Z7", "Z3"],
     },
     {
@@ -175,7 +188,6 @@ export const INSTANZ_R = {
       frage: "„Ich weiß, ___ du das kannst.“",
       optionen: ["dass", "das"],
       richtig: 0,
-      mischen: false,
       erklaerung: "Man kann weder „dieses“ noch „welches“ einsetzen. „dass“ leitet den Nebensatz ein.",
       regel: "R1",
     },
@@ -228,10 +240,10 @@ export const ARCHIV_GR = [
   {
     typ: "luecke",
     frage: "Feste Präpositionen: Ergänze die passende.",
-    text: "Kommandantin Vega hat großes Interesse {an} den alten Daten. Sie übt Kritik {an} MEDIAN, freut sich aber {über} die Hilfe von LOT-4. Alle warten {auf} die Ergebnisse.",
+    text: "Kommandantin Vega hat großes Interesse {an} den alten Daten. Sie übt Kritik {an} MEDIAN und ärgert sich {über} die vielen falschen Formen. Alle warten {auf} die Ergebnisse.",
     auswahl: true,
     ablenker: ["gegen", "von"],
-    erklaerung: "Viele Wörter haben eine feste Präposition: Interesse an, Kritik an (nicht „gegen“), sich freuen über (Vergangenes, Gegenwärtiges) oder auf (Zukünftiges), warten auf.",
+    erklaerung: "Viele Wörter haben eine feste Präposition: Interesse an, Kritik an (nicht „gegen“), sich ärgern über, warten auf.",
     regel: "Gr2",
   },
   {
@@ -336,10 +348,10 @@ export const ARCHIV_SB = [
   {
     typ: "luecke",
     frage: "Gelenkwörter zeigen, wie Gedanken zusammenhängen. MEDIAN nimmt immer nur „und dann“. Wähle das passende.",
-    text: "{Obwohl} die Sperre offen war, zögerte LOT-4. Es prüfte die Daten noch einmal, {damit} niemand in eine Falle lief. Die Werte waren stabil, {sodass} wir weitergehen konnten. {Nachdem} wir die Rampe hinabgestiegen waren, hörten wir die Stimme.",
+    text: "{Obwohl} die Sperre offen stand, blieb LOT-4 davor stehen. Es schickte eine Sonde voraus, {damit} niemand in eine Falle lief. Die Werte waren so stabil, {dass} wir weitergehen konnten. {Nachdem} wir die Rampe hinabgestiegen waren, hörten wir die Stimme.",
     auswahl: true,
-    ablenker: ["weil", "und dann"],
-    erklaerung: "„obwohl“: Gegengrund (man erwartet etwas anderes). „damit“: Zweck (wozu?). „sodass“: Folge. „nachdem“: Zeit, vorher (Plusquamperfekt im Nebensatz).",
+    ablenker: ["trotzdem", "deshalb", "und dann"],
+    erklaerung: "„obwohl“: Gegengrund (man erwartet etwas anderes). „damit“: Zweck (wozu?). „so …, dass“: Folge. „nachdem“: Zeit, vorher (Plusquamperfekt im Nebensatz). „trotzdem“ und „deshalb“ sind Adverbien: Sie leiten keinen Nebensatz ein.",
     regel: ["Sb3", "Sb4"],
   },
   {
@@ -543,7 +555,7 @@ export const MEDIAN = {
       text: "Ich wollte euch nur helfen{,#Z3} aber ich habe nicht daran gedacht{,#Z7} euch zu fragen{.#Z13}",
       zeichen: [",", "."],
       regel: "Z3",
-      erklaerung: "Vor „aber“ steht ein Komma. Die Infinitivgruppe „euch zu fragen“ wird durch das Hinweiswort „daran“ angekündigt: Dann ist das Komma Pflicht. Am Ende steht ein Punkt.",
+      erklaerung: "Vor „aber“ steht ein Komma. Die Infinitivgruppe „euch zu fragen“ wird durch das Hinweiswort „daran“ angekündigt und mit Komma abgetrennt. Am Ende steht ein Punkt.",
     },
     {
       typ: "auswahl",
