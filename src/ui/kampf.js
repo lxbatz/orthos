@@ -1,7 +1,7 @@
 // Bosskampf: Der Gegner stellt Fragen. Jede richtige Antwort trifft ihn,
 // jede falsche Antwort kostet ein Herz. Kein zweiter Versuch pro Frage.
 
-import { el, zeigen, knopf, fokus } from "./fenster.js";
+import { el, zeigen, knopf, fokus, portrait as holoPortrait, rahmenBlitz, rahmenFarbe, insBild } from "./fenster.js";
 import { aufgabeErstellen, aufgabeAufloesen, lesetextElement, bezugElement, regelnDerAufgabe } from "./aufgaben.js";
 import { hoertextElement, hoerenStoppen } from "./hoeren.js";
 import { sprechenStoppen } from "./sprechen.js";
@@ -12,6 +12,12 @@ import { musik, aktuelleMusik, spieleJingle, leiser } from "../musik.js";
 import { tonSchalter } from "./tonschalter.js";
 import { ton } from "../ton.js";
 
+// Der Rahmen des Kampffensters leuchtet in der Farbe des Gegners
+const FARBEN = {
+  rauschkern: "#ff6a2a", obliquus: "#ff6ad0", malformis: "#a8d83a", median: "#a07aff",
+  instanz_z: "#38d0e0", instanz_r: "#ff5ac8", instanz_gr: "#f2c14e", instanz_sb: "#5ad08a",
+};
+
 /**
  * gegner: { name, bild (Data-URL), lp, schaden, einleitung, spott: [..], sieg: [..], niederlage: [..] }
  *   optional: musik (ID aus MUSIK), siegJingle (ID aus JINGLES, Standard „sieg“), lpVoll (volle Lebenskraft, wenn der Gegner schon geschwächt ist), phase (Text über dem Kampf)
@@ -19,6 +25,7 @@ import { ton } from "../ton.js";
  * Liefert true bei Sieg, false bei Niederlage.
  */
 export async function kampf(gegner, roheFragen) {
+  rahmenFarbe(FARBEN[gegner.bild?.match(/([a-z_]+)\.webp$/)?.[1]] ?? "#ff5a4a");
   const fragen = roheFragen.map(aufgabeAufloesen);
   // Die Herzen kommen aus der Welt: Wer vorher Herzen sammelt, geht gestärkt in den Kampf.
   const herzenMax = herzenMaxWelt();
@@ -40,7 +47,7 @@ export async function kampf(gegner, roheFragen) {
     const k = knopf("⚔️ Kampf beginnen", los);
     zeigen(
       el("div", { class: "kampf-kopf" },
-        el("img", { class: "portrait", src: gegner.bild, alt: "" }),
+        holoPortrait(gegner.bild),
         el("div", { style: "flex:1" }, el("h2", {}, gegner.name), el("div", { class: "rede" }, gegner.einleitung)),
         tonSchalter()),
       bezugElement(gegner.quest),
@@ -59,7 +66,7 @@ export async function kampf(gegner, roheFragen) {
 
     await new Promise((weiter) => {
       const r = aufgabeErstellen(a);
-      const portrait = el("img", { class: "portrait", src: gegner.bild, alt: "" });
+      const halter = holoPortrait(gegner.bild), portrait = halter.firstChild;
       const voll = gegner.lpVoll ?? gegner.lp;
       const balken = el("div", { style: `width:${(lp / voll) * 100}%` });
       const herzAnzeige = el("div", { class: "herzen", title: "Deine Herzen" });
@@ -88,6 +95,7 @@ export async function kampf(gegner, roheFragen) {
           portrait.classList.add("treffer");
           window.dispatchEvent(new CustomEvent("orthos:treffer"));
           ton("treffer");
+          rahmenBlitz("gut");
           feedback.className = "feedback gut";
           feedback.textContent = ["Treffer! 💥", a.erklaerung].filter(Boolean).join(" ");
         } else {
@@ -95,6 +103,7 @@ export async function kampf(gegner, roheFragen) {
           zeichneHerzen();
           window.dispatchEvent(new CustomEvent("orthos:schaden"));
           ton("schaden");
+          rahmenBlitz("schlecht");
           r.loesungZeigen();
           feedback.className = "feedback schlecht";
           feedback.textContent = ["Der Gegner wehrt ab! Du verlierst ein Herz.", a.erklaerung, "Diese Frage kommt später noch einmal."].filter(Boolean).join(" ");
@@ -105,6 +114,7 @@ export async function kampf(gegner, roheFragen) {
         const w = knopf(lp <= 0 || herzen <= 0 ? "Weiter ▸" : "Nächste Runde ▸", weiter);
         leiste.replaceChildren(w);
         fokus(w);
+        insBild(feedback, leiste);
       });
       leiste.append(pruef);
       const hilfe = hilfsmittelKnopf(r, {
@@ -115,7 +125,7 @@ export async function kampf(gegner, roheFragen) {
 
       zeigen(
         el("div", { class: "kampf-kopf" },
-          portrait,
+          halter,
           el("div", { style: "flex:1" },
             el("h2", {}, gegner.name),
             gegner.phase ? el("div", { class: "fortschritt" }, gegner.phase) : null,
@@ -151,7 +161,7 @@ export async function kampf(gegner, roheFragen) {
     const k = knopf("Weiter", weiter);
     zeigen(
       el("div", { class: "kampf-kopf" },
-        el("img", { class: "portrait", src: gegner.bild, alt: "", style: sieg ? "opacity:.5;filter:grayscale(1)" : "" }),
+        holoPortrait(gegner.bild, { style: sieg ? "opacity:.5;filter:grayscale(1)" : "" }),
         el("div", { style: "flex:1" },
           el("h2", {}, sieg ? "🏆 Sieg!" : "Niederlage …"),
           el("div", { class: "rede" }, (sieg ? gegner.sieg : gegner.niederlage).join("\n"))),
@@ -159,5 +169,6 @@ export async function kampf(gegner, roheFragen) {
       el("div", { class: "knopfleiste" }, k));
     fokus(k);
   });
+  rahmenFarbe(null);
   return sieg;
 }

@@ -77,7 +77,7 @@ export function crewakteInhalt({ zurueck } = {}) {
   const s = stufeVon(zustand.xp);
   return [
     el("div", { class: "dialog" },
-      el("img", { class: "portrait", src: heldBild(h), alt: "" }),
+      el("div", { class: "holo" }, el("img", { class: "portrait", src: heldBild(h), alt: "" })),
       el("div", {},
         el("h2", {}, h.name),
         el("div", { class: "untertitel" }, `${klassenName(h)} · Stufe ${s.stufe}: ${s.titel} · ${zustand.xp} XP`),

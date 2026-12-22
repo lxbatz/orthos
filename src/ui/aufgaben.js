@@ -37,7 +37,7 @@
 // Aufgabe liefert. So lassen sich Angaben aus dem Heldenpass einbauen:
 //   (z) => ({ typ: "auswahl", frage: `… ${z.held.beruf} …`, … })
 
-import { el, zeigen, knopf, fokus } from "./fenster.js";
+import { el, zeigen, knopf, fokus, rahmenBlitz, insBild } from "./fenster.js";
 import { tastaturAnbinden } from "./tastatur.js";
 import { mischen, woerterZaehlen } from "../hilfen.js";
 import { hatEffekt, textSpeichern, zustand, questErgebnis } from "../zustand.js";
@@ -335,7 +335,8 @@ function ordnen(a) {
 function zuordnen(a) {
   const rechts = mischen([...a.paare.map((p) => p[1]), ...(a.ablenker ?? [])]);
   // Mit Ablenkern wie im DSD: Aussagen als Liste A, B, C … – in den Feldern wählt man nur den Buchstaben
-  const mitListe = Boolean(a.ablenker?.length);
+  // Ebenso bei langen Zuordnungen: Im schmalen Auswahlfeld wären sie auf dem Handy abgeschnitten.
+  const mitListe = Boolean(a.ablenker?.length) || a.paare.some((p) => p[1].length > 24);
   const buchstabe = (r) => "ABCDEFGHIJKL"[rechts.indexOf(r)];
   const selects = a.paare.map(() =>
     el("select", {}, el("option", { value: "" }, mitListe ? "–" : "– wählen –"),
@@ -674,14 +675,16 @@ export async function aufgabenFolge({ id, titel, untertitel, aufgaben: roh, lese
       const regelBox = el("div", { class: "regelkarten" });
       const leiste = el("div", { class: "knopfleiste" });
       const mitte = el("div", { class: "knopfmitte" });
+      const zeile = el("div", { class: "knopfzeile" }, abbruch, mitte, leiste);
       let versuche = 0;
 
       const melden = (art, text) => {
         feedback.className = `feedback ${art}`;
         feedback.replaceChildren(...text.split("\n").flatMap((z, j) => (j ? [el("br"), z] : [z])));
         feedback.hidden = !text;
-        if (art === "gut") ton("richtig");
-        else if (art === "schlecht") ton("falsch");
+        if (art === "gut") { ton("richtig"); rahmenBlitz("gut"); }
+        else if (art === "schlecht") { ton("falsch"); rahmenBlitz("schlecht"); }
+        if (text) insBild(feedback, zeile);
       };
 
       const weiterKnopf = (warRichtig, nochmal = false) => {
@@ -734,7 +737,7 @@ export async function aufgabenFolge({ id, titel, untertitel, aufgaben: roh, lese
         r.element,
         feedback,
         regelBox,
-        el("div", { class: "knopfzeile" }, abbruch, mitte, leiste),
+        zeile,
       );
       fokus(r.erstesFeld);
     });

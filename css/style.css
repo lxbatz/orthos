@@ -84,7 +84,7 @@ button { font: inherit; cursor: pointer; }
   box-shadow: 0 0 0 3px var(--tinte), 0 12px 40px #000c;
   /* Höhe am Overlay messen, nicht an 100vh: In Safari auf iPhone und iPad ist 100vh höher als der
      sichtbare Bereich, dann lag das Fensterende unter der Browserleiste und ließ sich nicht erreichen. */
-  width: min(760px, 100%); max-height: 100%;
+  width: 100%; min-height: 0;
   overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 20px 24px;
 }
 #fenster h2 { font-family: var(--titel); margin: 0 0 4px; color: var(--tinte); }
@@ -276,7 +276,6 @@ input.code-eingabe { font: inherit; font-size: 20px; letter-spacing: 2px; text-t
 
 /* ---------- Gespräche: Fenster unten, die Szene bleibt sichtbar ---------- */
 #overlay.gespraech { align-items: flex-end; background: linear-gradient(transparent 45%, #0007); }
-#overlay.gespraech #fenster { max-height: 48vh; }
 
 /* Spielstand: alter Code */
 
@@ -304,7 +303,7 @@ body.touch #aktion-knopf:not([hidden]) {
   border: 3px solid #fff6; box-shadow: 0 6px 20px #0008; animation: pulsieren 1.6s ease-in-out infinite;
 }
 #aktion-knopf span { font-size: 30px; line-height: 1; }
-#aktion-knopf small { font-size: 11px; font-weight: bold; max-width: 84px; text-align: center; line-height: 1.1; overflow: hidden; max-height: 2.3em; }
+#aktion-knopf small { font-size: 11px; font-weight: bold; max-width: 84px; text-align: center; line-height: 1.1; overflow: hidden; max-height: 3.4em; hyphens: auto; overflow-wrap: anywhere; }
 @keyframes pulsieren { 50% { transform: scale(1.06); } }
 body.touch #hinweis { display: none !important; }
 body.touch:not(.im-spiel) #joystick { display: none; }
@@ -328,7 +327,7 @@ body.touch.im-spiel #sprint-knopf {
 #sprung-knopf span, #sprint-knopf span { display: block; width: 28px; height: 28px; }
 #sprint-knopf span { width: 24px; height: 24px; }
 #sprung-knopf svg, #sprint-knopf svg { width: 100%; height: 100%; display: block; }
-#sprung-knopf small, #sprint-knopf small { font-size: 10px; font-weight: bold; line-height: 1; }
+#sprung-knopf small, #sprint-knopf small { font-size: 11px; font-weight: bold; line-height: 1; }
 #sprung-knopf:active { transform: scale(.92); background: radial-gradient(circle at 40% 35%, #ffffff55, #ffffff22); }
 body.touch.im-spiel #sprint-knopf.an {
   background: radial-gradient(circle at 40% 35%, #8ef0ff, #2a9fc0); color: #0b2430;
@@ -354,7 +353,7 @@ body.touch.im-spiel #sprint-knopf.an {
   #hud-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 30vw; }
 }
 @media (max-height: 500px) {
-  #overlay.gespraech #fenster { max-height: 50vh; padding: 8px 12px; }
+  #overlay.gespraech #fenster { padding: 12px 14px 10px; }
   #overlay.gespraech .portrait { width: 64px; height: 64px; }
   #overlay.gespraech .rede { font-size: 15px; }
   #overlay.gespraech .knopfleiste { margin-top: 8px; }

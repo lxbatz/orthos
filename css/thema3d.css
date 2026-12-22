@@ -24,15 +24,7 @@ body { background: #080b11; }
 #hinweis { background: var(--glas); border: 1px solid var(--rahmen); border-radius: 3px; padding: 7px 16px; backdrop-filter: blur(4px); }
 
 #overlay { background: rgba(4, 8, 14, .4); }
-#fenster {
-  background: linear-gradient(var(--glas-2), var(--glas));
-  color: var(--hell);
-  border: 1px solid rgba(63, 184, 208, .55);
-  border-top: 2px solid var(--rahmen);
-  border-radius: 4px;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(122, 228, 244, .12), 0 0 24px rgba(63, 184, 208, .12), 0 20px 50px rgba(0, 0, 0, .6);
-  backdrop-filter: blur(6px);
-}
+#fenster { color: var(--hell); }
 #fenster h2, #fenster h3 { font-family: var(--titelschrift); color: var(--akzent-text); letter-spacing: 1.2px; text-transform: uppercase; }
 #fenster h2 { font-size: 21px; }
 .titelbild h1 { font-family: var(--logoschrift); color: var(--akzent-text); letter-spacing: 6px; text-transform: uppercase; text-shadow: 0 0 18px rgba(122, 228, 244, .45); }
@@ -66,7 +58,6 @@ body { background: #080b11; }
 .klasse img { width: 72px; height: 72px; border-radius: 3px; image-rendering: pixelated; }
 .titelbild img { border-radius: 4px; border: 3px solid var(--rahmen); }
 #overlay.gespraech { background: linear-gradient(transparent 50%, rgba(4, 8, 14, .6)); }
-#overlay.gespraech #fenster { width: min(820px, 100%); }
 @media (max-width: 760px) {
   .portrait { width: 88px; height: 88px; }
   .kampf-kopf .portrait { width: 88px; height: 88px; }
@@ -135,7 +126,6 @@ body.kino #hud, body.kino .kompass, body.kino #joystick, body.kino #aktion-knopf
 .tt-taste.tt-fest { background: #7ae4f4; color: #061018; }
 .tt-taste.tt-druck { background: rgba(122, 228, 244, .55); transform: scale(.96); }
 body.mit-tastatur #overlay { bottom: var(--tastatur-hoehe, 220px); }
-body.mit-tastatur #fenster { max-height: calc(100% - 8px); }
 body.mit-tastatur .umlaute { display: none; } /* Umlaute und Zeichen hat die Tastatur selbst */
 @media (max-height: 500px) {
   .tt-taste { height: 34px; font-size: 16px; }
@@ -146,7 +136,7 @@ body.mit-tastatur .umlaute { display: none; } /* Umlaute und Zeichen hat die Tas
 .hud-knoepfe button.hud-bord { background: linear-gradient(180deg, #2fa9c2, #1a7f96); color: #04121a; border-color: #7ae4f4; font-weight: 700;
   box-shadow: 0 0 10px rgba(122, 228, 244, .45); padding-left: 16px; padding-right: 16px; }
 .hud-knoepfe button.hud-bord:hover { background: linear-gradient(180deg, #7ae4f4, #2fa9c2); }
-#fenster.terminal-fenster { width: min(940px, 100%); background:
+#fenster.terminal-fenster { background:
   repeating-linear-gradient(0deg, rgba(122, 228, 244, .035) 0 1px, transparent 1px 3px), linear-gradient(#0b1622, #060c14); }
 .terminal-kopf { border-bottom: 1px solid rgba(63, 184, 208, .45); padding-bottom: 8px; margin-bottom: 10px; }
 .terminal-titel { font-family: var(--logoschrift); color: var(--akzent-text); text-transform: uppercase; letter-spacing: 3px; font-size: 18px;

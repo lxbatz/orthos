@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="fonts/schriften.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/thema3d.css">
+  <link rel="stylesheet" href="css/funkfenster.css">
 </head>
 <body>
   <header id="hud" hidden>
@@ -47,7 +48,15 @@
   </main>
 
   <div id="overlay" hidden>
-    <div id="fenster" role="dialog" aria-modal="true"></div>
+    <div id="huelle">
+      <div id="fenster" role="dialog" aria-modal="true"></div>
+      <div class="h-deko" aria-hidden="true">
+        <i class="h-ecke e1"></i><i class="h-ecke e2"></i><i class="h-ecke e3"></i><i class="h-ecke e4"></i>
+        <i class="h-lauf l1"></i><i class="h-lauf l2"></i><i class="h-abtast"></i>
+        <div class="h-kanal"><b></b><span class="h-welle"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+      </div>
+      <button id="mehr" type="button" tabindex="-1" hidden>weiter lesen <span>▾</span></button>
+    </div>
   </div>
   <div id="toasts" aria-live="polite"></div>
 

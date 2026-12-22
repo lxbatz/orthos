@@ -25,6 +25,8 @@ export const BOSSE = {
     karte: "orthogon", name: "Obliquus", unter: "Der Verdreher der Normtafel", farbe: "#ffc43a",
     signal: "Ob man das oder dass schreibt, ist doch egal. Hauptsache, man weis ungefähr, was gemeint ist.",
     bereich: "Bereich R · Rechtschreibung",
+    // Hände und Tafelsplitter schweben weit neben dem Kopf: Kamera auf Gesichtshöhe, mit Abstand
+    kamera: { abstand: 8.5, hoehe: 2.6, blick: 4.1 },
   },
   malformis: {
     karte: "organon", name: "Malformis", unter: "Parasit am Herzen von Organon", farbe: "#c46aff",
@@ -185,6 +187,7 @@ export async function bossAuftritt(spiel, { id } = {}) {
       requestAnimationFrame(puls);
     };
     puls();
+    obj.modell.userData.angriff?.();
     aufraeumen.push(() => obj.modell.scale.copy(s0));
     if (!(await warten(0.4))) return;
     titel.classList.add("an");

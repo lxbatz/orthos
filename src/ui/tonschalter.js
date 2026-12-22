@@ -8,7 +8,8 @@ const schalter = new Set();
 
 function beschriften(b) {
   const aus = istStumm();
-  b.textContent = aus ? "🔇 Musik aus" : "🔊 Musik an";
+  b.replaceChildren(aus ? "🔇" : "🔊", el("span", { class: "ton-wort" }, aus ? " Musik aus" : " Musik an"));
+  b.setAttribute("aria-label", aus ? "Musik einschalten" : "Musik ausschalten");
   b.title = aus ? "Musik einschalten (M)" : "Musik ausschalten (M)";
   b.setAttribute("aria-pressed", aus ? "true" : "false");
 }

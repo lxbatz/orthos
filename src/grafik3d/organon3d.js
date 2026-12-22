@@ -17,6 +17,7 @@ import { blenderObjekt } from "./blenderobjekte.js";
 import { detailAuflegen, hoehenKarten, reliefHinzufuegen } from "./oberflaechen.js";
 import { Teile, KUGEL, KUGEL_K, ZYL, KASTEN, KEGEL, KAPSEL, RING } from "./figuren.js";
 import { textur, lichtTextur } from "./texturen.js";
+import { gegnerBauen } from "./gegner.js";
 import { hash } from "../grafik16/pinsel.js";
 import { E } from "./raster.js";
 import { shuttleBauen } from "./kolonios3d.js";
@@ -828,91 +829,8 @@ function vitaBauen(animationen) {
   return g;
 }
 
-/** Malformis: ein Parasit aus kranken Knollen, mit Augen und Fangarmen, die im Herz stecken. Um ihn kreisen falsche Formen. */
+/** Falsche Formen, die um Malformis kreisen */
 const FALSCHE = ["wegen dem", "er frägt", "geschwört", "die Daten zeigt", "das Team, die", "weil er hat", "Helf mir!", "größer wie"];
-function malformisBauen(animationen) {
-  const g = new THREE.Group();
-  const koerper = new THREE.Group();
-  koerper.position.y = 3.4;
-  g.add(koerper);
-  // Knolliger Körper: Ikosaeder mit verschobenen Ecken und zwei Farben
-  const geo = new THREE.IcosahedronGeometry(2.6, 4);
-  const pos = geo.attributes.position, farben = new Float32Array(pos.count * 3);
-  const c = new THREE.Color(), v = new THREE.Vector3();
-  for (let i = 0; i < pos.count; i++) {
-    v.fromBufferAttribute(pos, i);
-    const n = Math.sin(v.x * 2.1) * Math.sin(v.y * 1.7 + 1) * Math.sin(v.z * 2.3 + 2);
-    v.multiplyScalar(1 + n * 0.22 + Math.sin(v.x * 5 + v.z * 4) * 0.04);
-    pos.setXYZ(i, v.x, v.y, v.z);
-    c.set(KRANK).lerp(new THREE.Color(KRANK_VIOLETT), Math.max(0, Math.min(1, 0.5 + n * 1.6)));
-    farben.set([c.r, c.g, c.b], i * 3);
-  }
-  geo.setAttribute("color", new THREE.BufferAttribute(farben, 3));
-  geo.computeVertexNormals();
-  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, emissive: "#3a4a10", emissiveIntensity: 0.4 });
-  const masse = new THREE.Mesh(geo, mat);
-  masse.castShadow = true;
-  koerper.add(masse);
-  // Augen
-  const augen = [];
-  for (let i = 0; i < 7; i++) {
-    const w = (i / 7) * Math.PI * 1.4 - 0.7, h = (hash(i, 1, 61) - 0.4) * 1.6;
-    const a = new THREE.Group();
-    a.position.set(Math.sin(w) * 2.5, h, Math.cos(w) * 2.5);
-    a.lookAt(a.position.clone().multiplyScalar(2));
-    const r = 0.32 + hash(i, 2, 61) * 0.3;
-    a.add(new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), new THREE.MeshStandardMaterial({ color: "#f2f0c8", roughness: 0.2, emissive: "#8a8a30", emissiveIntensity: 0.3 })));
-    const pupille = new THREE.Mesh(new THREE.SphereGeometry(r * 0.45, 12, 8), new THREE.MeshBasicMaterial({ color: "#14080a" }));
-    pupille.position.z = r * 0.7;
-    a.add(pupille);
-    koerper.add(a);
-    augen.push([a, pupille, r]);
-  }
-  // Fangarme aus Kugelketten, nach hinten ins Herz
-  const arme = [];
-  const armMat = new THREE.MeshStandardMaterial({ color: KRANK_VIOLETT, roughness: 0.4, emissive: "#2a1040", emissiveIntensity: 0.4 });
-  const kugel = new THREE.SphereGeometry(1, 12, 8);
-  for (let i = 0; i < 6; i++) {
-    const glieder = [];
-    for (let j = 0; j < 12; j++) {
-      const m = new THREE.Mesh(kugel, armMat);
-      m.scale.setScalar(0.5 - j * 0.03);
-      g.add(m);
-      glieder.push(m);
-    }
-    arme.push({ glieder, w: (i / 6) * Math.PI * 2, v: hash(i, 3, 61) * 6 });
-  }
-  const woerter = FALSCHE.map((w, i) => {
-    const sp = textSprite(w, "#e8f070", "#8a9a34", 0.6);
-    sp.userData = { w: (i / FALSCHE.length) * Math.PI * 2, r: 5.4, h: (i % 3) - 1 };
-    koerper.add(sp);
-    return sp;
-  });
-  const licht = new THREE.PointLight("#c8e040", 14, 18, 2);
-  licht.position.set(0, 3, 3);
-  g.add(licht);
-  animationen.push((zeit) => {
-    const p = schlag(zeit * 1.3, true);
-    koerper.position.y = 3.4 + Math.sin(zeit * 0.9) * 0.25;
-    masse.scale.set(1 + p * 0.06, 1 - p * 0.04, 1 + p * 0.06);
-    masse.rotation.y = Math.sin(zeit * 0.3) * 0.4;
-    for (const [a, pupille, r] of augen) pupille.position.x = Math.sin(zeit * 0.8 + a.position.y) * r * 0.25;
-    for (const arm of arme) {
-      arm.glieder.forEach((m, j) => {
-        const t = j / arm.glieder.length;
-        const x = Math.cos(arm.w) * (1.6 + t * 2) + Math.sin(zeit * 1.4 + arm.v + j * 0.5) * 0.4 * t;
-        const y = koerper.position.y + Math.sin(arm.w) * 1.6 * (1 - t) - t * 2.6 + Math.cos(zeit * 1.1 + j * 0.4 + arm.v) * 0.3;
-        m.position.set(x, Math.max(0.3, y), -t * 6.5);
-      });
-    }
-    for (const sp of woerter) {
-      const w = sp.userData.w + zeit * 0.3;
-      sp.position.set(Math.cos(w) * sp.userData.r, sp.userData.h * 1.3 + Math.sin(zeit * 1.1 + sp.userData.w) * 0.3, Math.sin(w) * sp.userData.r);
-    }
-    licht.intensity = 10 + p * 10;
-  });
-  return g;
-}
 
 // ---------- Aufbau ----------
 
@@ -976,7 +894,7 @@ export function organonBauen(szene, raster, kontext) {
       if (o.bild === "synapse") return { modell: synapseBauen(animationen), kopfY: 1.9 };
       if (o.bild === "signalknoten") return { modell: signalknotenBauen(animationen), kopfY: 2.2 };
       if (o.bild === "npc_vita") return { modell: vitaBauen(animationen), kopfY: 1.9 };
-      if (o.bild === "boss_malformis") return { modell: malformisBauen(animationen), boss: true, weit: 10 };
+      if (o.bild === "boss_malformis") return { modell: gegnerBauen("malformis", { ...kontext, woerter: FALSCHE, schild: textSprite, schlag }), boss: true, weit: 10 };
       return null;
     },
     zusatz: [],

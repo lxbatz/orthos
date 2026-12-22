@@ -13,7 +13,8 @@ import * as THREE from "../../vendor/three.module.min.js";
 import { blenderObjekt } from "./blenderobjekte.js";
 import { kachelMaterial, reliefKarten, regolithBoden } from "./oberflaechen.js";
 import { Teile, KASTEN, ZYL } from "./figuren.js";
-import { textur, lichtTextur } from "./texturen.js";
+import { textur } from "./texturen.js";
+import { gegnerBauen } from "./gegner.js";
 import { hash } from "../grafik16/pinsel.js";
 import { E } from "./raster.js";
 import { shuttleBauen } from "./kolonios3d.js";
@@ -410,133 +411,6 @@ function textSprite(text, farbe, hoehe = 0.6) {
   return sp;
 }
 
-/** Ein Auge aus Ringen: Iris in der Farbe, Pupille dunkel. Blickt (grob) zur Kamera. */
-function augeBauen(radius, farbe) {
-  const g = new THREE.Group();
-  const [c, x] = leinwand(256, 256);
-  const v = x.createRadialGradient(128, 128, 10, 128, 128, 128);
-  v.addColorStop(0, "#050508"); v.addColorStop(0.28, "#050508"); v.addColorStop(0.3, farbe); v.addColorStop(0.62, "#ffffff"); v.addColorStop(0.66, farbe); v.addColorStop(1, "#0a0a14");
-  x.fillStyle = v; x.fillRect(0, 0, 256, 256);
-  x.strokeStyle = "rgba(0,0,0,0.5)"; x.lineWidth = 3;
-  for (let i = 0; i < 24; i++) { const w = (i / 24) * Math.PI * 2; x.beginPath(); x.moveTo(128 + Math.cos(w) * 40, 128 + Math.sin(w) * 40); x.lineTo(128 + Math.cos(w) * 120, 128 + Math.sin(w) * 120); x.stroke(); }
-  const iris = new THREE.Mesh(new THREE.CircleGeometry(radius, 40), new THREE.MeshBasicMaterial({ map: textur(c), toneMapped: false }));
-  g.add(iris);
-  const lid = new THREE.Mesh(new THREE.RingGeometry(radius, radius * 1.18, 40), new THREE.MeshStandardMaterial({ color: "#1a1d26", metalness: 0.7, roughness: 0.3, side: THREE.DoubleSide }));
-  g.add(lid);
-  g.userData.iris = iris;
-  return g;
-}
-
-/** MEDIANs Instanz auf einer Ebene: ein schwebender Rahmen mit Auge und kreisenden Floskeln */
-function instanzBauen(o, animationen) {
-  const farbe = o.farbe ?? FARBE.kern;
-  const g = new THREE.Group();
-  const koerper = new THREE.Group();
-  koerper.position.y = 3;
-  g.add(koerper);
-  const rahmen = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.OctahedronGeometry(1.9)), new THREE.LineBasicMaterial({ color: farbe }));
-  koerper.add(rahmen);
-  const kern = new THREE.Mesh(new THREE.OctahedronGeometry(1.3), new THREE.MeshStandardMaterial({ color: "#14161e", metalness: 0.8, roughness: 0.25, emissive: farbe, emissiveIntensity: 0.25, flatShading: true }));
-  koerper.add(kern);
-  const auge = augeBauen(0.62, farbe);
-  auge.position.z = 1.0;
-  koerper.add(auge);
-  const schein = new THREE.Sprite(new THREE.SpriteMaterial({ map: textur(lichtTextur(farbe)), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-  schein.scale.setScalar(5.5);
-  koerper.add(schein);
-  const licht = new THREE.PointLight(farbe, 10, 12, 2);
-  koerper.add(licht);
-  const woerter = FLOSKELN.slice(0, 4).map((w, i) => {
-    const sp = textSprite(w, farbe, 0.45);
-    sp.userData = { w: (i / 4) * Math.PI * 2, r: 2.9 };
-    koerper.add(sp);
-    return sp;
-  });
-  // Kabel nach unten in den Boden
-  const t = new Teile();
-  for (let i = 0; i < 4; i++) t.add(ZYL(), "#14161e", [Math.cos(i * 1.57) * 0.9, 0.9, Math.sin(i * 1.57) * 0.9], [Math.sin(i * 1.57) * 0.3, 0, -Math.cos(i * 1.57) * 0.3], [0.18, 1.9, 0.18]);
-  t.in(g);
-  animationen.push((zeit) => {
-    koerper.position.y = 3 + Math.sin(zeit * 1.3) * 0.25;
-    rahmen.rotation.y = zeit * 0.6; rahmen.rotation.x = Math.sin(zeit * 0.5) * 0.3;
-    kern.rotation.y = -zeit * 0.4;
-    auge.userData.iris.rotation.z = zeit * 0.5;
-    for (const sp of woerter) {
-      const w = sp.userData.w + zeit * 0.5;
-      sp.position.set(Math.cos(w) * sp.userData.r, Math.sin(zeit * 1.7 + sp.userData.w) * 0.4, Math.sin(w) * sp.userData.r);
-    }
-  });
-  return g;
-}
-
-/** MEDIAN: eine Kugel aus Bildschirmplatten, ein großes Auge, ein Ring aus Floskeln, Kabel in alle Richtungen */
-function medianBauen(animationen) {
-  const g = new THREE.Group();
-  const koerper = new THREE.Group();
-  koerper.position.y = 7;
-  g.add(koerper);
-  const farbe = FARBE.kern;
-  const kugel = new THREE.Mesh(new THREE.IcosahedronGeometry(3.6, 1), new THREE.MeshStandardMaterial({ color: "#191b26", metalness: 0.85, roughness: 0.25, emissive: "#3a1a7a", emissiveIntensity: 0.45, flatShading: true }));
-  kugel.castShadow = true;
-  koerper.add(kugel);
-  const gitter = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(3.66, 1)), new THREE.LineBasicMaterial({ color: farbe }));
-  koerper.add(gitter);
-  const auge = augeBauen(1.7, "#c8a8ff");
-  auge.position.z = 3.25;
-  koerper.add(auge);
-  // Platten, die um die Kugel kreisen (wie viele kleine Bildschirme)
-  const platten = [];
-  for (let i = 0; i < 16; i++) {
-    const p = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.7), new THREE.MeshBasicMaterial({ color: i % 3 ? "#5a3ad8" : "#38d0e0", transparent: true, opacity: 0.75, side: THREE.DoubleSide, toneMapped: false }));
-    p.userData = { w: (i / 16) * Math.PI * 2, h: (hash(i, 1, 41) - 0.5) * 4, r: 5 + hash(i, 2, 41) * 1.2 };
-    koerper.add(p);
-    platten.push(p);
-  }
-  const woerter = FLOSKELN.map((w, i) => {
-    const sp = textSprite(w, i % 2 ? "#c8a8ff" : "#7ae8ff", 0.6);
-    sp.userData = { w: (i / FLOSKELN.length) * Math.PI * 2, r: 7.2, h: (i % 3) - 1 };
-    koerper.add(sp);
-    return sp;
-  });
-  const schein = new THREE.Sprite(new THREE.SpriteMaterial({ map: textur(lichtTextur("rgba(160,110,255,1)")), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-  schein.scale.setScalar(16);
-  koerper.add(schein);
-  const licht = new THREE.PointLight(farbe, 40, 40, 2);
-  koerper.add(licht);
-  // Kabel vom Körper zum Boden
-  const mats = [];
-  for (let i = 0; i < 10; i++) {
-    const w = (i / 10) * Math.PI * 2;
-    const kurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(Math.cos(w) * 2.5, 5.5, Math.sin(w) * 2.5),
-      new THREE.Vector3(Math.cos(w) * 5.5, 2.5, Math.sin(w) * 5.5),
-      new THREE.Vector3(Math.cos(w) * 8, 0.1, Math.sin(w) * 8),
-    ]);
-    const m = new THREE.MeshStandardMaterial({ color: "#14161e", metalness: 0.5, roughness: 0.5, emissive: farbe, emissiveIntensity: 0.4 });
-    g.add(new THREE.Mesh(new THREE.TubeGeometry(kurve, 16, 0.2, 6), m));
-    mats.push(m);
-  }
-  animationen.push((zeit) => {
-    koerper.position.y = 7 + Math.sin(zeit * 0.8) * 0.35;
-    kugel.rotation.y = zeit * 0.12; gitter.rotation.y = zeit * 0.12;
-    auge.userData.iris.rotation.z = zeit * 0.3;
-    const puls = 0.5 + Math.max(0, Math.sin(zeit * 2.4)) * 0.5;
-    licht.intensity = 30 + puls * 20;
-    schein.material.opacity = 0.55 + puls * 0.35;
-    for (const p of platten) {
-      const w = p.userData.w + zeit * 0.25;
-      p.position.set(Math.cos(w) * p.userData.r, p.userData.h + Math.sin(zeit + p.userData.w) * 0.3, Math.sin(w) * p.userData.r);
-      p.lookAt(0, p.position.y, 0);
-    }
-    for (const sp of woerter) {
-      const w = sp.userData.w - zeit * 0.18;
-      sp.position.set(Math.cos(w) * sp.userData.r, sp.userData.h * 1.4 + Math.sin(zeit * 1.2 + sp.userData.w) * 0.3, Math.sin(w) * sp.userData.r);
-    }
-    mats.forEach((m, i) => { m.emissiveIntensity = 0.15 + Math.max(0, Math.sin(zeit * 2.4 - i * 0.7)) * 0.6; });
-  });
-  return g;
-}
-
 // ---------- Aufbau ----------
 
 export function echoBauen(szene, raster, kontext) {
@@ -598,8 +472,8 @@ export function echoBauen(szene, raster, kontext) {
       if (o.bild === "shuttle") return { modell: shuttleBauen(animationen) };
       if (o.bild === "npc_lot4") return { modell: lotBauen(animationen), kopfY: 2.1 };
       if (o.bild === "terminal") return { modell: terminalBauen(o, animationen) };
-      if (o.bild === "instanz") return { modell: instanzBauen(o, animationen), boss: true };
-      if (o.bild === "boss_median") return { modell: medianBauen(animationen), boss: true, weit: 13 };
+      if (o.bild === "instanz") return { modell: gegnerBauen("instanz", { ...kontext, farbe: o.farbe ?? FARBE.kern, id: o.id, woerter: FLOSKELN, schild: textSprite }), boss: true };
+      if (o.bild === "boss_median") return { modell: gegnerBauen("median", { ...kontext, woerter: FLOSKELN, schild: textSprite }), boss: true, weit: 13 };
       return null;
     },
     zusatz: [],

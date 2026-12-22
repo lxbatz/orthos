@@ -11,7 +11,7 @@ import { KARTEN } from "../welt/karten.js";
 import { zustand, ortSetzen } from "../zustand.js";
 import { angeboteVergessen, wiederholungAnbieten } from "../welt/quest.js";
 import { ton } from "../ton.js";
-import { istOffen, schliessen, hinweis, toast, beimSchliessen, el, knopf } from "../ui/fenster.js";
+import { istOffen, schliessen, hinweis, toast, beimSchliessen, el, knopf, fensterRuhig, fensterRuhigSetzen } from "../ui/fenster.js";
 import { hudSperreSetzen, hudEinstellungen } from "../ui/hud.js";
 import { bildSetzen } from "../ui/bilder.js";
 import { musik, grollen } from "../musik.js";
@@ -252,6 +252,12 @@ export class Spiel3D {
             box.addEventListener("change", () => { bildrateSetzen(box.checked); this.bildrateFeld.hidden = !box.checked; });
             return box;
           })(), " Bildrate anzeigen (zeigt, wie flüssig das Spiel läuft)"),
+          el("label", { class: "bildrate-wahl" }, (() => {
+            const box = el("input", { type: "checkbox" });
+            box.checked = !fensterRuhig();
+            box.addEventListener("change", () => fensterRuhigSetzen(!box.checked));
+            return box;
+          })(), " Funkfenster animieren (Text läuft Wort für Wort ein)"),
         ];
       },
     });
@@ -260,7 +266,9 @@ export class Spiel3D {
   // ---------- Porträts (Pixel-Art aus der 16-Bit-Version) ----------
 
   portraitsErzeugen() {
-    for (const k of Object.keys(PORTRAITS)) bildSetzen(k, portraitBild(k).alsCanvas(1).toDataURL());
+    for (const k of Object.keys(PORTRAITS)) if (!k.startsWith("boss_")) bildSetzen(k, portraitBild(k).alsCanvas(1).toDataURL());
+    // Gegner: kurze Bewegtbilder ihrer 3D-Modelle (erst beim Kampf geladen)
+    for (const k of ["rauschkern", "obliquus", "malformis", "median", "instanz_z", "instanz_r", "instanz_gr", "instanz_sb"]) bildSetzen(`boss_${k}`, `bilder/gegner/${k}.webp`);
   }
 
   // ---------- Karten ----------
@@ -714,9 +722,11 @@ export class Spiel3D {
       const p = o.modell.position;
       this.karte.effekte.explosion(new THREE.Vector3(p.x, o.boss ? 3 : 1.6, p.z + 0.5), "#9af4ff", 70, 5);
       this.trefferBis = performance.now() + 250;
+      o.modell.userData.treffer?.();
     });
     window.addEventListener("orthos:schaden", () => {
       this.wackelnBis = performance.now() + 400;
+      this.gespraech?.modell?.userData.angriff?.();
       document.getElementById("buehne")?.classList.add("schaden");
       setTimeout(() => document.getElementById("buehne")?.classList.remove("schaden"), 450);
     });
