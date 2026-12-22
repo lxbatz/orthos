@@ -100,6 +100,13 @@ function questAuswerten(z, q) {
   return info;
 }
 
+/** Training im Bordcomputer: Runden, Aufgaben und Treffer im ersten Versuch. */
+function trainingAuswerten(z) {
+  const runden = (z.statistik?.training?.runden ?? []).filter((r) => r.aufgaben?.length);
+  const a = runden.flatMap((r) => r.aufgaben);
+  return { runden: runden.length, n: a.length, richtig: a.filter((x) => x.ok).length };
+}
+
 function auswerten(z, gespeichert, dateiname) {
   const quests = Object.fromEntries(QUESTS.map((q) => [q.id, questAuswerten(z, q)]));
   // Fertigkeiten: alle Aufgaben aus ersten Durchgängen, nach Prüfungsteil
@@ -133,6 +140,7 @@ function auswerten(z, gespeichert, dateiname) {
     erledigt: QUESTS.filter((q) => quests[q.id].erledigt).length,
     quests, fertig,
     spielzeit: z.statistik?.spielzeit ?? 0,
+    training: trainingAuswerten(z),
     woche, tage, letzte,
     gespeichert: gespeichert ? new Date(gespeichert) : letzte,
     texte: z.texte ?? {},
@@ -452,6 +460,7 @@ function akte() {
       el("h2", {}, s.name),
       el("span", { class: "klein" }, [s.kennung, s.heldenklasse, `Stufe ${s.stufe.stufe}: ${s.stufe.titel}`, `${s.xp} XP`].filter(Boolean).join(" · ")),
       el("span", { class: "klein" }, `Spielzeit gesamt ${minuten(s.spielzeit)} · zuletzt aktiv ${datumLang(s.letzte)} · Datei vom ${datumLang(s.gespeichert)}${s.codes ? ` · ${s.codes} Lehrercode${s.codes === 1 ? "" : "s"}` : ""}`),
+      s.training.n ? el("span", { class: "klein" }, `🎯 Training: ${s.training.runden} ${s.training.runden === 1 ? "Runde" : "Runden"} · ${s.training.richtig} von ${s.training.n} Aufgaben im ersten Versuch richtig`) : null,
       el("button", { class: "knopf zweit", type: "button", style: "margin-left:auto", onclick: () => { gewaehlt = null; uebersicht(); akte(); } }, "Schließen")),
     el("div", { class: "akte-raster" },
       el("div", {}, el("h3", {}, "XP-Verlauf"), xpVerlauf(s)),

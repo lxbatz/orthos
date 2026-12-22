@@ -39,6 +39,8 @@ Daraus werden nur Fehlertypen, Regeln und Aufgabenformate übernommen; alle Sät
 
 - Inhalte: `src/inhalte/*.js`, Karten: `src/welt/*.js`, 3D: `src/grafik3d/*.js`. Die Aufgabentypen stehen in `src/ui/aufgaben.js`.
 - Neue Quests in `src/inhalte/quests.js` eintragen (Lehrerzimmer, dazu der Hinweis in `BEZUG`), Ziele in `src/welt/ziele.js`, Sprungpunkte in `src/inhalte/sprungpunkte.js`.
+- Training im Bordcomputer: Aufgaben in `src/inhalte/training.js` (mindestens drei je Regel, eigene Sätze aus Ausbildung und Beruf), Auswahl und Ablauf in `src/ui/training.js`.
+  Neue Regeln brauchen dort eigene Aufgaben; neue Quests in `QUEST_AUFGABEN` eintragen, damit ihre Aufgaben im Training wiederkommen.
 - Neue Namen der Spielwelt (Planeten, Orte, Figuren, Schiffe, besondere Gegenstände) in `src/ui/weltwoerter.js` eintragen.
   Sie erscheinen dann überall kursiv. Achtung: In Aufgaben zur Rechtschreibung dürfen keine Weltwörter vorkommen, die wie Fehler aussehen.
 - Figuren-Körper und Objekte aus Blender: Skripte in `tools/blender/` (siehe dortige README), erzeugte Daten in `src/grafik3d/*_daten.js` nie von Hand ändern.

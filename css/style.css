@@ -564,7 +564,7 @@ i.weltwort { font-style: italic; font-synthesis: style; }
 .lern-regeln { display: grid; gap: 6px; }
 .lern-regel { display: grid; grid-template-columns: 3.2em minmax(0, 1.4fr) minmax(60px, 1fr) 3.5em; gap: 8px; align-items: center; }
 .lern-regel .regel-id { font-weight: 700; }
-.lern-regel-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lern-regel-name { min-width: 0; line-height: 1.3; overflow-wrap: break-word; hyphens: auto; }
 .lern-letzte { padding-left: 1.2em; margin: 0; }
 .lern-letzte li { margin: 4px 0; }
 @media (max-width: 560px) { .lern-regel { grid-template-columns: 3em minmax(0, 1fr) 3.5em; } .lern-regel .lern-balken { display: none; } }

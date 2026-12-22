@@ -211,6 +211,12 @@ body.mit-tastatur #huelle { max-height: calc(100% - 12px); }
   #hud-herzen { font-size: 11px; white-space: nowrap; }
   .hud-xp { flex: 1 1 0; min-width: 0; }
   .terminal-tabelle { font-size: 13px; }
+  .terminal-tab span { display: none; }
   .terminal-tabelle th, .terminal-tabelle td { padding: 5px 5px; }
   .terminal-tabelle th { font-size: 11px; letter-spacing: 0; }
+}
+
+/* Sehr schmale Handys: Im Logbuch reicht das Häkchen (das Wort bleibt für Screenreader) */
+@media (max-width: 360px) {
+  .stand-wort { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }

@@ -3,7 +3,7 @@
 // Jede Aufgabe trägt seit dieser Version ihre Regeln mit (regeln, fehlerRegeln); ältere Einträge zählen nur in den Bereichen.
 
 import { zustand } from "../zustand.js";
-import { el } from "./fenster.js";
+import { el, knopf } from "./fenster.js";
 import { QUESTS, FERTIGKEITEN } from "../inhalte/quests.js";
 import { REGELN } from "../inhalte/regeln.js";
 import { regelkarten } from "./aufgaben.js";
@@ -11,7 +11,10 @@ import { regelkarten } from "./aufgaben.js";
 export const BEREICH_DER_REGEL = (id) => ({ Z: "z", R: "r", Gr: "gr", Sb: "sb" })[String(id).match(/^[A-Za-z]+/)?.[0]] ?? null;
 const prozent = (r, n) => (n ? Math.round((100 * r) / n) : 0);
 
-/** Alle gewerteten Aufgaben: [{ quest, bereich, ok, regeln, fehlerRegeln }] (Wiederholungen zählen nicht). */
+/**
+ * Alle gewerteten Aufgaben, älteste zuerst: [{ datum, quest, bereich, ok, regeln, fehlerRegeln }] (Wiederholungen zählen nicht).
+ * Aufgaben aus dem Training haben weder quest noch bereich: Sie zählen nur für die Regeln.
+ */
 export function aufgabenSammeln() {
   const st = zustand.statistik;
   const liste = [];
@@ -22,26 +25,32 @@ export function aufgabenSammeln() {
     for (const lauf of laeufe) {
       for (const a of lauf.aufgaben ?? []) {
         if (a.wiederholung) continue;
-        liste.push({ quest: id, bereich: questBereich[id], ok: Boolean(a.ersterVersuch), regeln: a.regeln, fehlerRegeln: a.fehlerRegeln });
+        liste.push({ datum: lauf.datum, quest: id, bereich: questBereich[id], ok: Boolean(a.ersterVersuch), regeln: a.regeln, fehlerRegeln: a.fehlerRegeln });
       }
     }
   }
   for (const k of st.kaempfe ?? []) {
-    for (const f of k.fragen ?? []) liste.push({ quest: k.quest, bereich: questBereich[k.quest], ok: Boolean(f.ok), regeln: f.regeln, fehlerRegeln: f.fehlerRegeln });
+    for (const f of k.fragen ?? []) liste.push({ datum: k.datum, quest: k.quest, bereich: questBereich[k.quest], ok: Boolean(f.ok), regeln: f.regeln, fehlerRegeln: f.fehlerRegeln });
   }
-  return liste;
+  for (const r of st.training?.runden ?? []) {
+    for (const a of r.aufgaben) liste.push({ datum: r.datum, training: true, ok: Boolean(a.ok), regeln: a.regeln, fehlerRegeln: a.fehlerRegeln });
+  }
+  return liste.sort((a, b) => String(a.datum ?? "").localeCompare(String(b.datum ?? "")));
 }
 
-/** Trefferquote im ersten Versuch je Regel: { Z4: { richtig, gesamt } } */
+const JUENGSTE = 5;
+/** Je Regel: Trefferquote im ersten Versuch, die jüngsten Ergebnisse und das letzte Datum: { Z4: { richtig, gesamt, letzte: [true, false], datum } } */
 export function regelnAuswerten(aufgaben) {
   const regeln = {};
   for (const a of aufgaben) {
     if (!a.regeln) continue;                       // alter Eintrag ohne Regeln
     const falsch = new Set(a.ok ? [] : (a.fehlerRegeln?.length ? a.fehlerRegeln : a.regeln));
     for (const id of new Set([...a.regeln, ...falsch])) {
-      const r = regeln[id] ??= { richtig: 0, gesamt: 0 };
+      const r = regeln[id] ??= { richtig: 0, gesamt: 0, letzte: [], datum: null };
       r.gesamt++;
       if (!falsch.has(id)) r.richtig++;
+      r.letzte = [...r.letzte, !falsch.has(id)].slice(-JUENGSTE);
+      r.datum = a.datum;
     }
   }
   return regeln;
@@ -52,14 +61,31 @@ function balken(anteil, titel) {
     el("div", { class: "lern-fuellung", style: `width:${Math.round(anteil * 100)}%` }));
 }
 
-/** Baustellen: Regeln mit mindestens zwei Aufgaben und unter 70 % im ersten Versuch (schwächste zuerst). */
+/**
+ * Eine Regel ist eine Baustelle, wenn von den jüngsten fünf Aufgaben weniger als 70 % im ersten Versuch richtig waren
+ * (ab zwei Aufgaben). Drei richtige in Folge beheben sie immer: Es zählt, was man jetzt kann, nicht der Anfang.
+ */
+export function istBaustelle(letzte) {
+  if (letzte.length < 2) return false;
+  if (letzte.length >= 3 && letzte.slice(-3).every(Boolean)) return false;
+  return letzte.filter(Boolean).length / letzte.length < 0.7;
+}
+/** Wie viele Aufgaben in Folge noch richtig sein müssen, bis die Baustelle behoben ist. */
+export function fehlenBisBehoben(letzte) {
+  let n = 0;
+  for (let l = letzte; istBaustelle(l); l = [...l, true].slice(-JUENGSTE)) n++;
+  return n;
+}
+const quoteVon = (r) => r.letzte.filter(Boolean).length / r.letzte.length;
+
+/** Kennungen aller Baustellen, schwächste zuerst. */
 export function baustellenVon(regeln) {
-  return Object.entries(regeln).filter(([id, r]) => REGELN[id] && r.gesamt >= 2 && r.richtig / r.gesamt < 0.7)
-    .sort(([, a], [, b]) => a.richtig / a.gesamt - b.richtig / b.gesamt).map(([id]) => id);
+  return Object.entries(regeln).filter(([id, r]) => REGELN[id] && istBaustelle(r.letzte))
+    .sort(([, a], [, b]) => quoteVon(a) - quoteVon(b) || a.richtig / a.gesamt - b.richtig / b.gesamt).map(([id]) => id);
 }
 
 /** Inhalt des Reiters „Status“: Bereiche, Regeln, Baustellen, zuletzt gespielt. */
-export function lernstandInhalt() {
+export function lernstandInhalt(zumTraining) {
   const aufgaben = aufgabenSammeln();
   const regeln = regelnAuswerten(aufgaben);
 
@@ -103,14 +129,15 @@ export function lernstandInhalt() {
     });
 
   return [
-    el("p", { class: "untertitel" }, "Hier siehst du, was schon sitzt. Gezählt wird, was du im ersten Versuch richtig hast. Wiederholungen nach „Lösung zeigen“ zählen nicht mit."),
+    el("p", { class: "untertitel" }, "Hier siehst du, was schon sitzt. Gezählt wird, was du im ersten Versuch richtig hast. Wiederholungen nach „Lösung zeigen“ zählen nicht mit. Aufgaben aus dem Training zählen bei den Regeln."),
     el("h3", {}, "Bereiche"),
     el("div", { class: "lern-bereiche" }, bereiche),
     el("h3", {}, "Regeln"),
     regelListe,
     baustellen.length ? el("h3", {}, "🔧 Deine Baustellen") : null,
-    baustellen.length ? el("p", {}, "Diese Regeln klappen noch nicht sicher. Lies die Karte und spiele die Quest dazu noch einmal. Im Regelarchiv kannst du sie als Karteikarten üben.") : null,
+    baustellen.length ? el("p", {}, "Diese Regeln klappen noch nicht sicher. Lies die Karte und übe sie dann im Training. Drei richtige Aufgaben in Folge beheben eine Baustelle.") : null,
     baustellen.length ? el("div", { class: "regelkarten" }, regelkarten(baustellen)) : null,
+    baustellen.length ? el("div", { class: "knopfleiste", style: "justify-content:flex-start" }, knopf("🎯 Zum Training", zumTraining)) : null,
     letzte.length ? el("h3", {}, "Zuletzt gespielt") : null,
     letzte.length ? el("ul", { class: "lern-letzte" }, letzte) : null,
   ];

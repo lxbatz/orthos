@@ -31,11 +31,11 @@ export function regelStand() {
 
 const zustandUi = { filter: "alle", karte: null, ueben: null };
 
-/** Inhalt des Reiters „Regelarchiv“. neuZeichnen() zeichnet den Reiter neu (nach Klicks). */
-export function regelarchivInhalt(neuZeichnen) {
+/** Inhalt des Reiters „Regelarchiv“. neuZeichnen() zeichnet den Reiter neu (nach Klicks), ueben(id) startet das Training zu einer Regel. */
+export function regelarchivInhalt(neuZeichnen, ueben) {
   const { stand, baustellen } = regelStand();
   if (zustandUi.ueben) return uebenAnsicht(stand, neuZeichnen);
-  if (zustandUi.karte && REGELN[zustandUi.karte]) return kartenAnsicht(zustandUi.karte, stand, baustellen, neuZeichnen);
+  if (zustandUi.karte && REGELN[zustandUi.karte]) return kartenAnsicht(zustandUi.karte, stand, baustellen, neuZeichnen, ueben);
 
   const alle = sortiert(Object.keys(REGELN));
   const gesammelt = alle.filter((id) => stand[id].gesammelt);
@@ -100,7 +100,7 @@ function regelKarte(id) {
     el("p", { class: "regel-beispiel" }, el("b", {}, "Beispiel: "), r.beispiel));
 }
 
-function kartenAnsicht(id, stand, baustellen, neuZeichnen) {
+function kartenAnsicht(id, stand, baustellen, neuZeichnen, ueben) {
   const s = stand[id];
   const titel = Object.fromEntries(QUESTS.map((q) => [q.id, q.titel]));
   const quests = [...s.quests].map((q) => titel[q]).filter(Boolean);
@@ -113,6 +113,7 @@ function kartenAnsicht(id, stand, baustellen, neuZeichnen) {
       el("b", {}, "Im ersten Versuch: "), s.gesamt ? `${s.richtig} von ${s.gesamt} richtig` : "noch ohne Wertung",
       baustellen.has(id) ? " · 🔧 Baustelle" : "", el("br"),
       quests.length ? [el("b", {}, "Geübt in: "), quests.join(", ")] : null),
+    el("div", { class: "knopfleiste", style: "justify-content:flex-start" }, knopf("🎯 Diese Regel trainieren", () => ueben(id))),
   ];
 }
 

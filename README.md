@@ -57,13 +57,14 @@ Dann `http://localhost:8000/` im Browser öffnen.
 | `src/inhalte/` | Aufgaben, Quests, Gegenstände, Sprungpunkte |
 | `src/welt/` | Karten (Raster, Figuren, Objekte, Abläufe) und Ziele |
 | `src/grafik3d/` | 3D-Grafik mit Three.js (Station, Figuren, Effekte, Steuerung) |
-| `src/ui/` | Fenster, Aufgabentypen, HUD, Bordcomputer (Crewakte, Status, Logbuch, Regelarchiv) |
+| `src/ui/` | Fenster, Aufgabentypen, HUD, Bordcomputer (Crewakte, Status, Training, Logbuch, Regelarchiv) |
 | `tools/` | Lehrerzimmer (Auswertung der Spielstände) und Lehrercodes |
 | `docs/` | Fehlerkatalog, Planung und QR-Code zum Spiel |
 
 ## Für Lehrkräfte
 
 - **Bordcomputer** (Knopf oben, Taste B, Konsole auf der Station, Shuttle in jeder Welt): Crewakte, Status (Lernstand), Logbuch (XP-Verlauf, Spielzeit, Quests, Fehler im ersten Versuch) und **Regelarchiv**. Dort sammeln die Lernenden die Regelkarten, üben sie als Karteikarten und nehmen sie mit: als Druckbogen (doppelseitig zum Ausschneiden) oder als Datei für Anki und Quizlet. Alles liest direkt aus dem Spielstand, ohne Datei.
+- **Training** (Reiter im Bordcomputer): übt gezielt die eigenen Fehler. Eine Runde hat acht Aufgaben: zuerst Baustellen, dann Regeln mit einem Fehler in letzter Zeit, zum Schluss etwas zum Auffrischen. Nach einem Fehler folgt am Ende eine andere Aufgabe zur selben Regel. Drei richtige Aufgaben in Folge beheben eine Baustelle. Einzelne Regeln lassen sich auch aus dem Regelarchiv heraus üben. Höchstens 30 XP am Tag. Das Dashboard zeigt Runden und Treffer je Person.
 - **Dashboard** (`tools/dashboard.html`, ohne Passwort): wertet Spielstand-Dateien aus, etwa für eine ganze Klasse. Im Spiel ist es nicht mehr verlinkt; Lernende nutzen den Bordcomputer.
 - **Lehrercodes** (`tools/lehrercodes.html`): Codes für XP-Belohnungen im Unterricht.
 - **Handy und Tablet:** In Diktaten und Lückentexten erscheint eine eigene Bildschirmtastatur (QWERTZ mit Umlauten und Satzzeichen). Sie macht keine Wortvorschläge, korrigiert nicht automatisch und schreibt Satzanfänge nicht von selbst groß – die Gerätetastatur würde das tun.

@@ -18,6 +18,7 @@ function neueStatistik() {
   return {
     quests: {},     // Quest-ID -> { durchgaenge, abgebrochen, erster, letzter } (je mit Ergebnis pro Aufgabe)
     kaempfe: [],    // { gegner, quest, datum, sieg, richtig, falsch, fragen: [{ frage, ok }] }
+    training: { runden: [], xpTag: null }, // Training im Bordcomputer: { datum, ziel, aufgaben: [{ k, ok, regeln, fehlerRegeln }] }
     spielzeit: 0,   // Sekunden
     tage: {},       // "2026-11-07" -> Sekunden
     leistung: { geraet: null, reiche: {}, abgesenkt: 0 }, // Bildrate je Reich, Gerät (für das Lehrerzimmer)
@@ -59,6 +60,7 @@ function ergaenzen(daten) {
   const z = { ...neu(), ...daten };
   z.statistik = { ...neueStatistik(), ...(daten.statistik ?? {}) };
   z.statistik.leistung = { geraet: null, reiche: {}, abgesenkt: 0, ...(z.statistik.leistung ?? {}) };
+  z.statistik.training = { runden: [], xpTag: null, ...(z.statistik.training ?? {}) };
   z.vorrat = { ...(daten.vorrat ?? {}) };
   if (!daten.spielerId) z.spielerId = neueId();
   return z;
@@ -214,6 +216,18 @@ export function questErgebnis(questId, aufgaben, { abgebrochen = false } = {}) {
 
 export function kampfErgebnis(eintrag) {
   zustand.statistik.kaempfe.push({ ...eintrag, datum: new Date().toISOString(), fragen: eintrag.fragen.map((f) => ({ ...f, frage: kurz(f.frage) })) });
+  speichern();
+}
+
+const RUNDEN_MAX = 60;
+/** Beginnt eine Trainingsrunde und liefert sie. Ergebnisse kommen einzeln dazu (trainingMerken). */
+export function trainingsrunde(ziel) {
+  const runde = { datum: new Date().toISOString(), ziel, aufgaben: [] };
+  zustand.statistik.training.runden = [...zustand.statistik.training.runden, runde].slice(-RUNDEN_MAX);
+  return runde;
+}
+export function trainingMerken(runde, eintrag) {
+  runde.aufgaben.push(eintrag);
   speichern();
 }
 

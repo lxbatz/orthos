@@ -1,4 +1,4 @@
-// Bordcomputer: ein Terminal mit Reitern – Crewakte (Ausweis), Status (Lernstand), Logbuch (Verlauf, Quests,
+// Bordcomputer: ein Terminal mit Reitern – Crewakte (Ausweis), Status (Lernstand), Training, Logbuch (Verlauf, Quests,
 // Fehler aus dem ersten Versuch) und Regelarchiv (Karten sammeln, üben, herunterladen). Ersetzt Ausweis und Lernstand
 // in der Leiste oben und das Dashboard für Lernende: Alles liest direkt aus dem Spielstand, ohne Datei.
 // Zu öffnen über den Knopf oben, die Tasten B, P und L, die Bordcomputer-Konsole auf der Station und das Shuttle.
@@ -8,11 +8,13 @@ import { zustand, stufeVon } from "../zustand.js";
 import { QUESTS } from "../inhalte/quests.js";
 import { crewakteInhalt } from "./heldenpass.js";
 import { lernstandInhalt } from "./lernstand.js";
+import { trainingInhalt, trainingStarten } from "./training.js";
 import { regelarchivInhalt, regelarchivZuruecksetzen } from "./regelarchiv.js";
 
 const REITER = [
   { id: "crew", symbol: "🪪", name: "Crewakte" },
   { id: "status", symbol: "📊", name: "Status" },
+  { id: "training", symbol: "🎯", name: "Training" },
   { id: "logbuch", symbol: "📈", name: "Logbuch" },
   { id: "regeln", symbol: "🗂️", name: "Regelarchiv" },
 ];
@@ -37,6 +39,14 @@ export function bordcomputerBenutzen(reiter) {
   });
 }
 
+/** Reiter wechseln und oben anfangen. */
+function wechseln(reiter) {
+  bordcomputerAnzeigen(reiter);
+  document.getElementById("fenster").scrollTop = 0;
+}
+/** Startet eine Trainingsrunde (gemischt oder zu einer Regel); danach geht es zurück in den Reiter „Training“. */
+const ueben = (ziel) => trainingStarten(ziel, () => wechseln("training"));
+
 /** Öffnet den Bordcomputer (oder wechselt den Reiter). */
 export function bordcomputerAnzeigen(reiter = aktuell) {
   const neu = !offen;
@@ -50,13 +60,14 @@ export function bordcomputerAnzeigen(reiter = aktuell) {
   const leiste = el("div", { class: "terminal-reiter", role: "tablist", "aria-label": "Bereiche des Bordcomputers" },
     REITER.map((r) => el("button", {
       type: "button", role: "tab", class: `terminal-tab${r.id === aktuell ? " aktiv" : ""}`, "aria-selected": r.id === aktuell ? "true" : "false",
-      onclick: () => { if (r.id !== aktuell) { bordcomputerAnzeigen(r.id); document.getElementById("fenster").scrollTop = 0; } },
+      onclick: () => { if (r.id !== aktuell) wechseln(r.id); },
     }, el("span", { "aria-hidden": "true" }, r.symbol), " ", r.name)));
 
   const inhalt = aktuell === "crew" ? crewakteInhalt({ zurueck: () => bordcomputerAnzeigen("crew") })
-    : aktuell === "status" ? lernstandInhalt()
+    : aktuell === "status" ? lernstandInhalt(() => wechseln("training"))
+    : aktuell === "training" ? trainingInhalt(ueben)
     : aktuell === "logbuch" ? logbuchInhalt()
-    : regelarchivInhalt(() => bordcomputerAnzeigen("regeln"));
+    : regelarchivInhalt(() => bordcomputerAnzeigen("regeln"), ueben);
 
   zeigen(el("div", { class: `terminal${neu ? " terminal-start" : ""}` },
     el("div", { class: "terminal-kopf" },
@@ -199,7 +210,7 @@ function logbuchInhalt() {
           el("thead", {}, el("tr", {}, el("th", {}, "Quest"), el("th", {}, "Stand"), el("th", { class: "r" }, "1. Versuch"), el("th", { class: "r" }, "Datum"))),
           el("tbody", {}, zeilen.map(({ q, erledigt, rate, datum }) => el("tr", {},
             el("td", {}, q.titel, el("div", { class: "klein" }, q.thema)),
-            el("td", {}, erledigt ? "✓ erledigt" : "… begonnen"),
+            el("td", {}, erledigt ? "✓" : "…", el("span", { class: "stand-wort" }, erledigt ? " erledigt" : " begonnen")),
             el("td", { class: "r" }, prozent(rate)),
             el("td", { class: "r" }, datum ? datumKurz(datum) : "–"))))))
       : el("p", { class: "lern-leer" }, "Noch keine Quest begonnen."),

@@ -650,8 +650,12 @@ const ABBRUCH = Symbol("abbruch");
  * Mit „Quest abbrechen“ kann man jederzeit aufhören; dann wird nichts gespeichert.
  * Liefert { gesamt, ersterVersuch, faktor } (faktor: Anteil der XP, siehe leistungWert)
  * oder { abgebrochen: true }.
+ *
+ * training (nur Training im Bordcomputer): { nachschub(aufgabe), gemerkt(eintrag, aufgabe) }
+ *   nachschub liefert nach dem ersten Fehler eine andere Aufgabe zur selben Regel (oder null); sie kommt ans Ende.
+ *   gemerkt bekommt jedes Ergebnis sofort, damit beim Abbrechen nichts verloren geht.
  */
-export async function aufgabenFolge({ id, titel, untertitel, aufgaben: roh, lesetext, kopf }) {
+export async function aufgabenFolge({ id, titel, untertitel, aufgaben: roh, lesetext, kopf, training = null }) {
   const aufgaben = roh.map(aufgabeAufloesen)
     .map((a) => (a.typ === "freitext" && lesetext && !a.lesetext ? { ...a, vergleich: [...(a.vergleich ?? []), lesetext] } : a));
   const schonErledigt = Boolean(id && zustand.erledigt?.[id]);
@@ -659,18 +663,20 @@ export async function aufgabenFolge({ id, titel, untertitel, aufgaben: roh, lese
   let ersterVersuch = 0;
   const protokoll = [];
   const werte = aufgaben.map(() => 0);
+  const zusatz = new Set(); // Nummern der Aufgaben, die das Training nachgelegt hat
   // Warteschlange: [Index der Aufgabe, Wiederholung?]
   const schlange = aufgaben.map((_, i) => [i, false]);
   for (let schritt = 0; schritt < schlange.length; schritt++) {
     const [i, wiederholung] = schlange[schritt];
     const a = aufgaben[i];
-    const letzte = schritt === schlange.length - 1;
+    const letzte = () => schritt === schlange.length - 1; // erst beim Klicken: Das Training legt manchmal nach
+    let nachgelegt = false;
     const start = performance.now();
     let fehlerZahl = 0, loesungGezeigt = false;
     const fehlerRegeln = new Set();
     const ok = await new Promise((fertig) => {
       const r = aufgabeErstellen(a);
-      const abbruch = knopf("Quest abbrechen", () => fertig(ABBRUCH), "knopf zweitrangig abbrechen");
+      const abbruch = knopf(training ? "Training beenden" : "Quest abbrechen", () => fertig(ABBRUCH), "knopf zweitrangig abbrechen");
       const feedback = el("div", { class: "feedback", hidden: true });
       const regelBox = el("div", { class: "regelkarten" });
       const leiste = el("div", { class: "knopfleiste" });
@@ -688,7 +694,7 @@ export async function aufgabenFolge({ id, titel, untertitel, aufgaben: roh, lese
       };
 
       const weiterKnopf = (warRichtig, nochmal = false) => {
-        const w = knopf(nochmal ? "Weiter ▸" : letzte ? "Fertig ✔" : "Nächste Aufgabe ▸", () => fertig(warRichtig));
+        const w = knopf(nochmal ? "Weiter ▸" : letzte() ? "Fertig ✔" : "Nächste Aufgabe ▸", () => fertig(warRichtig));
         leiste.replaceChildren(w);
         mitte.replaceChildren();
         fokus(w);
@@ -699,7 +705,9 @@ export async function aufgabenFolge({ id, titel, untertitel, aufgaben: roh, lese
         r.sperren();
         loesungGezeigt = true;
         melden("info", ["So ist es richtig.", a.erklaerung,
-          "Merk dir die Lösung gut! Diese Aufgabe kommt am Ende noch einmal. Die Quest ist erst geschafft, wenn du sie selbst löst. Für diese Aufgabe gibt es keine XP."].filter(Boolean).join("\n"));
+          nachgelegt ? "Am Ende bekommst du eine andere Aufgabe zur selben Regel. Dann klappt es!"
+            : training ? "Merk dir die Lösung gut! Diese Aufgabe kommt am Ende noch einmal."
+            : "Merk dir die Lösung gut! Diese Aufgabe kommt am Ende noch einmal. Die Quest ist erst geschafft, wenn du sie selbst löst. Für diese Aufgabe gibt es keine XP."].filter(Boolean).join("\n"));
         weiterKnopf(false, true);
       }, "knopf zweitrangig");
 
@@ -715,9 +723,13 @@ export async function aufgabenFolge({ id, titel, untertitel, aufgaben: roh, lese
         }
         versuche++;
         fehlerZahl = versuche;
+        if (versuche === 1 && !wiederholung) {
+          const neu = training?.nachschub(a);
+          if (neu) { aufgaben.push(neu); zusatz.add(aufgaben.length - 1); schlange.push([aufgaben.length - 1, false]); nachgelegt = true; }
+        }
         [e.regeln?.length ? e.regeln : a.regel].flat().filter(Boolean).forEach((x) => fehlerRegeln.add(x));
         const loesungErlaubt = versuche >= 2 && !wiederholung && a.typ !== "freitext";
-        melden("schlecht", [e.meldung, loesungErlaubt ? "Versuch es noch einmal. Oder lass dir die Lösung zeigen. Dann kommt die Aufgabe später noch einmal." : "Versuch es noch einmal!"].join("\n"));
+        melden("schlecht", [e.meldung, loesungErlaubt ? `Versuch es noch einmal. Oder lass dir die Lösung zeigen. ${nachgelegt ? "Dann übst du die Regel später mit einer anderen Aufgabe." : "Dann kommt die Aufgabe später noch einmal."}` : "Versuch es noch einmal!"].join("\n"));
         if (loesungErlaubt && !leiste.contains(loesungKnopf)) leiste.prepend(loesungKnopf);
       });
       leiste.append(pruefKnopf);
@@ -731,6 +743,7 @@ export async function aufgabenFolge({ id, titel, untertitel, aufgaben: roh, lese
         el("div", { class: "fortschritt" }, [untertitel, zaehlung].filter(Boolean).join(" · ")),
         bezugElement(id),
         wiederholung ? el("div", { class: "feedback info" }, "🔁 Diese Aufgabe hast du vorhin mit der Lösung gesehen. Jetzt löst du sie selbst!") : null,
+        zusatz.has(i) && !wiederholung ? el("div", { class: "feedback info" }, "➕ Zusatzaufgabe zu einer Regel, die vorhin noch nicht geklappt hat.") : null,
         lesetextElement(a.lesetext ?? lesetext),
         hoertextElement(a.hoertext),
         el("div", { class: "frage" }, a.frage),
@@ -747,7 +760,7 @@ export async function aufgabenFolge({ id, titel, untertitel, aufgaben: roh, lese
       questErgebnis(id, protokoll, { abgebrochen: true });
       return { abgebrochen: true };
     }
-    if (loesungGezeigt) schlange.push([i, true]);
+    if (loesungGezeigt && !nachgelegt) schlange.push([i, true]);
     if (!wiederholung) {
       if (ok) ersterVersuch++;
       werte[i] = leistungWert(a, fehlerZahl, loesungGezeigt);
@@ -759,11 +772,12 @@ export async function aufgabenFolge({ id, titel, untertitel, aufgaben: roh, lese
       sekunden: Math.round((performance.now() - start) / 1000),
       ...(a.typ === "freitext" ? { woerter: woerterZaehlen(zustand.texte[a.id]?.text ?? "") } : {}),
     });
+    training?.gemerkt(protokoll.at(-1), a);
   }
   questErgebnis(id, protokoll);
   const faktor = aufgaben.length ? werte.reduce((x, y) => x + y, 0) / aufgaben.length : 1;
   // Die nächste Belohnung (XP) richtet sich nach dieser Leistung – aber nicht beim freiwilligen Wiederholen.
-  if (!schonErledigt) leistungOffen = { faktor, zeit: Date.now(), fehler: protokoll.reduce((x, p) => x + (p.wiederholung ? 0 : p.fehler), 0), loesungen: protokoll.filter((p) => p.loesungGezeigt).length };
+  if (!schonErledigt && !training) leistungOffen = { faktor, zeit: Date.now(), fehler: protokoll.reduce((x, p) => x + (p.wiederholung ? 0 : p.fehler), 0), loesungen: protokoll.filter((p) => p.loesungGezeigt).length };
   return { gesamt: aufgaben.length, ersterVersuch, faktor };
 }
 
