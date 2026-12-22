@@ -1,10 +1,12 @@
-// Die Gegner: Rauschkern, Obliquus, Malformis, MEDIAN und seine vier Instanzen.
+// Die Endgegner Rauschkern, Malformis, MEDIAN und seine vier Instanzen (Obliquus steht in orthogon3d.js).
 //
 // Gemeinsame Bausteine (oben), damit alle lebendig wirken und trotzdem wenige Zeichenaufrufe brauchen:
 //   Schlauch     weicher, verjüngter Fangarm oder Kabel, dessen Form jedes Bild neu berechnet wird
 //   PlattenRing  gewölbte Panzerplatten auf einer Kugel (ein InstancedMesh), die sich öffnen und schließen
 //   Auge         Augapfel mit Iris, Pupille und Lidern; folgt der Kamera, blinzelt, zuckt bei Treffern
 //   randlicht    Glanz und farbiger Lichtsaum für Materialien (die Szenen haben keine Spiegelumgebung)
+//
+// Die Bausteine nutzen auch die kleinen Gegner, die durch die Welten laufen (kleingegner.js).
 //
 // Jeder Gegner blickt nach +z (von dort kommt die Spielfigur). Das Modell trägt in userData zwei Reaktionen,
 // die das Spiel im Kampf auslöst: treffer() – er zuckt zurück, angriff() – er bäumt sich auf.
@@ -15,9 +17,9 @@ import { textur, lichtTextur } from "./texturen.js";
 import { hash } from "../grafik16/pinsel.js";
 import { zeichenFelsBauen } from "./kolonios3d.js";
 
-const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
-const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
-const weich = (x) => { const k = klemm(x); return k * k * (3 - 2 * k); };
+export const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+export const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+export const weich = (x) => { const k = klemm(x); return k * k * (3 - 2 * k); };
 
 function leinwand(w, h) {
   const c = document.createElement("canvas");
@@ -28,7 +30,7 @@ function leinwand(w, h) {
 // ---------- Bausteine ----------
 
 /** Lichtsaum am Rand und heller Glanz von oben: lässt dunkles Metall und nasse Haut plastisch wirken. */
-function randlicht(material, farbe, { staerke = 1, breite = 3, glanz = "#9ab4d8", glanzStaerke = 0.35 } = {}) {
+export function randlicht(material, farbe, { staerke = 1, breite = 3, glanz = "#9ab4d8", glanzStaerke = 0.35 } = {}) {
   const u = { randFarbe: { value: new THREE.Color(farbe) }, randStaerke: { value: staerke }, randBreite: { value: breite }, glanzFarbe: { value: new THREE.Color(glanz) }, glanzStaerke: { value: glanzStaerke } };
   const vor = material.onBeforeCompile, schluessel = material.customProgramCacheKey;
   material.onBeforeCompile = (s, r) => {
@@ -50,7 +52,7 @@ function randlicht(material, farbe, { staerke = 1, breite = 3, glanz = "#9ab4d8"
 
 const _t = V3(), _n = V3(), _b = V3(), _r = V3(), _p0 = V3(), _p1 = V3();
 /** Weicher Schlauch aus Ringen. formen(punkt(t, ziel), radius(t), farbe?(t, c)) setzt ihn neu. */
-class Schlauch {
+export class Schlauch {
   constructor(ringe, seiten, material, { farben = false, schatten = true } = {}) {
     this.ringe = ringe; this.seiten = seiten;
     const n = (ringe + 1) * (seiten + 1);
@@ -100,7 +102,7 @@ class Schlauch {
 }
 
 /** Gewölbte Platte auf einer Kugel um +z: Azimut ±a, Polwinkel t0..t1, mit abgerundeten Kanten. */
-function plattenGeometrie(r, dicke, a, t0, t1, { nu = 10, nv = 8, spitz = 0 } = {}) {
+export function plattenGeometrie(r, dicke, a, t0, t1, { nu = 10, nv = 8, spitz = 0 } = {}) {
   const us = [0, 0.004, 0.05, ...Array.from({ length: nu - 1 }, (_, i) => 0.05 + (0.9 * (i + 1)) / nu), 0.95, 0.996, 1];
   const vs = [0, 0.004, 0.06, ...Array.from({ length: nv - 1 }, (_, i) => 0.06 + (0.88 * (i + 1)) / nv), 0.94, 0.996, 1];
   const pos = [], idx = [];
@@ -128,7 +130,7 @@ function plattenGeometrie(r, dicke, a, t0, t1, { nu = 10, nv = 8, spitz = 0 } = 
 
 const _M = new THREE.Matrix4(), _Z = new THREE.Matrix4(), _Q = new THREE.Quaternion(), _S = V3(1, 1, 1), _X = V3(1, 0, 0);
 /** Ring aus n Platten um die z-Achse. setzen(i => [offen, kipp]) rückt jede Platte nach außen und klappt sie auf. */
-class PlattenRing {
+export class PlattenRing {
   constructor(n, r, dicke, t0, t1, material, { luecke = 0.05, versatz = 0, farben = null, spitz = 0, fein = true } = {}) {
     this.n = n; this.versatz = versatz;
     const a = Math.PI / n - luecke, t = (t0 + t1) / 2;
@@ -154,7 +156,7 @@ class PlattenRing {
   }
 }
 
-const RAUSCH_GLSL = `
+export const RAUSCH_GLSL = `
 float h3(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float n3(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y),
@@ -168,7 +170,7 @@ const _q0 = new THREE.Quaternion(), _welt = V3(), _e = new THREE.Euler();
  * Augapfel mit Iris und Pupille, dazu zwei Lider. schlitz: senkrechte Pupille (Tier), sonst rund (Linse).
  * takt(zeit, { offen, weite, zucken }) bewegt ihn. Das Auge blickt nach +z und folgt der Kamera ein Stück.
  */
-class Auge {
+export class Auge {
   constructor(r, { iris = "#ff8a3a", innen = "#ffe08a", weiss = "#e8e2d0", adern = "#a03020", schlitz = false, linse = false, irisWinkel = 0.62, lid = null, punkt = null, saat = 1, folgen = 0.5, fein = true } = {}) {
     this.g = new THREE.Group();
     this.kugel = new THREE.Group();
@@ -251,32 +253,6 @@ void main() {
   }
 }
 
-/** Große Dreiecke teilen, bis keine Kante länger als max ist (damit sich flache Formen wölben lassen) */
-function unterteilen(geo, max) {
-  const g = geo.index ? geo.toNonIndexed() : geo, P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv;
-  let dreiecke = [];
-  const ecke = (i) => [P.getX(i), P.getY(i), P.getZ(i), N.getX(i), N.getY(i), N.getZ(i), U.getX(i), U.getY(i)];
-  for (let i = 0; i < P.count; i += 3) dreiecke.push([ecke(i), ecke(i + 1), ecke(i + 2)]);
-  const lang = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), halb = (a, b) => a.map((x, i) => (x + b[i]) / 2);
-  for (let runde = 0; runde < 9; runde++) {
-    let geteilt = false;
-    dreiecke = dreiecke.flatMap(([a, b, c]) => {
-      const l = [lang(a, b), lang(b, c), lang(c, a)], m = Math.max(...l);
-      if (m <= max) return [[a, b, c]];
-      geteilt = true;
-      if (m === l[0]) { const h = halb(a, b); return [[a, h, c], [h, b, c]]; }
-      if (m === l[1]) { const h = halb(b, c); return [[a, b, h], [a, h, c]]; }
-      const h = halb(c, a); return [[a, b, h], [h, b, c]];
-    });
-    if (!geteilt) break;
-  }
-  const v = dreiecke.flat(), aus = new THREE.BufferGeometry();
-  aus.setAttribute("position", new THREE.Float32BufferAttribute(v.flatMap((e) => e.slice(0, 3)), 3));
-  aus.setAttribute("normal", new THREE.Float32BufferAttribute(v.flatMap((e) => e.slice(3, 6)), 3));
-  aus.setAttribute("uv", new THREE.Float32BufferAttribute(v.flatMap((e) => e.slice(6, 8)), 2));
-  return aus;
-}
-
 /** Eine flache Form nach hinten wölben: z -= kx·x² + ky·y², Flächen bekommen passende weiche Normalen */
 function woelben(geo, kx, ky) {
   const p = geo.attributes.position, n = geo.attributes.normal;
@@ -289,14 +265,14 @@ function woelben(geo, kx, ky) {
 }
 
 /** Lichtschein als Sprite */
-function schein(farbe, groesse, deckkraft = 0.8) {
+export function schein(farbe, groesse, deckkraft = 0.8) {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: textur(lichtTextur(farbe)), transparent: true, opacity: deckkraft, depthWrite: false, blending: THREE.AdditiveBlending }));
   s.scale.setScalar(groesse);
   return s;
 }
 
 /** Weicher runder Schatten unter schwebenden Gegnern */
-function schattenfleck(r, staerke = 0.4) {
+export function schattenfleck(r, staerke = 0.4) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(r * 2, r * 2).rotateX(-Math.PI / 2),
     new THREE.MeshBasicMaterial({ map: textur(lichtTextur("rgba(0,0,0,1)")), color: "#000000", transparent: true, opacity: staerke, depthWrite: false }));
   m.position.y = 0.04;
@@ -352,7 +328,7 @@ function reaktionen(g) {
   };
 }
 
-function metall(farbe, saum, { rau = 0.42, art = "metall", ...weitere } = {}) {
+export function metall(farbe, saum, { rau = 0.42, art = "metall", ...weitere } = {}) {
   return randlicht(detailAuflegen(new THREE.MeshStandardMaterial({ color: farbe, metalness: 0.35, roughness: rau, side: THREE.DoubleSide }), art), saum, weitere);
 }
 
@@ -506,207 +482,6 @@ void main() {
       a.set(Math.cos(w) * 1.7, Math.sin(w) * 1.7, 0.4 - z()); b.set(Math.cos(w2) * 2.1, Math.sin(w2) * 2.1, 0.7 - z() * 1.4);
     }, 1 + angriff * 5 + treffer * 4);
     fleck.material.opacity = 0.42 - Math.sin(zeit * 1.3) * 0.05;
-  });
-  return g;
-}
-
-// ---------- Obliquus ----------
-
-const LAPIS = "#1c3f92", TUERKIS = "#1a8f98", SAND = "#bf9a66", NACHT = "#1b1638";
-
-/** Vieleck an einer Geraden abschneiden: behält die Seite, auf der a*x + b*y + c > 0 ist. */
-function schneiden(punkte, a, b, c) {
-  const aus = [], f = (p) => a * p.x + b * p.y + c;
-  punkte.forEach((p, i) => {
-    const q = punkte[(i + 1) % punkte.length], fp = f(p), fq = f(q);
-    if (fp > 0) aus.push(p);
-    if (fp * fq < 0) aus.push(p.clone().lerp(q, fp / (fp - fq)));
-  });
-  return aus;
-}
-
-/** Oberfläche des Gesichts: Sandstein der Normtafel mit eingravierten Schriftzeilen, Lapis-Einlagen und Goldlinien */
-function tafelTextur() {
-  const [c, x] = leinwand(512, 512);
-  x.fillStyle = "#d8bd92"; x.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(${hash(i, 5, 63) > 0.5 ? "255,240,210" : "110,76,46"},${hash(i, 3, 61) * 0.14})`; x.fillRect(hash(i, 1, 61) * 512, hash(i, 2, 61) * 512, 3 + hash(i, 4, 61) * 26, 1 + hash(i, 5, 61) * 5); }
-  // Gravierte Zeilen: Regeln, die er verdreht hat
-  x.font = "600 25px 'Exo 2', sans-serif"; x.textAlign = "center"; x.textBaseline = "middle";
-  const zeilen = ["das dass daß das", "ss ß s ss ß s ss ß", "GROSS klein GrOß kLeIn", "seit seid seit seid", "wieder wider wieder", "ck kk tz zz ck kk tz", "Fluss Fluß Flus", "ihnen Ihnen ihnen"];
-  zeilen.forEach((z, i) => { const y = 74 + i * 52; x.fillStyle = "rgba(255,246,220,.55)"; x.fillText(z, 257, y + 1.5); x.fillStyle = "rgba(74,46,28,.62)"; x.fillText(z, 256, y); });
-  // Stirnband aus Lapis mit Gold
-  x.fillStyle = "#1c3f92"; x.fillRect(0, 0, 512, 46); x.fillStyle = "#e0ae44"; x.fillRect(0, 46, 512, 7);
-  // Augenhöhlen: dunkel, schräg, mit Goldrand
-  for (const s of [-1, 1]) {
-    x.save(); x.translate(256 + s * 116, 206); x.rotate(s * -0.36);
-    const v = x.createRadialGradient(0, 0, 30, 0, 0, 104); v.addColorStop(0, "#160c22"); v.addColorStop(0.72, "#2a1838"); v.addColorStop(1, "rgba(42,24,56,0)");
-    x.fillStyle = v; x.beginPath(); x.ellipse(0, 0, 92, 58, 0, 0, 7); x.fill();
-    x.strokeStyle = "#e0ae44"; x.lineWidth = 7; x.beginPath(); x.ellipse(0, 0, 64, 37, 0, 0, 7); x.stroke(); x.restore();
-  }
-  const m = x.createRadialGradient(256, 340, 20, 256, 340, 118); m.addColorStop(0, "#160c22"); m.addColorStop(1, "rgba(22,12,34,0)");
-  x.fillStyle = m; x.beginPath(); x.ellipse(256, 340, 118, 56, 0, 0, 7); x.fill();
-  // Sprünge im Stein
-  x.strokeStyle = "rgba(60,34,30,.7)";
-  for (let i = 0; i < 9; i++) { let px = hash(i, 1, 67) * 512, py = hash(i, 2, 67) * 512, w = hash(i, 3, 67) * 6.3; x.lineWidth = 1 + hash(i, 4, 67) * 2.4; x.beginPath(); x.moveTo(px, py); for (let j = 0; j < 9; j++) { w += (hash(i, j, 68) - 0.5) * 1.4; px += Math.cos(w) * 15; py += Math.sin(w) * 15; x.lineTo(px, py); } x.stroke(); }
-  return textur(c);
-}
-
-/**
- * Obliquus („der Schiefe“): ein Gesicht aus Trümmern der Normtafel, schräg entzweigebrochen. Die Hälften sitzen nie
- * richtig aufeinander, dazwischen glüht das Rauschen. Darunter windet sich ein Leib aus verdrehten Steinscheiben,
- * um den Kopf schweben Tafelsplitter, daneben zwei Hände, die Buchstaben verdrehen.
- */
-function obliquus(k) {
-  const g = new THREE.Group(), koerper = new THREE.Group(), fein = k.qualitaet.details;
-  g.add(koerper);
-  const reaktion = reaktionen(g);
-  const stein = (farbe, art = "stein") => randlicht(detailAuflegen(new THREE.MeshStandardMaterial({ color: farbe, roughness: 0.6 }), art), "#ff7ad8", { staerke: 0.18, breite: 4, glanz: "#ffe8c8", glanzStaerke: 0.25 });
-  const gold = randlicht(new THREE.MeshStandardMaterial({ color: "#d8a038", metalness: 0.4, roughness: 0.32 }), "#ffe0a0", { staerke: 0.5, glanz: "#fff0c0", glanzStaerke: 0.8 });
-  const weiss = stein("#ffffff"), sand = stein(SAND), lapis = stein(LAPIS);
-
-  // Leib: abgerundete, vierpassförmige Scheiben, jede gegen die vorige verdreht
-  const N = 13, umriss = [];
-  for (let i = 0; i < 48; i++) { const w = (i / 48) * Math.PI * 2, r = 0.86 + 0.14 * Math.cos(w * 4); umriss.push(new THREE.Vector2(Math.cos(w) * r, Math.sin(w) * r)); }
-  const scheibe = new THREE.ExtrudeGeometry(new THREE.Shape(umriss), { depth: 0.3, bevelEnabled: true, bevelSize: 0.09, bevelThickness: 0.09, bevelSegments: fein ? 4 : 2 }).rotateX(-Math.PI / 2).translate(0, -0.15, 0);
-  const leib = new THREE.InstancedMesh(scheibe, weiss, N), kragen = new THREE.InstancedMesh(new THREE.TorusGeometry(0.8, 0.075, 8, 32).rotateX(Math.PI / 2), gold, N);
-  const farbe = new THREE.Color();
-  for (let i = 0; i < N; i++) leib.setColorAt(i, farbe.set([SAND, LAPIS, SAND, NACHT, TUERKIS][i % 5]));
-  for (const m of [leib, kragen]) { m.castShadow = true; m.frustumCulled = false; koerper.add(m); }
-  const wirbel = new Schlauch(22, 7, new THREE.MeshBasicMaterial({ color: "#ff5ac8", toneMapped: false }), { schatten: false });
-  koerper.add(wirbel.mesh);
-
-  // Maske: Schildform, entlang einer schrägen Linie geteilt, nach hinten gewölbt
-  const kopf = new THREE.Group();
-  koerper.add(kopf);
-  const schild = [];
-  for (let i = 0; i < 60; i++) {
-    const w = (i / 60) * Math.PI * 2, c = Math.cos(w), s = Math.sin(w);
-    schild.push(new THREE.Vector2(Math.sign(c) * Math.abs(c) ** 0.72 * 1.28 * (s < 0 ? 1 - 0.42 * (-s) ** 1.6 : 1), Math.sign(s) * Math.abs(s) ** 0.8 * (s < 0 ? 1.62 : 1.25)));
-  }
-  const bild = tafelTextur();
-  bild.wrapS = bild.wrapT = THREE.ClampToEdgeWrapping;
-  const maskenMat = randlicht(detailAuflegen(new THREE.MeshStandardMaterial({ map: bild, roughness: 0.55 }), "stein"), "#ff8ad8", { staerke: 0.25, breite: 4, glanz: "#fff0d8", glanzStaerke: 0.25 });
-  const halbe = (vorz) => {
-    const p = schneiden(schild, vorz * 0.75, vorz * 0.9, -vorz * 0.12 - 0.05);
-    const form = new THREE.Shape(p);
-    const loch = (cx, cy, rx, ry, dreh) => { const l = new THREE.Path(); l.absellipse(cx, cy, rx, ry, 0, Math.PI * 2, true, dreh); form.holes.push(l); };
-    if (vorz > 0) loch(0.61, 0.14, 0.3, 0.155, 0.36);
-    else {
-      loch(-0.61, 0.14, 0.3, 0.155, -0.36);
-      // Mund: ein gezackter Bruch
-      const zacken = [[-0.5, -0.5], [-0.34, -0.66], [-0.2, -0.56], [-0.04, -0.72], [0.12, -0.57], [0.26, -0.68], [0.42, -0.52], [0.3, -0.84], [0.14, -0.76], [-0.02, -0.94], [-0.2, -0.77], [-0.36, -0.86]];
-      form.holes.push(new THREE.Path(zacken.map(([x, y]) => new THREE.Vector2(x, y))));
-    }
-    const geo = new THREE.ExtrudeGeometry(form, { depth: 0.2, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.06, bevelSegments: 3, curveSegments: 14 });
-    const fertig = unterteilen(geo, fein ? 0.2 : 0.4), q = fertig.attributes.position, uv = fertig.attributes.uv;
-    for (let i = 0; i < q.count; i++) uv.setXY(i, q.getX(i) / 2.7 + 0.5, (q.getY(i) + 1.65) / 3);
-    woelben(fertig, 0.32, 0.12);
-    const m = new THREE.Mesh(fertig, maskenMat);
-    m.castShadow = true; m.userData.einzeln = true;
-    const h = new THREE.Group(); h.add(m); kopf.add(h);
-    return h;
-  };
-  const oben = halbe(1), unten = halbe(-1);
-  const augen = [[oben, 0.61, 2], [unten, -0.61, 5]].map(([h, x, saat]) => {
-    const a = new Auge(0.3, { iris: "#ff38b8", innen: "#fff0a0", weiss: "#3a1030", adern: "#ff5ac8", schlitz: true, irisWinkel: 0.85, saat, fein });
-    a.g.position.set(x, 0.14, -0.2);
-    h.add(a.g);
-    return a;
-  });
-  // Glut hinter der Maske, sichtbar im Spalt und im Mund
-  const glutU = { zeit: { value: 0 }, wut: { value: 0 } };
-  const glut = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), new THREE.ShaderMaterial({
-    uniforms: glutU,
-    vertexShader: "varying vec3 vP; void main() { vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-    fragmentShader: `${RAUSCH_GLSL}
-uniform float zeit, wut; varying vec3 vP;
-void main() { float n = fbm3(vP * 4.0 + vec3(0.0, -zeit * 0.9, zeit * 0.3)); float k = step(0.8, h3(floor(vP * 26.0) + floor(zeit * 14.0)));
-  vec3 f = mix(vec3(0.5, 0.02, 0.35), vec3(1.0, 0.35, 0.8), smoothstep(0.3, 0.6, n)); f = mix(f, vec3(1.0, 0.92, 0.7), smoothstep(0.58, 0.78, n + wut * 0.25)); gl_FragColor = vec4(f + k * 0.4, 1.0);
-  #include <colorspace_fragment>
-}` }));
-  glut.scale.set(1.0, 1.12, 0.35); glut.position.set(0, -0.12, -0.42);
-  kopf.add(glut);
-  kopf.scale.setScalar(1.12);
-
-  // Tafelsplitter: Bruchstücke der Normtafel schweben im Halbkreis um den Kopf, jedes mit einem verdrehten Buchstaben
-  const krone = ["ß", "A", "ä", "G", "?", "s", "Z", "k", "ü"].map((z, i) => {
-    const h = new THREE.Group(), w = (i - 4) * 0.36, ecken = [];
-    for (let e = 0; e < 6; e++) { const a = (e / 6) * Math.PI * 2 + hash(i, e, 71) * 0.6, r = 0.3 + hash(i, e, 72) * 0.2; ecken.push(new THREE.Vector2(Math.cos(a) * r, Math.sin(a) * r * 1.35)); }
-    const m = new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape(ecken), { depth: 0.12, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 2 }), i % 3 === 1 ? lapis : sand);
-    m.castShadow = true; m.userData.einzeln = true;
-    const [c, x] = leinwand(96, 96);
-    x.font = "bold 66px 'Exo 2', sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#ffcf6a"; x.fillText(z, 48, 52);
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.52), new THREE.MeshBasicMaterial({ map: textur(c), transparent: true, depthWrite: false, toneMapped: false }));
-    s.position.z = 0.175; h.add(m, s); kopf.add(h);
-    return { h, w, i };
-  });
-
-  // Hände: Handteller und vier Finger aus zwei Gliedern, dazu ein goldener Reif
-  const glied = new THREE.CapsuleGeometry(0.1, 0.32, 4, 10).translate(0, 0.2, 0), haende = [];
-  const teller = new THREE.SphereGeometry(0.36, 20, 14).scale(1, 0.95, 0.5);
-  for (const s of [-1, 1]) {
-    const h = new THREE.Group(), farbeH = sand, finger = [];
-    const t = new THREE.Mesh(teller, farbeH); t.castShadow = true; h.add(t);
-    const reif = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.07, 8, 24).rotateX(Math.PI / 2), gold); reif.position.y = -0.42; h.add(reif);
-    for (let i = 0; i < 4; i++) {
-      const a = new THREE.Group(), b = new THREE.Group(), daumen = i === 3;
-      a.position.set(daumen ? -s * 0.3 : (i - 1) * 0.22, daumen ? 0.02 : 0.28, 0); a.rotation.z = daumen ? s * 0.95 : -(i - 1) * 0.16;
-      b.position.y = 0.45;
-      const ma = new THREE.Mesh(glied, farbeH), mb = new THREE.Mesh(glied, gold);
-      ma.castShadow = mb.castShadow = true; ma.userData.einzeln = mb.userData.einzeln = true; mb.scale.setScalar(0.85);
-      a.add(ma, b); b.add(mb); h.add(a); finger.push([a, b, i]);
-    }
-    const wirb = schein(s < 0 ? "rgba(110,170,255,1)" : "rgba(255,120,200,1)", 1.3, 0.35); wirb.position.set(0, 0.75, 0.35); h.add(wirb);
-    h.scale.setScalar(1.15); koerper.add(h); haende.push({ h, s, finger });
-  }
-  const kreisen = woerterKreisen(koerper, ["ß", "ss", "Aa", "ck", "tz", "dass"], (w, i) => {
-    const [c, x] = leinwand(192, 96);
-    x.font = "bold 70px 'Exo 2', sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.lineWidth = 10; x.strokeStyle = "#2a1420"; x.strokeText(w, 96, 50);
-    x.fillStyle = ["#ffd870", "#ff9ad8", "#9ad0ff", "#a8f0b0", "#ffb08a", "#e0c0ff"][i]; x.fillText(w, 96, 50);
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: textur(c), transparent: true, depthWrite: false }));
-    sp.scale.set(1.7, 0.85, 1);
-    return sp;
-  }, { radius: 3.5, tempo: 0.42, hoehe: 1.1, hoch: 3 });
-  const glanz = schein("rgba(255,90,200,1)", 5, 0.45); glanz.position.set(0, 4.1, -0.8); koerper.add(glanz);
-  const licht = new THREE.PointLight("#ff7ad0", 14, 12, 2); licht.position.set(0, 3, 1.8); koerper.add(licht);
-  const fleck = schattenfleck(2.1, 0.45); g.add(fleck);
-  const p = V3(), q = new THREE.Quaternion(), s1 = V3(), mm = new THREE.Matrix4(), auf = V3(0, 1, 0), dreh = new THREE.Quaternion();
-
-  k.animationen.push((zeit, dt = 0.016) => {
-    const { treffer, angriff } = reaktion();
-    glutU.zeit.value = zeit % 600; glutU.wut.value = Math.max(angriff, treffer);
-    const mitte = (t, z) => z.set(Math.sin(zeit * 0.9 - t * 4.2) * (0.42 * Math.sin(t * Math.PI) + 0.1), 0.25 + t * 2.75 + angriff * t * 0.4, Math.cos(zeit * 0.7 - t * 3.6) * 0.34 * Math.sin(t * Math.PI) - treffer * t * 0.7 + angriff * t * 0.8);
-    wirbel.formen(mitte, (t) => 0.1 + 0.2 * Math.sin(t * Math.PI));
-    for (let i = 0; i < N; i++) {
-      const t = i / (N - 1);
-      mitte(t, p); mitte(Math.min(1, t + 0.04), _p0); mitte(Math.max(0, t - 0.04), _p1);
-      q.setFromUnitVectors(auf, _p0.sub(_p1).normalize()).multiply(dreh.setFromAxisAngle(auf, i * 0.42 + Math.sin(zeit * 0.8 + i * 0.35) * 0.7 + zeit * 0.12 + treffer * Math.sin(i * 2 + zeit * 30) * 0.3));
-      const r = 0.26 + 0.74 * Math.sin((0.12 + t * 0.72) * Math.PI) ** 1.2;
-      leib.setMatrixAt(i, mm.compose(p, q, s1.set(r, 0.56, r)));
-      p.y += 0.115; kragen.setMatrixAt(i, mm.compose(p, q, s1.set(r * 1.02, 0.7, r * 1.02)));
-    }
-    leib.instanceMatrix.needsUpdate = kragen.instanceMatrix.needsUpdate = true;
-    mitte(1, p);
-    kopf.position.set(p.x, p.y + 1.55, p.z + 0.35);
-    kopf.rotation.set(Math.sin(zeit * 0.8) * 0.07 + angriff * 0.22 - treffer * 0.35, Math.sin(zeit * 0.5) * 0.22, 0.1 + Math.sin(zeit * 0.62) * 0.09 + treffer * Math.sin(zeit * 40) * 0.1);
-    // Die Hälften verschieben sich entlang des Bruchs und rasten ab und zu ruckartig um
-    const ruck = weich((Math.sin(zeit * 0.55) - 0.55) * 6) * 0.2, spalt = 0.06 + 0.04 * Math.sin(zeit * 1.7) + angriff * 0.26 + treffer * 0.34;
-    oben.position.set(0.64 * spalt + (0.09 + ruck) * 0.77, 0.77 * spalt - (0.09 + ruck) * 0.64, 0.05); oben.rotation.z = -0.07 - ruck * 0.35 - treffer * 0.25;
-    unten.position.set(-0.64 * spalt - ruck * 0.5, -0.77 * spalt + ruck * 0.42, 0); unten.rotation.z = 0.03 + Math.sin(zeit * 0.9) * 0.02 + treffer * 0.18;
-    augen.forEach((a) => a.takt(zeit, dt, { weite: 0.3 + 0.1 * Math.sin(zeit) - angriff * 0.1, glut: 1.25 + angriff }));
-    krone.forEach(({ h, w, i }) => {
-      const a = w * (1 + angriff * 0.12) + Math.sin(zeit * 0.35) * 0.12, weit = 1.95 + Math.sin(zeit * 1.3 + i * 1.9) * 0.1 + angriff * 0.6 + treffer * 0.8;
-      h.position.set(Math.sin(a) * weit * 0.95, 0.1 + Math.cos(a) * weit, -0.45);
-      h.rotation.set(Math.sin(zeit * 0.9 + i) * 0.25, Math.sin(zeit * 0.7 + i * 2.1) * 0.45, -a * 0.7 + Math.sin(zeit * 0.6 + i * 1.3) * 0.35 + treffer * 2);
-    });
-    for (const { h, s, finger } of haende) {
-      h.position.set(s * (2.0 + Math.sin(zeit * 0.8 + s) * 0.15 - angriff * 0.45), 2.35 + Math.sin(zeit * 1.1 + s * 1.4) * 0.3 + angriff * 1.0, 0.75 + Math.cos(zeit * 0.9 + s) * 0.2 + angriff * 0.9);
-      h.rotation.set(0.25 + Math.sin(zeit * 0.9 + s) * 0.18 + angriff * 0.5, -s * 0.35, -s * (0.35 + Math.sin(zeit * 0.7) * 0.2) + s * Math.sin(zeit * 1.9) * 0.12);
-      for (const [a, b, i] of finger) { const kr = 0.25 + 0.3 * (0.5 + 0.5 * Math.sin(zeit * 1.8 - i * 0.8 + s)) - angriff * 0.3; a.rotation.x = kr * 0.8; b.rotation.x = kr * 1.5; }
-    }
-    kreisen(zeit);
-    glanz.material.opacity = 0.26 + 0.1 * Math.sin(zeit * 2) + angriff * 0.4;
-    licht.intensity = 12 + angriff * 24 + Math.sin(zeit * 7) * 1.5;
   });
   return g;
 }
@@ -1009,7 +784,7 @@ function instanz(k) {
   });
 }
 
-const BAUER = { rauschkern, obliquus, malformis, median, instanz };
+const BAUER = { rauschkern, malformis, median, instanz };
 
 /**
  * Baut einen Gegner. k: { animationen, qualitaet, farbe?, id?, woerter?, schild?(text, farbe, …) → Sprite, schlag? }

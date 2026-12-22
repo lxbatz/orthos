@@ -5,6 +5,8 @@
 // Bei einem Treffer fliegen Comic-Wörter heraus (kurze deutsche Ausrufe zum Lesen, kein Blut).
 // Besiegte Gegner lassen manchmal ein Herz oder ein Hilfsmittel fallen. Wer alle Herzen verliert,
 // wacht auf der Station (oder am Landeplatz der Karte) wieder auf und verliert nichts.
+// Die Gegner greifen mit Ansage an: Sie bemerken dich (❗), kommen näher, holen aus und springen zu. Wer ausweicht, bleibt heil.
+// Ihre Modelle und Bewegungen stehen in kleingegner.js.
 // Gegner und Angriffe ruhen, solange ein Fenster offen ist oder eine Zwischensequenz läuft.
 
 import * as THREE from "../../vendor/three.module.min.js";
@@ -13,19 +15,20 @@ import { zustand, herzenJetzt, herzenMax, herzenSetzen, vorratAendern, speichern
 import { HILFSMITTEL, BEUTE } from "../inhalte/hilfsmittel.js";
 import { el, zeigen, knopf, fokus, istOffen, schliessen, toast } from "../ui/fenster.js";
 import { ton } from "../ton.js";
+import { kleingegnerBauen } from "./kleingegner.js";
 
 // ---------- Gegnerarten ----------
 
 const ALLE_ENDE = ["Ich gebe auf!", "Tschüss!", "Ich komme wieder!", "Das war zu viel!", "Gute Nacht!"];
 
 export const ARTEN = {
-  stoersonde: { name: "Störsonde", lp: 2, tempo: 3.2, blick: 7.5, groesse: 1.45, fliegt: true,
+  stoersonde: { name: "Störsonde", lp: 2, tempo: 3.2, blick: 7.5, groesse: 1.15, fliegt: true, staub: null,
     worte: ["Krrrz!", "Bzzzt!", "Störung!", "Signal weg!", "Mein Sensor!"], ende: ["Akku leer …", "Ich schalte mich ab."] },
-  kommafresser: { name: "Kommafresser", lp: 3, tempo: 3.0, blick: 6.5, groesse: 1.6,
+  kommafresser: { name: "Kommafresser", lp: 3, tempo: 3.0, blick: 6.5, groesse: 1.2, staub: "#b0a498",
     worte: ["Mampf!", "Gib mir Kommas!", "Au!", "Meine Beine!", "Knirsch!"], ende: ["Ich suche woanders Kommas.", "Mir ist schlecht."] },
-  kippquader: { name: "Kippquader", lp: 3, tempo: 2.8, blick: 6.5, groesse: 1.5, huepfen: true,
+  kippquader: { name: "Kippquader", lp: 3, tempo: 2.8, blick: 6.5, groesse: 1.15, staub: "#e8c8a8",
     worte: ["Schief!", "Kipp!", "Bonk!", "Nicht gerade!", "Krrk!"], ende: ["Neunzig Grad … endlich.", "Ich steh wieder gerade."] },
-  wucherling: { name: "Wucherling", lp: 3, tempo: 2.9, blick: 6.5, groesse: 1.5, huepfen: true,
+  wucherling: { name: "Wucherling", lp: 3, tempo: 2.9, blick: 6.5, groesse: 1.25, staub: "#a8b850",
     worte: ["Blubb!", "Wegen dem!", "Glibber!", "Er frägt!", "Quietsch!"], ende: ["Ich schrumpfe …", "Plopp."] },
 };
 
@@ -42,6 +45,11 @@ const WIEDERKOMMEN = 35;      // Sekunden, bis ein besiegter Gegner neu erschein
 const ABSTAND_SPIELER = 9;    // so weit weg erscheinen neue Gegner
 const UNVERWUNDBAR = 1.5;     // Sekunden nach einem Treffer
 
+// Ablauf eines Angriffs in Sekunden: ausholen, springen, verschnaufen
+const SPRUNG_AB = 2.3, AUSHOLEN = 0.42, SPRINGEN = 0.36, VERSCHNAUFEN = 0.75, SPRUNG_TEMPO = 7.2;
+const STERBEN = 0.95;         // so lange dauert das Ende eines besiegten Gegners
+const SICHTWEITE = 34;        // weiter weg werden Gegner nicht mehr bewegt
+
 /** Angriffe der Klassen: Reichweite, Wartezeit, Art */
 const ANGRIFFE = {
   wissenschaft: { art: "skalpell", reichweite: 2.6, warten: 0.42, ton: "skalpell" },
@@ -49,89 +57,6 @@ const ANGRIFFE = {
   taktik: { art: "laser", reichweite: 17, warten: 0.5, ton: "laser" },
   kommunikation: { art: "welle", reichweite: 3.8, warten: 0.85, ton: "welle" },
 };
-
-// ---------- Modelle ----------
-
-const mat = new Map();
-function M(farbe, { glanz = false, leucht = null } = {}) {
-  const k = `${farbe}|${glanz}|${leucht}`;
-  if (!mat.has(k)) mat.set(k, new THREE.MeshStandardMaterial({ color: farbe, roughness: glanz ? 0.35 : 0.8, flatShading: true, emissive: leucht ?? "#000000", emissiveIntensity: leucht ? 1.2 : 0 }));
-  return mat.get(k);
-}
-const KUGEL = new THREE.SphereGeometry(1, 12, 8);
-const KEGEL = new THREE.ConeGeometry(1, 1, 8);
-const ZYL = new THREE.CylinderGeometry(1, 1, 1, 8);
-function teil(gruppe, geo, farbe, pos, skala, rot = [0, 0, 0], opt) {
-  const m = new THREE.Mesh(geo, M(farbe, opt));
-  m.position.set(...pos);
-  m.scale.set(...skala);
-  m.rotation.set(...rot);
-  m.castShadow = true;
-  gruppe.add(m);
-  return m;
-}
-function augen(g, y, z, abstand, groesse = 0.04, farbe = "#1a1018") {
-  for (const s of [-1, 1]) teil(g, KUGEL, farbe, [s * abstand, y, z], [groesse, groesse, groesse], [0, 0, 0], { glanz: true });
-}
-
-/** Baut das Modell einer Gegnerart. Liefert { gruppe, koerper, beine: [...] } */
-function modellBauen(art) {
-  const g = new THREE.Group();
-  const k = new THREE.Group();
-  g.add(k);
-  const beine = [];
-  switch (art) {
-    case "stoersonde": {
-      // Schwebende Sonde: Kugel mit Ring, rotes Auge, Antenne und zwei Stabilisatoren
-      teil(k, KUGEL, "#8a909e", [0, 0, 0], [0.24, 0.22, 0.24], [0, 0, 0], { glanz: true });
-      teil(k, ZYL, "#2a2c34", [0, 0, 0], [0.32, 0.04, 0.32], [0, 0, 0], { glanz: true });
-      teil(k, KUGEL, "#ff3030", [0, 0.02, 0.2], [0.08, 0.08, 0.05], [0, 0, 0], { leucht: "#ff2020" });
-      teil(k, ZYL, "#8a8e9a", [0.06, 0.3, 0], [0.012, 0.22, 0.012], [0, 0, -0.2], { glanz: true });
-      teil(k, KUGEL, "#ff6a5a", [0.1, 0.42, 0], [0.03, 0.03, 0.03], [0, 0, 0], { leucht: "#ff4030" });
-      for (const s of [-1, 1]) beine.push(teil(k, KUGEL, "#6a6e7a", [s * 0.36, 0, -0.04], [0.14, 0.02, 0.08], [0, 0, 0], { glanz: true }));
-      teil(k, KEGEL, "#ff6a5a", [0, -0.27, 0], [0.06, 0.1, 0.06], [Math.PI, 0, 0], { leucht: "#ff3020" });
-      break;
-    }
-    case "kommafresser": {
-      // Krabbelndes Gesteinswesen in Kommaform: runder Kopf, gebogener Schwanz, leuchtende Kristallflecken
-      teil(k, KUGEL, "#8a7e92", [0, 0.3, 0.08], [0.26, 0.22, 0.26]);
-      teil(k, KUGEL, "#7a6e84", [0, 0.26, -0.22], [0.16, 0.14, 0.16]);
-      teil(k, KEGEL, "#6a6074", [0.04, 0.2, -0.42], [0.1, 0.32, 0.1], [-1.9, 0, 0.35]);
-      for (const [x, y, z] of [[0.12, 0.48, 0], [-0.1, 0.46, -0.08], [0.02, 0.4, -0.3]]) teil(k, KEGEL, "#ffb347", [x, y, z], [0.035, 0.12, 0.035], [0.3, 0, x], { leucht: "#ff9a20" });
-      teil(k, KUGEL, "#1a1018", [0, 0.24, 0.31], [0.12, 0.05, 0.04]);              // Maul
-      for (const s of [-1, 1]) teil(k, KEGEL, "#e8e0d0", [s * 0.05, 0.27, 0.33], [0.015, 0.04, 0.015], [Math.PI, 0, 0]);
-      augen(k, 0.38, 0.28, 0.08, 0.035, "#ffd040");
-      for (let i = 0; i < 3; i++) for (const s of [-1, 1]) beine.push(teil(k, ZYL, "#3a3442", [s * 0.27, 0.12, 0.16 - i * 0.16], [0.02, 0.3, 0.02], [0, 0, s * 0.9]));
-      break;
-    }
-    case "kippquader": {
-      // Verkippter Steinwürfel mit bemalten Seiten, einem flackernden Auge und zwei kurzen Füßen
-      const w = new THREE.Group();
-      w.rotation.set(0.32, 0.4, 0.28);
-      w.position.y = 0.42;
-      k.add(w);
-      teil(w, new THREE.BoxGeometry(1, 1, 1), "#c8402e", [0, 0, 0], [0.5, 0.5, 0.5]);
-      teil(w, new THREE.BoxGeometry(1, 1, 1), "#f2c14e", [0, 0.26, 0], [0.52, 0.04, 0.52]);
-      teil(w, new THREE.BoxGeometry(1, 1, 1), "#1f4e9a", [0, -0.12, 0], [0.52, 0.08, 0.52]);
-      teil(w, new THREE.BoxGeometry(1, 1, 1), "#ff3a6a", [0, 0.05, 0.26], [0.22, 0.08, 0.02], [0, 0, 0], { leucht: "#ff2050" });
-      for (const s of [-1, 1]) beine.push(teil(k, new THREE.BoxGeometry(1, 1, 1), "#3a3442", [s * 0.14, 0.1, 0], [0.12, 0.2, 0.16]));
-      break;
-    }
-    case "wucherling": {
-      // Hüpfende Knolle aus krankem Gewebe: grünlich, violette Flecken, ein großes gelbes Auge
-      teil(k, KUGEL, "#8a9a34", [0, 0.3, 0], [0.32, 0.27, 0.3]);
-      for (const [x, y, z, r] of [[0.18, 0.42, -0.1, 0.1], [-0.2, 0.36, -0.06, 0.12], [0.05, 0.52, -0.16, 0.09]]) teil(k, KUGEL, "#6a3a8a", [x, y, z], [r, r, r]);
-      for (const [x, y, z] of [[0.24, 0.24, 0.12], [-0.22, 0.2, 0.16], [0.1, 0.5, 0.08]]) teil(k, KUGEL, "#e8f070", [x, y, z], [0.03, 0.03, 0.03], [0, 0, 0], { leucht: "#d8e040" });
-      teil(k, KUGEL, "#f2f0a0", [0, 0.4, 0.22], [0.11, 0.11, 0.08], [0, 0, 0], { glanz: true });
-      teil(k, KUGEL, "#1a1018", [0, 0.4, 0.29], [0.05, 0.06, 0.03]);
-      teil(k, KUGEL, "#2a1a10", [0, 0.2, 0.27], [0.1, 0.04, 0.03]);
-      for (const s of [-1, 1]) beine.push(teil(k, KUGEL, "#7a8a2e", [s * 0.18, 0.06, 0.04], [0.1, 0.06, 0.12]));
-      break;
-    }
-  }
-  k.scale.setScalar(ARTEN[art]?.groesse ?? 1);
-  return { gruppe: g, koerper: k, beine };
-}
 
 // ---------- Schrift-Sprites (Comic-Wörter, Beute) ----------
 
@@ -256,13 +181,14 @@ export class Action {
     if (!platz) return;
     const id = d.arten[Math.floor(Math.random() * d.arten.length)];
     const art = ARTEN[id];
-    const m = modellBauen(id);
+    const m = kleingegnerBauen(id, karte.id, Boolean(this.spiel.q?.details));
     const y = karte.bau.boden?.(platz.x, platz.z) ?? 0;
     m.gruppe.position.set(platz.x, y, platz.z);
     m.gruppe.rotation.y = Math.random() * Math.PI * 2;
     m.gruppe.scale.setScalar(0.01);
     karte.szene.add(m.gruppe);
-    d.gegner.push({ art: id, def: art, ...m, lp: art.lp, ziel: null, ruhe: Math.random() * 2, betaeubt: 0, blitz: 0, erscheinen: 0, phase: Math.random() * 10, rueckstoss: new THREE.Vector3() });
+    d.gegner.push({ art: id, def: art, modell: m, gruppe: m.gruppe, lp: art.lp, ziel: null, ruhe: Math.random() * 2, betaeubt: 0, blitz: 0, erscheinen: 0, phase: Math.random() * 10,
+      rueckstoss: new THREE.Vector3(), modus: null, seit: 0, richtung: new THREE.Vector3(), tempo: 0, wut: 0, treffer: 0, bemerkt: 0 });
   }
 
   /** Gegner gibt es erst, wenn man einen Crewausweis hat (vorher erklärt Kommandantin Vega das Spiel). */
@@ -301,24 +227,26 @@ export class Action {
 
     let nahe = false;
     for (const g of [...d.gegner]) {
-      // Erscheinen (wachsen) und Sterben (schrumpfen)
+      const gp = g.gruppe.position, m = g.modell;
+      const dx = p.x - gp.x, dz = p.z - gp.z, abstand = Math.hypot(dx, dz);
+      g.phase += dt;
+      g.blitz = Math.max(0, g.blitz - dt);
+      if (g.weiss !== g.blitz > 0) m.weiss(g.weiss = g.blitz > 0);
+      g.treffer = Math.max(0, g.treffer - dt / 0.5);
+      // Besiegt: Jede Art hat ihr eigenes Ende (abstürzen, umkippen, zerfallen, platzen)
       if (g.stirbt != null) {
         g.stirbt -= dt;
-        const k = Math.max(0, g.stirbt / 0.4);
-        g.gruppe.scale.setScalar(k);
-        g.gruppe.rotation.y += dt * 14;
-        if (g.stirbt <= 0) { g.gruppe.removeFromParent(); d.gegner.splice(d.gegner.indexOf(g), 1); }
+        this.bewegen(g, karte, dt, abstand, { tot: Math.min(1, 1 - g.stirbt / STERBEN) });
+        if (g.stirbt <= 0) { m.freigeben(); d.gegner.splice(d.gegner.indexOf(g), 1); }
         continue;
       }
-      g.erscheinen = Math.min(1, g.erscheinen + dt * 1.5);
-      const groesse = g.erscheinen * (g.blitz > 0 ? 1.15 : 1);
-      g.gruppe.scale.setScalar(groesse);
-      g.blitz = Math.max(0, g.blitz - dt);
-      const gp = g.gruppe.position;
-      const dx = p.x - gp.x, dz = p.z - gp.z, abstand = Math.hypot(dx, dz);
+      if (g.erscheinen < 1) {
+        g.erscheinen = Math.min(1, g.erscheinen + dt * 1.6);
+        const e = g.erscheinen - 1;
+        g.gruppe.scale.setScalar(g.def.groesse * Math.max(0.01, 1 + 2.7 * e * e * e + 1.7 * e * e)); // schwingt kurz über
+      }
       if (abstand < 10) nahe = true;
-      g.phase += dt;
-      if (!aktiv) continue;
+      if (!aktiv) { g.tempo = 0; this.bewegen(g, karte, dt, abstand); continue; }
 
       // Rückstoß nach einem Treffer
       if (g.rueckstoss.lengthSq() > 0.001) {
@@ -327,51 +255,66 @@ export class Action {
         g.rueckstoss.multiplyScalar(Math.max(0, 1 - dt * 8));
       }
       g.betaeubt = Math.max(0, g.betaeubt - dt);
-      let tempo = 0, richtung = null;
-      if (g.betaeubt <= 0) {
-        if (abstand < g.def.blick && aktiv && !zustand.kampfTipp) { this.kampfErklaeren(g); return; }
-        if (abstand < g.def.blick && this.unverwundbar <= 0) {
-          richtung = new THREE.Vector3(dx, 0, dz).normalize();
-          tempo = g.def.tempo;
-        } else {
-          // Herumstreifen
-          g.ruhe -= dt;
-          if (!g.ziel || g.ruhe < 0) {
-            g.ruhe = 1.5 + Math.random() * 3;
-            g.ziel = Math.random() < 0.4 ? null : new THREE.Vector3(gp.x + (Math.random() - 0.5) * 8, 0, gp.z + (Math.random() - 0.5) * 8);
-          }
-          if (g.ziel) {
-            richtung = new THREE.Vector3(g.ziel.x - gp.x, 0, g.ziel.z - gp.z);
-            if (richtung.length() < 0.4) g.ziel = null;
-            else { richtung.normalize(); tempo = g.def.tempo * 0.4; }
-          }
+      g.bemerkt = Math.max(0, g.bemerkt - dt);
+      let tempo = 0, richtung = null, drehen = 8;
+      const jagt = abstand < g.def.blick && this.unverwundbar <= 0;
+      g.seit += dt;
+      if (g.betaeubt > 0) g.modus = null;
+      else if (g.modus === "ausholen") {
+        richtung = new THREE.Vector3(dx, 0, dz).normalize(); drehen = 6;
+        if (g.seit >= AUSHOLEN) { g.modus = "sprung"; g.seit = 0; g.richtung.copy(richtung); ton("sprung"); }
+      } else if (g.modus === "sprung") {
+        richtung = g.richtung; tempo = SPRUNG_TEMPO; drehen = 0;
+        if (g.seit >= SPRINGEN) { g.modus = "verschnaufen"; g.seit = 0; tempo = 0; }
+      } else if (g.modus === "verschnaufen") {
+        if (g.seit >= VERSCHNAUFEN) g.modus = null;
+      } else if (abstand < g.def.blick && !zustand.kampfTipp) { this.kampfErklaeren(g); return; }
+      else if (jagt) {
+        richtung = new THREE.Vector3(dx, 0, dz).normalize();
+        tempo = g.def.tempo;
+        if (g.bemerkt <= 0) this.wortZeigen("❗", new THREE.Vector3(gp.x, gp.y + 1.25, gp.z), { symbol: true });
+        g.bemerkt = 5;
+        if (abstand < SPRUNG_AB && g.erscheinen >= 1) { g.modus = "ausholen"; g.seit = 0; tempo = 0; }
+      } else {
+        // Herumstreifen
+        g.ruhe -= dt;
+        if (!g.ziel || g.ruhe < 0) {
+          g.ruhe = 1.5 + Math.random() * 3;
+          g.ziel = Math.random() < 0.4 ? null : new THREE.Vector3(gp.x + (Math.random() - 0.5) * 8, 0, gp.z + (Math.random() - 0.5) * 8);
+        }
+        if (g.ziel) {
+          richtung = new THREE.Vector3(g.ziel.x - gp.x, 0, g.ziel.z - gp.z);
+          if (richtung.length() < 0.4) { g.ziel = null; richtung = null; }
+          else { richtung.normalize(); tempo = g.def.tempo * 0.4; drehen = 4; }
         }
       }
-      if (richtung && tempo) {
-        const schritt = tempo * dt;
-        const nx = gp.x + richtung.x * schritt, nz = gp.z + richtung.z * schritt;
-        if (!this.spiel.blockiertFuerTier(nx, nz)) gp.set(nx, gp.y, nz);
-        else if (!this.spiel.blockiertFuerTier(nx, gp.z)) gp.x = nx;
-        else if (!this.spiel.blockiertFuerTier(gp.x, nz)) gp.z = nz;
-        else g.ziel = null;
+      g.wut += ((jagt || g.modus ? 1 : 0) - g.wut) * Math.min(1, dt * 5);
+      g.tempo = g.modus === "sprung" ? 0 : tempo;
+      if (richtung) {
+        // Abstand zu anderen Gegnern halten, damit sie nicht ineinander stecken
+        const weg = g.modus === "sprung" || !tempo ? null : this.ausweichen(d.gegner, g);
+        const schritt = tempo * dt * (g.modus === "sprung" ? 1 : m.schub?.() ?? 1);
+        const nx = gp.x + richtung.x * schritt + (weg ? weg.x * dt : 0), nz = gp.z + richtung.z * schritt + (weg ? weg.z * dt : 0);
+        if (tempo) {
+          if (!this.spiel.blockiertFuerTier(nx, nz)) gp.set(nx, gp.y, nz);
+          else if (!this.spiel.blockiertFuerTier(nx, gp.z)) gp.x = nx;
+          else if (!this.spiel.blockiertFuerTier(gp.x, nz)) gp.z = nz;
+          else g.ziel = null;
+        }
         const ziel = Math.atan2(richtung.x, richtung.z);
-        g.gruppe.rotation.y += (((ziel - g.gruppe.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * Math.min(1, dt * 8);
+        g.gruppe.rotation.y += (((ziel - g.gruppe.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * Math.min(1, dt * drehen);
       }
-      // Bodenhöhe, Hüpfen, Fliegen, Beine
+      // Bodenhöhe: Fliegende schweben, beim Angriff stoßen sie herab
       const boden = karte.bau.boden?.(gp.x, gp.z) ?? 0;
-      const laeuft = tempo > 0;
-      let y = boden;
-      if (g.def.fliegt) y += 1.1 + Math.sin(g.phase * 2.2) * 0.25;
-      else if (g.def.huepfen && laeuft) y += Math.abs(Math.sin(g.phase * 9)) * 0.25;
+      const y = boden + (g.def.fliegt ? 1.1 + Math.sin(g.phase * 2.2) * 0.15 - (g.modus === "sprung" ? 0.55 : 0) + (g.modus === "ausholen" ? 0.25 : 0) : 0);
       gp.y += (y - gp.y) * Math.min(1, dt * 12);
-      g.beine.forEach((b, i) => {
-        if (g.def.fliegt) b.rotation.z = Math.sin(g.phase * 18) * 0.7 * (i ? 1 : -1);
-        else if (laeuft) b.rotation.x = Math.sin(g.phase * 14 + i * 1.7) * 0.6;
+      this.bewegen(g, karte, dt, abstand, {
+        anlauf: g.modus === "ausholen" ? Math.min(1, g.seit / (AUSHOLEN * 0.8)) : 0,
+        sprung: g.modus === "sprung" ? Math.min(1, Math.max(0.01, g.seit / SPRINGEN)) : 0,
       });
-      g.koerper.position.y = laeuft && !g.def.fliegt && !g.def.huepfen ? Math.abs(Math.sin(g.phase * 14)) * 0.03 : 0;
 
       // Berührt der Gegner die Spielfigur? Dann verliert man ein Herz.
-      if (abstand < 0.75 && this.unverwundbar <= 0 && g.betaeubt <= 0 && Math.abs(gp.y - p.y) < 1.6) this.getroffen(g);
+      if (abstand < 0.75 && this.unverwundbar <= 0 && g.betaeubt <= 0 && Math.abs(gp.y - p.y) < 1.6) { g.modus = null; this.getroffen(g); }
     }
 
     // Würfe (Energiebälle, Laserschüsse)
@@ -459,6 +402,29 @@ export class Action {
     if (this.knopf.hidden === zeigen) this.knopf.hidden = !zeigen;
   }
 
+  /** Modell eines Gegners bewegen; Staub, wenn er aufsetzt, Spritzer, wenn er platzt */
+  bewegen(g, karte, dt, abstand, { anlauf = 0, sprung = 0, tot = 0 } = {}) {
+    if (abstand > SICHTWEITE && !tot) return;
+    const ereignis = g.modell.takt(dt, { zeit: g.phase, tempo: g.tempo / g.def.groesse, wut: g.wut, treffer: g.treffer, anlauf, sprung, tot });
+    if (!ereignis || abstand > 16) return;
+    const p = g.gruppe.position;
+    if (ereignis === "platzen") { karte.effekte.explosion(new THREE.Vector3(p.x, p.y + 0.4, p.z), "#b8e030", 46, 3.4); return; }
+    if (!g.def.staub) return;
+    if (sprung) karte.effekte.staub(p, 0.5, 9, g.def.staub);
+    else karte.effekte.schritt(p);
+  }
+
+  /** Schiebt einen Gegner von Nachbarn weg, die näher als einen Meter stehen. */
+  ausweichen(alle, g) {
+    const weg = new THREE.Vector3(), p = g.gruppe.position;
+    for (const n of alle) {
+      if (n === g || n.stirbt != null) continue;
+      const x = p.x - n.gruppe.position.x, z = p.z - n.gruppe.position.z, a = Math.hypot(x, z);
+      if (a < 1.1 && a > 0.01) { weg.x += (x / a) * (1.1 - a) * 4; weg.z += (z / a) * (1.1 - a) * 4; }
+    }
+    return weg;
+  }
+
   /** Beim ersten Gegner: kurz erklären, wie man kämpft. */
   async kampfErklaeren(g) {
     zustand.kampfTipp = true;
@@ -470,6 +436,7 @@ export class Action {
         el("h2", {}, `⚔️ Vorsicht: ${g.def.name}!`),
         el("p", {}, `Im Sprachsystem laufen freche Wesen herum. Kommt dir eines zu nahe, verlierst du ein Herz.`),
         el("ul", {},
+          el("li", {}, "Bevor ein Wesen angreift, holt es aus. Weich dann zur Seite aus!"),
           el("li", {}, touch ? "Angreifen: Tippe auf den roten Schwertknopf oder auf den Gegner." : "Angreifen: Taste F, rechte Maustaste oder Klick auf den Gegner."),
           el("li", {}, "Bei jedem Treffer fliegen Wörter heraus – lies sie!"),
           el("li", {}, "Besiegte Gegner lassen manchmal ❤️ Herzen oder Hilfsmittel (💊 📶 🔍) fallen. Lauf darüber, um sie einzusammeln."),
@@ -599,7 +566,8 @@ export class Action {
     if (g.stirbt != null) return;
     const schaden = stufeVon(zustand.xp).stufe >= 10 ? 2 : 1;
     g.lp -= schaden;
-    g.blitz = 0.12;
+    g.blitz = 0.09;
+    g.treffer = 1;
     g.betaeubt = 0.5;
     g.rueckstoss.copy(richtung).setY(0).normalize().multiplyScalar(6);
     const p = g.gruppe.position;
@@ -611,9 +579,9 @@ export class Action {
       return;
     }
     // Besiegt
-    g.stirbt = 0.4;
+    g.stirbt = STERBEN;
     ton("besiegt");
-    karte.effekte.aufloesen(new THREE.Vector3(p.x, p.y, p.z), 0.8, "#fff0c0");
+    karte.effekte.explosion(new THREE.Vector3(p.x, p.y + 0.4, p.z), "#fff0c0", 30, 2.6);
     this.wortZeigen(zufall([...g.def.ende, ...ALLE_ENDE]), new THREE.Vector3(p.x, p.y + 1.3, p.z), { blase: true });
     zustand.besiegt = (zustand.besiegt ?? 0) + 1;
     this.beuteFallen(new THREE.Vector3(p.x, p.y, p.z));
@@ -733,8 +701,8 @@ export class Action {
     const d = this.spiel.karte?.action;
     if (!d?.gegner.length) return null;
     const lebende = d.gegner.filter((g) => g.stirbt == null);
-    const t = raycaster.intersectObjects(lebende.map((g) => g.gruppe), true)[0];
+    const t = raycaster.intersectObjects(lebende.map((g) => g.modell.treffer), false)[0];
     if (!t) return null;
-    return lebende.find((g) => { let o = t.object; while (o) { if (o === g.gruppe) return true; o = o.parent; } return false; }) ?? null;
+    return lebende.find((g) => g.modell.treffer === t.object) ?? null;
   }
 }

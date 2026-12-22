@@ -38,6 +38,7 @@ Daraus werden nur Fehlertypen, Regeln und Aufgabenformate übernommen; alle Sät
 ## Technik und Ablauf
 
 - Inhalte: `src/inhalte/*.js`, Karten: `src/welt/*.js`, 3D: `src/grafik3d/*.js`. Die Aufgabentypen stehen in `src/ui/aufgaben.js`.
+- Gegner: Endgegner in `src/grafik3d/gegner.js` (Obliquus aus geraden Würfeln in `orthogon3d.js`, Wunsch der Lehrkraft: In Orthogon ist alles rechtwinklig), kleine Gegner in `src/grafik3d/kleingegner.js`, ihr Verhalten in `action.js`.
 - Neue Quests in `src/inhalte/quests.js` eintragen (Lehrerzimmer, dazu der Hinweis in `BEZUG`), Ziele in `src/welt/ziele.js`, Sprungpunkte in `src/inhalte/sprungpunkte.js`.
 - Training im Bordcomputer: Aufgaben in `src/inhalte/training.js` (mindestens drei je Regel, eigene Sätze aus Ausbildung und Beruf), Auswahl und Ablauf in `src/ui/training.js`.
   Neue Regeln brauchen dort eigene Aufgaben; neue Quests in `QUEST_AUFGABEN` eintragen, damit ihre Aufgaben im Training wiederkommen.
