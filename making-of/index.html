@@ -161,11 +161,11 @@
   <div class="titel-innen">
     <p class="ueberzeile">Ein Lernspiel für den Deutschunterricht · Making-of</p>
     <h1>Orthos <span>Wie das Spiel entstanden ist</span></h1>
-    <p class="lead">In sechs Tagen ist aus dem DSD-Rollenspiel <i>Eldoria</i> ein zweites Spiel geworden: ein Science-Fiction-Abenteuer, in dem Schülerinnen und Schüler auf dem Weg zum Fachabitur Rechtschreibung, Grammatik, Zeichensetzung und Satzbau üben. Programmiert hat es Claude Code, eine KI. Die Idee, die Welten und die fachliche Prüfung kamen von einer Lehrkraft. Danach bekam es mit Blender und berechneten Oberflächen den grafischen Feinschliff und einen Bordcomputer, in dem Lernende Regelkarten sammeln und üben. Zum Schluss kamen Zwischensequenzen wie im Kino dazu, und zwei Klassen haben das Spiel getestet. Hier steht, wie das ablief, was schnell ging und wo es Grenzen gibt.</p>
+    <p class="lead">In sechs Tagen ist aus dem DSD-Rollenspiel <i>Eldoria</i> ein zweites Spiel geworden: ein Science-Fiction-Abenteuer, in dem Schülerinnen und Schüler auf dem Weg zum Fachabitur Rechtschreibung, Grammatik, Zeichensetzung und Satzbau üben. Programmiert hat es Claude Code, eine KI. Die Idee, die Welten und die fachliche Prüfung kamen von einer Lehrkraft. Danach bekam es mit Blender und berechneten Oberflächen den grafischen Feinschliff und einen Bordcomputer, in dem Lernende Regelkarten sammeln und üben. Später kamen Zwischensequenzen wie im Kino dazu, und zwei Klassen haben das Spiel getestet. Danach wurden die Welten frei wählbar, ein Training übt die eigenen Fehler, und Gegner und Crew sind neu modelliert. Hier steht, wie das ablief, was schnell ging und wo es Grenzen gibt.</p>
     <ul class="eckdaten" aria-label="Eckdaten">
-      <li><b>15 Tage</b>7. bis 21. Dezember 2026</li>
-      <li><b>59</b>Commits im Repository</li>
-      <li><b>194</b>selbst geschriebene Aufgaben</li>
+      <li><b>16 Tage</b>7. bis 22. Dezember 2026</li>
+      <li><b>66</b>Commits im Repository</li>
+      <li><b>333</b>selbst geschriebene Aufgaben</li>
       <li><b>45</b>Regelkarten</li>
       <li><b>5 Orte</b>Station, 3 Welten, Mond Echo</li>
     </ul>
@@ -192,6 +192,11 @@
       <li><a href="#kino">Show, don't tell</a></li>
       <li><a href="#klassentest">Der erste Klassentest</a></li>
       <li><a href="#springen">Springen und Sprinten</a></li>
+      <li><a href="#durchsicht">Eine Regel von gestern</a></li>
+      <li><a href="#training">Die eigenen Fehler üben</a></li>
+      <li><a href="#gegner">Gegner mit Charakter</a></li>
+      <li><a href="#wahl">Du entscheidest, was du übst</a></li>
+      <li><a href="#crew">Neue Gesichter für die Crew</a></li>
       <li><a href="#lernende">Für Lernende gebaut</a></li>
       <li><a href="#grenzen">Grenzen und Abstriche</a></li>
       <li><a href="#fazit">Was wir mitnehmen</a></li>
@@ -325,6 +330,10 @@ Um es mit Captain Picards Worten zu sagen: Engage!</blockquote>
         <li class="gross"><time>16. Dezember</time><b>Zwischensequenzen und <i>KASI</i></b><span>Anflüge auf jeden Planeten, Andocken, Auftritte der Endgegner, Szenen nach jedem Sieg und ein Finale mit Abspann; falsche Antworten kommen im Bosskampf sicher wieder; die Roboterkatze <i>KASI</i> als Geschenk aus <i>Flurfunk</i>; ein scharfer Himmel über Organon</span></li>
         <li class="gross"><time>18. Dezember</time><b>Der erste Klassentest</b><span>Fenster passen auf das iPhone, lange Haare sind von hinten zu sehen, die Säule steht hinter der Funkkonsole, der Gasriese ist im Anflug braun; Tablets und Handys sparen Grafikspeicher</span></li>
         <li><time>21. Dezember</time><b>Der zweite Klassentest</b><span>Springen mit der Leertaste, Sprinten mit Shift; auf Handy und Tablet zwei neue Knöpfe, der Sprint rastet ein</span></li>
+        <li><time>21. Dezember, nachts</time><b>Durchsicht aller Aufgaben</b><span>Kommaregel bei Infinitivgruppen auf dem Stand von 2024, eindeutige Lückentexte, gemischte Antworten</span></li>
+        <li class="gross"><time>22. Dezember, morgens</time><b>Training und neue Gegner</b><span>Gezieltes Üben der eigenen Fehler mit 138 neuen Aufgaben; Texte auf Handys nicht mehr abgeschnitten; Endgegner und kleine Gegner neu gebaut, Obliquus bleibt rechtwinklig; Funkfenster als Hologramm</span></li>
+        <li class="gross"><time>22. Dezember, vormittags</time><b>Freie Wahl der Welt</b><span>Eine Sternenkarte mit allen drei Welten nach der Einführung, Direktflüge und Shuttle auf Knopfdruck</span></li>
+        <li class="gross"><time>22. Dezember, abends</time><b>Neue Figuren</b><span>Alle 20 Figuren und die Spielfigur neu in Blender modelliert, mit eigenen Gesichtern, Frisuren und Kleidung</span></li>
       </ol>
     </section>
 
@@ -838,6 +847,147 @@ Im Prinzip wie bei Flurfunk.</blockquote>
       <p>Getestet hat Claude Code wieder in einem Browser, der nur so tut, als wäre er ein Tablet oder Handy. Geprüft wurde: Die Figur springt und landet wieder auf dem Boden, Sprinten ist schneller, der Sprint-Knopf lässt sich ein- und ausschalten, und die Leertaste öffnet kein Gespräch mehr. Dazu liefen zwei Welten komplett durch, mit allen Aufgaben, ohne Fehler. Ob sich Sprunghöhe und Tempo gut anfühlen, kann so ein Test nicht sagen. Das zeigt erst die nächste Klasse.</p>
     </section>
 
+    <!-- Durchsicht -->
+    <section id="durchsicht">
+      <h2><span class="zeit">21. Dezember, nachts</span>Eine Regel von gestern</h2>
+      <p>Am Abend nach dem zweiten Klassentest bekam Claude Code ein neues KI-Modell. Herr Batzke wollte wissen, was es an <i>Orthos</i> besser machen würde:</p>
+      <figure class="prompt">
+        <figcaption><span class="wer">Herr Batzke</span><time datetime="2026-12-21T23:29">21.12.2026, 23:29</time></figcaption>
+        <blockquote>[…] Ich möchte, dass du dir Orthos genau anschaust und überlegst, was du mit deinen neuen Fähigkeiten hier noch verbessern könntest. Gib mir erstmal Vorschläge.</blockquote>
+      </figure>
+      <p>Claude Code las daraufhin alle 194 Aufgaben, die Regelkarten und den Fehlerkatalog noch einmal durch. Der wichtigste Fund hatte nichts mit Grafik zu tun:</p>
+      <ul class="punkte">
+        <li><b>Eine veraltete Kommaregel:</b> Seit 2024 verlangt das amtliche Regelwerk bei Infinitivgruppen grundsätzlich ein Komma. Die Regelkarte Z7 lehrte noch den alten Stand, nach dem es oft freiwillig war. Das hatte Claude Code zwei Wochen vorher selbst so geschrieben.</li>
+        <li><b>Mehrdeutige Lückentexte:</b> In einigen Lücken passten zwei Wörter, aber nur eines galt als richtig. „Weil die Schleuse geschlossen worden war, stieg der Druck“ ist korrektes Deutsch, wurde aber als Fehler gewertet.</li>
+        <li><b>Kleine Lücken:</b> Die Regelkarte zum Zitieren ließ sich nie freischalten, weil keine Aufgabe sie benutzte. Und bei sieben Auswahlaufgaben war immer die erste Antwort richtig.</li>
+      </ul>
+      <figure class="prompt">
+        <figcaption><span class="wer">Herr Batzke</span><time datetime="2026-12-21T23:49">21.12.2026, 23:49</time></figcaption>
+        <blockquote>Machs ruhig gründlich und in Ruhe. Ich gehe jetzt schlafen. Sag mir morgen früh, was du ergänzt und geändert hast.</blockquote>
+      </figure>
+      <p>Am nächsten Morgen waren die Regelkarte, die Erklärungen, die Quest von Ilves und der Fehlerkatalog auf dem Stand von 2024. Im Bericht stand auch eine Berichtigung: Ein Beispiel aus der Vorschlagsliste hatte Claude Code selbst falsch beurteilt. Beim Nachlesen im Regelwerk fiel es auf.</p>
+      <p>Für den Unterricht heißt das: Auch ältere Arbeitsblätter und Folien können noch die alte Regel enthalten.</p>
+    </section>
+
+    <!-- Training -->
+    <section id="training">
+      <h2><span class="zeit">22. Dezember, morgens</span>Die eigenen Fehler üben</h2>
+      <p>Aus der Vorschlagsliste stammte auch die Idee für ein Training. Am nächsten Morgen kam die Zusage, zusammen mit drei weiteren Wünschen:</p>
+      <figure class="prompt">
+        <figcaption><span class="wer">Herr Batzke</span><time datetime="2026-12-22T07:45">22.12.2026, 07:45</time></figcaption>
+        <blockquote>Ja, bau das gezielte Training zu den eigenen Fehlern.
+Teste außerdem noch einmal auf verschiedenen Mobile Geräten, ob alles lesbar ist. Eine Rückmeldung war auch, dass manchmal Texte abgeschnitten waren.
+Schau dir auch nochmal die Gegner an und überlege, ob du die noch besser gestalten und animieren kannst. Die wirken noch sehr rudimentär und blockig.
+Zuletzt wollte ich fragen, ob man die Textfenster etwas dynamischer animieren kann. Sie wirken noch sehr stark wie Textfenster. Vielleicht etwas, das in das spacige Sujet passt.</blockquote>
+      </figure>
+      <p>Das Spiel wusste schon vorher, wo jemand oft Fehler macht. Im Bordcomputer heißen diese Regeln „Baustellen“. Üben konnte man sie aber nur mit Karteikarten. Jetzt gibt es dort den Reiter „Training“:</p>
+      <ul class="punkte">
+        <li><b>Eine Runde, acht Aufgaben:</b> Zuerst kommen die Baustellen, dann Regeln mit Fehlern aus letzter Zeit, zum Schluss etwas zum Auffrischen.</li>
+        <li><b>Ein Fehler führt zu einer neuen Chance:</b> Am Ende der Runde kommt eine andere Aufgabe zur selben Regel. Nach drei richtigen Aufgaben in Folge ist die Baustelle behoben.</li>
+        <li><b>Frische Sätze:</b> Claude Code hat dafür 138 neue Aufgaben geschrieben, mindestens drei zu jeder der 45 Regeln. Aufgaben aus geschafften Quests kommen dazu.</li>
+        <li><b>Üben statt Punkte sammeln:</b> Das Training bringt höchstens 30 XP am Tag.</li>
+      </ul>
+      <div class="paar">
+        <figure><img src="bilder/training_start.jpg" alt="Der Reiter Training im Bordcomputer mit der nächsten Runde und drei Baustellen: Hauptsatz und Nebensatz, das oder dass, s, ss oder ß" loading="lazy"><figcaption>Die nächste Runde richtet sich nach den eigenen Baustellen.</figcaption></figure>
+        <figure><img src="bilder/training_bericht.jpg" alt="Der Bericht nach dem Training: 8 von 11 Aufgaben im ersten Versuch richtig, darunter die Regeln zum Nachlesen" loading="lazy"><figcaption>Der Bericht zeigt, welche Regel noch wackelt, mit der passenden Regelkarte.</figcaption></figure>
+      </div>
+
+      <h3>Abgeschnittene Texte</h3>
+      <p>Die Rückmeldung aus der Klasse stimmte. Lange Gespräche öffneten sich auf dem Handy gleich unten beim Knopf „Weiter“, und der Anfang des Textes war nicht zu sehen. Auf einem kleinen iPhone betraf das 63 von 217 langen Texten. Jetzt beginnt jedes Gespräch oben, und ein Hinweis zeigt, wenn es weiter unten noch mehr zu lesen gibt. Claude Code hat dazu alle Aufgaben auf acht nachgestellten Bildschirmgrößen geprüft.</p>
+    </section>
+
+    <!-- Gegner -->
+    <section id="gegner">
+      <h2><span class="zeit">22. Dezember, morgens</span>Gegner mit Charakter</h2>
+      <p>Die Gegner sahen bisher aus wie aus dem Baukasten: Kugeln, Würfel, Ringe. Claude Code hat die Endgegner neu gebaut, mit Augen, Panzerplatten, Fangarmen und Zähnen. Sie blinzeln, zucken bei Treffern zusammen und holen zum Angriff aus. Auch im Kampffenster bewegt sich ihr Porträt.</p>
+      <div class="paar">
+        <figure><span class="marke">Vorher</span><img src="bilder/gegner_vorher.jpg" alt="Rauschkern, Malformis und MEDIAN aus einfachen Kugeln, Ringen und Flächen" loading="lazy"><figcaption>Rauschkern, Malformis und MEDIAN aus einfachen Formen</figcaption></figure>
+        <figure><span class="marke">Nachher</span><img src="bilder/gegner_nachher.jpg" alt="Dieselben drei Gegner mit glühenden Augen, Panzerplatten, Zähnen und Fangarmen" loading="lazy"><figcaption>Dieselben drei mit Augen, Panzerplatten und Fangarmen</figcaption></figure>
+      </div>
+      <figure class="prompt">
+        <figcaption><span class="wer">Herr Batzke</span><time datetime="2026-12-22T08:44">22.12.2026, 08:44</time></figcaption>
+        <blockquote>Die Endgegner sind toll geworden! Wahnsinn. Nur Obliquus in Orthogon gefällt mir nicht. Dieser Boss war der rechtwinkligen Welt entsprechend genau richtig. Mache ihn rückgängig.
+Was ich übrigens eigentlich meinte, waren die kleinen Gegner, die durch die Level laufen und angreifen. Die kannst du dir als nächstes nochmal vornehmen.</blockquote>
+      </figure>
+      <p>Obliquus hatte eine Maske mit Gesicht und Händen bekommen. Für sich genommen war sie viel detailreicher als die alten Würfel. Aber in Orthogon ist alles rechtwinklig, und genau das hatte die neue Figur vergessen. Mehr Details machen eine Figur nicht automatisch besser. Obliquus besteht jetzt wieder aus Würfeln, und die Regel „In Orthogon ist alles rechtwinklig“ steht seitdem in der Projektdokumentation.</p>
+      <div class="paar">
+        <figure><span class="marke">Verworfen</span><img src="bilder/obliquus_verworfen.jpg" alt="Obliquus als Maske mit Schlangenaugen, Händen und Buchstabentafeln" loading="lazy"><figcaption>Beeindruckend, aber in der falschen Welt</figcaption></figure>
+        <figure><span class="marke">Geblieben</span><img src="bilder/obliquus_geblieben.jpg" alt="Obliquus aus schwebenden bunten Würfeln" loading="lazy"><figcaption>Obliquus aus Würfeln, passend zu Orthogon</figcaption></figure>
+      </div>
+
+      <h3>Die kleinen Gegner</h3>
+      <p>Mit „Gegner“ waren eigentlich die kleinen gemeint. Auch sie sind komplett neu, und jeder bewegt sich auf seine Art:</p>
+      <ul class="punkte">
+        <li><b>Störsonde:</b> Sie schwebt mit Schwenkdüsen, glühender Linse und Suchstrahl. In Orthogon besteht sie aus Würfeln und hat ein quadratisches Auge.</li>
+        <li><b>Kommafresser:</b> Er krabbelt auf sechs Beinen. Sein Schwanz schwingt sich nach oben wie ein Komma.</li>
+        <li><b>Kippquader:</b> Er läuft nicht, sondern kippt über seine Kanten. Wer ihn besiegt, sieht ihn in acht Würfel zerfallen.</li>
+        <li><b>Wucherling:</b> Er federt wie Glibber, mit einem großen Auge und zwei Stielaugen.</li>
+      </ul>
+      <div class="paar">
+        <figure><span class="marke">Vorher</span><img src="bilder/kleine_vorher.jpg" alt="Einfache kleine Gegner im Kolonios-Gürtel, in Orthogon und in Organon" loading="lazy"><figcaption>Kleine Gegner in drei Welten, vorher</figcaption></figure>
+        <figure><span class="marke">Nachher</span><img src="bilder/kleine_nachher.jpg" alt="Die neuen kleinen Gegner in denselben drei Welten mit Augen, Beinen und Mustern" loading="lazy"><figcaption>Dieselben Stellen mit den neuen Gegnern</figcaption></figure>
+      </div>
+      <p>Außerdem greifen sie fairer an. Früher liefen sie einfach in die Spielfigur hinein. Jetzt bemerken sie einen, kommen näher, holen sichtbar aus und springen dann zu. Wer zur Seite geht, behält sein Herz.</p>
+
+      <h3>Fenster aus Licht</h3>
+      <p>Auch die Textfenster sollten weniger nach Textfenster aussehen. Jetzt sind sie Hologramme: Eine Lichtlinie spannt sich zu einem Fenster auf, und der Funkspruch läuft Wort für Wort ein. Bei richtigen und falschen Antworten blitzt der Rahmen auf, im Kampf nimmt er die Farbe des Gegners an.</p>
+      <p>Die Animation darf beim Lernen nicht bremsen. Ein Klick zeigt den ganzen Text sofort, und im Menü lässt sie sich abschalten. Wer am Gerät „Bewegung reduzieren“ eingestellt hat, sieht sie gar nicht erst.</p>
+      <div class="paar">
+        <figure><img src="bilder/funkfenster_gespraech.jpg" alt="Kommandantin Vega spricht im neuen Funkfenster, die letzten Wörter blenden gerade ein" loading="lazy"><figcaption>Der Text läuft ein wie ein Funkspruch.</figcaption></figure>
+        <figure><img src="bilder/funkfenster_kampf.jpg" alt="Kampffenster des Rauschkerns mit rot leuchtendem Rahmen und Porträt" loading="lazy"><figcaption>Im Kampf leuchtet der Rahmen in der Farbe des Gegners.</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- Freie Wahl -->
+    <section id="wahl">
+      <h2><span class="zeit">22. Dezember, vormittags</span>Du entscheidest, was du übst</h2>
+      <p>Die größte Änderung an diesem Tag betraf den Ablauf des ganzen Spiels:</p>
+      <figure class="prompt">
+        <figcaption><span class="wer">Herr Batzke</span><time datetime="2026-12-22T10:45">22.12.2026, 10:45</time></figcaption>
+        <blockquote>[…] Eine große Änderung wünsche ich mir noch: Ich finde das Spiel irgendwie zu linear. Aktuell geht man von Komma zu Rechtschreibung zu Grammatik und dann zum Endboss. Aber eigentlich sollte man frei entscheiden können, was man gerade üben möchte. Deshalb möchte ich dich bitten, nach der Einführung auf der Station bereits alle drei Welten frei zugänglich zu machen. Man kann selbst auswählen, wo man hinreist und auch zwischendurch die Welt wieder verlassen und woanders hinreisen. Erst wenn alle drei Welten geschafft sind, wird Echo freigeschaltet, so wie es jetzt bereits ist.</blockquote>
+      </figure>
+      <p>Wer in der nächsten Klausur an der Grammatik hängt, muss nicht erst alle Kommas im Asteroidengürtel reparieren. Seitdem öffnet sich an der Luftschleuse und an jedem Shuttle eine Sternenkarte. Sie zeigt zu jeder Welt das Thema und den eigenen Stand.</p>
+      <figure class="bild">
+        <img src="bilder/sternenkarte.jpg" alt="Die Sternenkarte mit Kolonios-Gürtel, Orthogon und Organon, jeweils mit Thema und Fortschritt, und einem gesperrten Feld Unbekannter Ursprung" loading="lazy">
+        <figcaption>Die Sternenkarte: drei Welten zur Wahl, der Mond Echo noch als „Unbekannter Ursprung“</figcaption>
+      </figure>
+      <ul class="punkte">
+        <li><b>Kommen und gehen:</b> Man fliegt direkt von Welt zu Welt. Bei der Rückkehr geht es dort weiter, wo man aufgehört hat.</li>
+        <li><b>Shuttle rufen:</b> Im Fenster „Aufgaben“ holt ein Knopf das Shuttle von überall. Niemand muss durch das ganze Level zurücklaufen.</li>
+        <li><b>Echo bleibt das Finale:</b> Der Mond wird erst geortet, wenn alle drei Welten geschafft sind.</li>
+      </ul>
+      <p>Mit offenen Türen war es nicht getan. Viele Dialoge setzten voraus, dass man eine bestimmte Welt schon kennt. Claude Code ist sie alle durchgegangen und hat sie so umgeschrieben, dass sie in jeder Reihenfolge passen. Innerhalb einer Welt bauen die Aufträge weiter aufeinander auf, weil sie Brücken und Tore öffnen.</p>
+    </section>
+
+    <!-- Crew -->
+    <section id="crew">
+      <h2><span class="zeit">22. Dezember, abends</span>Neue Gesichter für die Crew</h2>
+      <p>Neben den neuen Gegnern wirkten die Menschen auf der Station auf einmal schlicht:</p>
+      <figure class="prompt">
+        <figcaption><span class="wer">Herr Batzke</span><time datetime="2026-12-22T18:17">22.12.2026, 18:17</time></figcaption>
+        <blockquote>[…] Einen Verbesserungswunsch habe ich noch. Die Gegner und Minigegner sehen jetzt richtig klasse aus. Schau dir doch bitte nochmal die Blender Modelle der NPCs an und schau, ob du die noch etwas detailreicher gestalten kannst. Die comichafte Anmutung kann gerne bleiben, aber da geht, glaube ich noch etwas mehr. […]</blockquote>
+      </figure>
+      <p>Claude Code hat alle 20 Figuren neu modelliert, dazu die eigene Spielfigur. Blender läuft dabei ohne Fenster und wird nur durch Programmcode gesteuert. Neu ist die Methode: Früher waren die Körper aus einem Skelett aufgeblasen und Köpfe und Haare aus einfachen Grundformen gebaut. Jetzt beschreibt der Code die Formen mathematisch wie weichen Ton. Kugeln, Platten und Strähnen verschmelzen ineinander, danach macht Blender daraus ein schlankes Gitter.</p>
+      <figure class="bild">
+        <img src="bilder/crew_vorher.jpg" alt="Sieben Crewmitglieder mit einfachen Körpern, runden Köpfen und glatten Uniformen" loading="lazy">
+        <figcaption><b>Vorher:</b> Die Crew der Station am Morgen</figcaption>
+      </figure>
+      <figure class="bild">
+        <img src="bilder/crew_nachher.jpg" alt="Dieselben sieben Crewmitglieder mit eigenen Gesichtern, Frisuren, Kitteln, Westen, Gürteln und Stiefeln" loading="lazy">
+        <figcaption><b>Nachher:</b> Dieselben sieben Figuren am Abend</figcaption>
+      </figure>
+      <ul class="punkte">
+        <li><b>Gesichter:</b> acht Kopfformen mit Nasen, Ohren, Wangen und Falten. Die Augen haben bewegliche Lider, und beim Sprechen öffnet sich der Mund.</li>
+        <li><b>Haare:</b> 19 Frisuren und 5 Bärte aus einzelnen Strähnen, vom Lockenkopf bis zum geflochtenen Zopf.</li>
+        <li><b>Kleidung nach Beruf:</b> Uniformen für die Station, offene Kittel für die Forschung, Arbeitswesten für die Technik, Expeditionsjacken mit Halstuch für das Grabungsteam.</li>
+      </ul>
+      <figure class="bild">
+        <img src="bilder/crew_portraets.jpg" alt="Acht Figuren als Brustbilder: Vega, Tarek, Lind, Falk, Okafor, Ilves, Sorell und Kade" loading="lazy">
+        <figcaption>Oben Vega, Tarek, Lind und Falk, unten Okafor, Ilves, Sorell und Kade</figcaption>
+      </figure>
+      <p>Mehr Details kosten Rechenzeit, und ein iPad war schon einmal abgestürzt. Deshalb werden alle Teile einer Figur zu wenigen Stücken verbunden. Die Grafikkarte bekommt pro Figur nur noch etwa 5 statt 37 Zeichenbefehle. Dafür ist die Datei mit den Modellen größer: Beim ersten Start lädt das Spiel rund 1,5 MB mehr. Wie flüssig das auf den Geräten der Lernenden läuft, zeigt erst der nächste Klassentest.</p>
+    </section>
+
     <!-- Für Lernende -->
     <section id="lernende">
       <h2><span class="zeit">Ein anderer Einsatz</span>Für Lernende gebaut, nicht für die Lehrkraft</h2>
@@ -859,7 +1009,7 @@ Im Prinzip wie bei Flurfunk.</blockquote>
       <h2><span class="zeit">Ehrlich bilanziert</span>Grenzen und Abstriche</h2>
       <p>Vieles ging schneller als bei <i>Eldoria</i>. Manches bleibt trotzdem schwierig.</p>
       <div class="grenzen">
-        <div class="grenze"><h3>Die KI macht auch fachliche Fehler</h3><p>Bei der Regel zum Komma nach wörtlicher Rede lag Claude Code falsch, und das in einem Spiel über richtiges Schreiben. Gefunden hat es die Lehrkraft beim Spielen.</p><p class="loesung">Jede Welt wird von einem Menschen durchgespielt und fachlich geprüft. Fehler werden in Aufgabe, Regelkarte und Katalog zugleich behoben.</p></div>
+        <div class="grenze"><h3>Die KI macht auch fachliche Fehler</h3><p>Bei der Regel zum Komma nach wörtlicher Rede lag Claude Code falsch, und das in einem Spiel über richtiges Schreiben. Gefunden hat es die Lehrkraft beim Spielen. Auch die Regel zu Infinitivgruppen war zwei Wochen lang veraltet, und das fiel erst bei einer zweiten Durchsicht auf.</p><p class="loesung">Jede Welt wird von einem Menschen durchgespielt und fachlich geprüft. Fehler werden in Aufgabe, Regelkarte und Katalog zugleich behoben, im Zweifel mit einem Blick ins amtliche Regelwerk.</p></div>
         <div class="grenze"><h3>Robotische Diktate</h3><p>Die Diktate liest die Sprachausgabe des Browsers vor. Das klingt künstlich, und manche Browser brechen lange Texte ab.</p><p class="loesung">Jeder Satz lässt sich einzeln und langsam abspielen.</p></div>
         <div class="grenze"><h3>Raten bleibt möglich</h3><p>Bei Auswahlaufgaben kann man mit etwas Glück richtig liegen. Bei den Umschalt-Aufgaben lag die Chance anfangs bei 50:50.</p><p class="loesung">Mehr falsche Formen, gemischte Reihenfolge, Regelkarten nach jedem Fehler und weniger Punkte für spätere Versuche.</p></div>
         <div class="grenze"><h3>Keine Bewertung freier Texte</h3><p>Selbst geschriebene Texte zu bewerten, hätte einen KI-Dienst mit Anmeldung gebraucht.</p><p class="loesung">Diktate, Satzzeichen und Umschalten prüfen genau, was richtig ist. Freie Texte bleiben dem Unterricht vorbehalten.</p></div>
@@ -886,6 +1036,8 @@ Im Prinzip wie bei Flurfunk.</blockquote>
         <li><b>Selbst spielen, am besten auf dem Gerät der Lernenden.</b> Die Wortvorschläge der Handytastatur und die verrutschten Rampen hätte kein automatischer Test gefunden.</li>
         <li><b>Eine Klasse findet, was einer allein nicht findet.</b> Viele verschiedene Geräte und viele Blickwinkel zeigen Fehler, die beim Durchspielen allein nicht auffallen: das Fenster auf dem iPhone, die Haare von hinten, den Absturz auf dem iPad.</li>
         <li><b>Auch kleine Wünsche zählen.</b> Springen ändert nichts an den Aufgaben. Die Bewegung wird aber dynamischer, und das Spiel macht mehr Spaß. Wenn sich eine ganze Klasse dasselbe wünscht, lohnt sich der Aufwand. Hier war es eine Änderung in acht Dateien.</li>
+        <li><b>Mehr ist nicht immer besser.</b> Der neue Obliquus war detailreicher und passte trotzdem nicht nach Orthogon. Ob etwas stimmig ist, entscheidet am Ende ein Mensch mit einem Bild von der Welt im Kopf.</li>
+        <li><b>Wer übt, soll wählen dürfen.</b> Kommas, Rechtschreibung oder Grammatik: Die Lernenden wissen oft selbst, wo es hakt. Das Spiel zeigt ihnen den Stand und lässt sie entscheiden.</li>
       </ul>
       <footer class="ende">
         <p>Dieses Making-of hat Claude Code auf Wunsch von Herrn Batzke geschrieben, auf Grundlage des Projektverlaufs: der Prompts, der Commits im Repository und der Projektdokumentation. Die zitierten Prompts sind wörtlich übernommen, Auslassungen sind mit […] markiert, Anführungszeichen typografisch gesetzt. Die Uhrzeiten sind deutsche Zeit.</p>
