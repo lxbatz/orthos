@@ -75,6 +75,7 @@ const ARTEN = [
   [".kampf-kopf", "kampf", "Störsignal"],
   [".dialog", "funk", "Funkkanal offen"],
   [".terminal", "terminal", "Bordcomputer"],
+  [".kurswahl", "terminal", "Navigation"],
   [".frage", "aufgabe", "Reparaturkonsole"],
 ];
 function artSetzen() {

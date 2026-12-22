@@ -3,7 +3,8 @@
 // gesetzt, als wäre alles davor erledigt (XP, Gegenstände, Beispieltexte) und als
 // „Testspielstand“ markiert – das Lehrerzimmer zeigt ihn mit 🧪 an.
 
-// Fortschritt in Spielreihenfolge: [Markierung, XP, Gegenstand]
+// Fortschritt für die Sprungpunkte: [Markierung, XP, Gegenstand]. Die drei Welten sind im Spiel frei wählbar;
+// ein Sprung nach Orthogon oder Organon setzt die davor aufgelisteten Welten als geschafft (wie bisher).
 const SCHRITTE = [
   ["station_ausweis", 20, "heldenpass"],
   ["station_funkspruch", 40],
@@ -18,7 +19,6 @@ const SCHRITTE = [
   ["kolonios_diktat2", 40],
   ["kolonios_boss", 150],
   ["kolonios_bericht", 30],
-  ["orthogon_auftrag", 0],
   ["orthogon_start", 0],
   ["orthogon_inschrift", 50],
   ["orthogon_saeulen", 50],
@@ -28,7 +28,6 @@ const SCHRITTE = [
   ["orthogon_diktat2", 40],
   ["orthogon_boss", 160],
   ["orthogon_bericht", 30],
-  ["organon_auftrag", 0],
   ["organon_start", 0],
   ["organon_proben", 50],
   ["organon_knochen", 50],

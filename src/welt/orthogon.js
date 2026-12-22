@@ -12,10 +12,11 @@ import { questStarten } from "./quest.js";
 import { belohnung } from "../ui/belohnung.js";
 import { bild } from "../ui/bilder.js";
 import { kampf } from "../ui/kampf.js";
-import { istErledigt, erledigen } from "../zustand.js";
+import { zustand, istErledigt, erledigen } from "../zustand.js";
+import { signaturVergleich } from "./weltstand.js";
 import { RASTER, TREPPEN, SCHIEF } from "./orthogon_layout.js";
 import { INSCHRIFT, SAEULEN, DIKTAT_BAU, WASSER, KATALOG, DIKTAT_ARCHIV, OBLIQUUS } from "../inhalte/orthogon.js";
-import { bordcomputerBenutzen } from "../ui/bordcomputer.js";
+import { shuttleBenutzen } from "../ui/kurswahl.js";
 
 const CASTELL = "Dr. Mira Castell";
 const LOT = "LOT-4";
@@ -201,19 +202,12 @@ async function obliquus(welt) {
   await welt.film?.("sieg", { id: "orthogon" }); // das Rauschen verfliegt, die Station meldet sich
   await belohnung({ xp: 160, grund: "Endgegner besiegt: Obliquus", fanfare: true });
   await dialog(LOT, [
-    "LOT-4 rollt die Treppe herauf und vermisst die Trümmer. „Diese Würfel stammen nicht von hier. Sie tragen dieselbe Signatur wie der Rauschkern aus dem Kolonios-Gürtel.“",
+    `LOT-4 rollt die Treppe herauf und vermisst die Trümmer. „Diese Würfel stammen nicht von hier. Sie tragen eine fremde Signatur. ${signaturVergleich(zustand, "orthogon") || "Ich habe sie gespeichert."}“`,
     "„Jemand will, dass Sprache ungenau wird. Nicht falsch genug, dass es auffällt. Nur ein bisschen schief. Überall.“",
     "„Ich empfehle, Kommandantin Vega zu informieren. Gerade, ohne Umwege.“",
   ], bild("npc_lot4"));
   const wahl = await frage(CASTELL, "Castell im Helmfunk: „Gut gemacht! Soll ich den Gleiter schicken? Er bringt Sie direkt zum Landeplatz.“", ["Ja, zum Landeplatz", "Ich bleibe noch"], bild("npc_castell"));
   if (wahl === 0) welt.reisen("orthogon", "landung");
-}
-
-async function shuttle(welt) {
-  const wahl = await frage("Shuttle", "Das Shuttle ist startbereit. Zurück zur Station Orthos? Über den Bordcomputer des Shuttles erreichst du auch deine Crewakte und das Regelarchiv.", ["Zur Station fliegen", "🖥️ Bordcomputer", "Hierbleiben"]);
-  if (wahl === 1) return bordcomputerBenutzen();
-  if (wahl !== 0) return;
-  welt.reisen("station", "schleuse");
 }
 
 export default {
@@ -229,8 +223,8 @@ export default {
   },
   objekte: [
     {
-      id: "shuttle", art: "objekt", name: "Shuttle", bild: "shuttle", x: 10, y: 87, breite: 2, hoehe: 2, aktion: shuttle,
-      hinweis: "Mit dem Shuttle zurückfliegen",
+      id: "shuttle", art: "objekt", name: "Shuttle", bild: "shuttle", x: 10, y: 87, breite: 2, hoehe: 2, aktion: shuttleBenutzen,
+      hinweis: "Shuttle: Kurs wählen",
       marker: (z) => z.erledigt.orthogon_boss && !z.erledigt.orthogon_bericht,
     },
     {

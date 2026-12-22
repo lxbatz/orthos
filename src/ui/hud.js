@@ -66,12 +66,17 @@ beobachten(hudAktualisieren);
 // ---------- Fenster ----------
 
 function aufgabenAnzeigen() {
-  const liste = ziele(zustand);
+  // In den Welten kann man das Shuttle von überall rufen, ohne zum Landeplatz zurückzulaufen
+  const unterwegs = zustand.ort?.karte !== "station" && window.orthos?.spiel3d?.shuttleRufen;
   zeigen(
     el("h2", {}, "📋 Aufgaben"),
-    el("ul", { class: "ziel-liste" },
-      liste.map((z) => el("li", { class: z.erledigt ? "erledigt" : "" }, z.erledigt ? "✔ " : "◻ ", z.text))),
-    el("div", { class: "knopfleiste" }, knopf("Schließen", schliessen)),
+    ziele(zustand).map((g) => el("details", { class: `ziel-gruppe${g.fertig ? " fertig" : ""}${g.hier ? " hier" : ""}`, open: g.offen },
+      el("summary", {}, el("b", {}, g.hier ? "📍 " : "", g.titel), g.thema ? el("span", { class: "ziel-thema" }, g.thema) : null, el("span", { class: "ziel-stand" }, g.stand)),
+      el("ul", { class: "ziel-liste" },
+        g.ziele.map((z) => el("li", { class: z.erledigt ? "erledigt" : "" }, z.erledigt ? "✔ " : "◻ ", z.text))))),
+    el("div", { class: "knopfleiste" },
+      unterwegs ? knopf("🚀 Shuttle rufen", () => { schliessen(); window.orthos.spiel3d.shuttleRufen(); }, "knopf zweitrangig") : null,
+      knopf("Schließen", schliessen)),
   );
 }
 

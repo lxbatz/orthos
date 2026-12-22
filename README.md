@@ -16,6 +16,11 @@ Zeichensetzung und Satzbau. Zielgruppe sind Schülerinnen und Schüler auf dem W
 | Organon | Grammatik (Gr) und Satzbau (Sb) | lebender Planet: Knochen, Muskeln, Nerven, Wirbelsäule, Nebenquest ein/kein (Olsen), Endgegner Malformis am Herz |
 | Echo | alle Bereiche | Finale im alten Funkarchiv: vier Ebenen (Z, R, Gr, Sb) und MEDIAN |
 
+**Freie Wahl der Welt:** Nach der Einführung auf der Station sind Kolonios-Gürtel, Orthogon und Organon sofort offen.
+An der Luftschleuse und an jedem Shuttle öffnet sich eine Sternenkarte (`src/ui/kurswahl.js`): Man wählt, was man üben möchte,
+fliegt von Welt zu Welt und macht später dort weiter, wo man aufgehört hat. Im Fenster „Aufgaben“ lässt sich das Shuttle von überall rufen.
+Echo wird freigeschaltet, wenn alle drei Welten geschafft sind und Kommandantin Vega die Berichte hat. Innerhalb einer Welt bauen die Quests aufeinander auf.
+
 Beim ersten Flug zu jeder Welt zeigt eine kurze **Anflugsequenz** mit Kinobalken, wie das Shuttle aus dem Hyperraum kommt,
 das Ziel ansteuert und landet (auf Echo mit Störsignal und Alarm). Sie lässt sich mit „Überspringen“ oder Esc abbrechen;
 danach geht jeder Flug wie gewohnt mit einer Schwarzblende (`src/grafik3d/anflug.js`).

@@ -11,6 +11,8 @@ import { musik } from "../musik.js";
 import { bild } from "../ui/bilder.js";
 import { heldenpassFormular } from "../ui/heldenpass.js";
 import { bordcomputerBenutzen } from "../ui/bordcomputer.js";
+import { kurswahl } from "../ui/kurswahl.js";
+import { WELTEN, offeneWelten, offeneBerichte, bereitFuerEcho, weltenOffen, aufzaehlen } from "./weltstand.js";
 import { zustand, istErledigt, erledigen, heldSetzen, geben } from "../zustand.js";
 import { FUNKSPRUCH, LOGBUCH } from "../inhalte/station.js";
 import { WORTARTEN, SATZGLIEDER, TEMPUS, PASSIV, MODI, REDEWIEDERGABE, ADVERBIAL } from "../inhalte/sprachlabor.js";
@@ -26,6 +28,8 @@ const DIALLO = "Logistikoffizier Diallo";
 /** Die Nebenquests des Sprachlabors (Reihenfolge wie in der Aufgabenliste). */
 export const LABOR_QUESTS = ["station_wortarten", "station_satzglieder", "station_tempus", "station_passiv", "station_modi", "station_redewiedergabe"];
 const laborOffen = (z) => Boolean(z.erledigt.station_ende);
+/** Hat Vega etwas zu besprechen: ein Bericht, der Auftrag für Echo oder der Abschluss? */
+const vegaErwartet = (z) => offeneBerichte(z).length > 0 || (bereitFuerEcho(z) && !z.erledigt.echo_auftrag) || Boolean(z.erledigt.echo_boss && !z.erledigt.echo_bericht);
 const laborFertig = (z) => LABOR_QUESTS.every((id) => z.erledigt[id]);
 
 export const RASTER = [
@@ -79,57 +83,26 @@ async function vega(welt) {
     ], B);
     return;
   }
-  if (istErledigt("kolonios_boss")) {
-    if (!istErledigt("kolonios_bericht")) {
-      await dialog(VEGA, [
-        "Ich habe Kades Meldung gelesen. Ein Rauschkern – mitten im Gürtel, und gebaut von niemandem, den wir kennen.",
-        "Sie haben die Kolonie wieder auf Sendung gebracht. Okafors Schichtberichte kommen fehlerfrei an, Sorells Daten auch. Gute Arbeit.",
-        "Aber wenn jemand diese Maschine absichtlich dort abgestellt hat, dann war sie nicht die einzige.",
-      ], B);
-      erledigen("kolonios_bericht");
-      welt.aktualisieren();
-      await belohnung({ xp: 30, grund: "Bericht erstattet: Der Kolonios-Gürtel" });
-    }
-    if (istErledigt("orthogon_boss")) {
-      if (!istErledigt("orthogon_bericht")) {
-        await dialog(VEGA, [
-          "Castell hat mir alles geschickt. Die Normtafel ist stabil, und unsere Bordcomputer schreiben wieder fehlerfrei.",
-          "Aber LOT-4 hat recht: Obliquus und der Rauschkern tragen dieselbe Signatur. Wer auch immer sie gebaut hat, will nicht, dass Sprache kaputtgeht. Nur, dass sie ungenau wird. Ein bisschen schief, überall.",
-          "Ich lasse die Signale peilen. Bis dahin: Sehr gute Arbeit.",
-          "Kommen Sie gleich noch einmal zu mir – die Peilung läuft schon.",
-        ], B);
-        erledigen("orthogon_bericht");
-        welt.aktualisieren();
-        await belohnung({ xp: 30, grund: "Bericht erstattet: Orthogon" });
-        return;
-      }
-      await organonGespraech(welt, B);
-      return;
-    }
-    if (!istErledigt("orthogon_auftrag")) {
-      await dialog(VEGA, [
-        "Sorell hat den Speicher des Rauschkerns ausgelesen. Darin war eine Liste mit Zielen. Das nächste heißt Orthogon.",
-        "Orthogon ist ein Wüstenplanet am Rand unseres Systems. Dort steht ein Tempel, älter als jede Kolonie. Seine Erbauer haben auf einer Normtafel festgehalten, wie man richtig schreibt. Unsere Bordcomputer gleichen bis heute jedes Wort damit ab – daher hat die Station ihren Namen.",
-        "Seit ein paar Tagen meldet die Forschungsgruppe von Dr. Castell, dass sich im Tempel Steine verschieben. Und in unseren Funksprüchen tauchen Rechtschreibfehler auf, die vorher keiner gemacht hat.",
-        "Fliegen Sie hin. Das Shuttle ist bereit, die Schleuse kennen Sie.",
-      ], B);
-      erledigen("orthogon_auftrag");
-      welt.aktualisieren();
-      return;
-    }
-    await dialog(VEGA, "Orthogon wartet. Dr. Castell erwartet Sie im Lager vor dem Tempel.", B);
-    return;
-  }
   if (istErledigt("station_ende")) {
-    await dialog(VEGA, "Das Shuttle wartet im Hangar – die Luftschleuse ist an der Südwand. Der Kolonios-Gürtel braucht Sie.", B);
+    // Die drei Welten sind frei wählbar. Berichte nimmt Vega in jeder Reihenfolge an, auch mehrere auf einmal.
+    if (offeneBerichte(zustand).length) return berichte(welt, B);
+    // Echo: erst wenn alle drei Welten berichtet sind (ältere Spielstände, die Echo schon kennen, gehen direkt weiter)
+    if (bereitFuerEcho(zustand) || istErledigt("echo_auftrag")) return echoGespraech(welt, B);
+    const offen = offeneWelten(zustand);
+    await dialog(VEGA, [
+      offen.length === 1 ? `Eine Störquelle sendet noch: ${offen[0].wo}. Danach können wir den Ursprung orten.`
+        : `${offen.length === 3 ? "Drei" : "Zwei"} Störquellen senden noch: ${aufzaehlen(offen.map((w) => w.wo))}. Wohin Sie als Nächstes fliegen, entscheiden Sie.`,
+      "Das Shuttle steht im Hangar bereit, die Luftschleuse ist an der Südwand. Und wenn Sie erst die Grundlagen auffrischen möchten: Dr. Lind und ihr Sprachlabor sind hier an Bord.",
+    ], B);
     return;
   }
   if (istErledigt("station_funkspruch") && istErledigt("station_logbuch")) {
     await dialog(VEGA, [
       "Saubere Arbeit. Die ersten Nachrichten kommen wieder klar herein – zum ersten Mal seit Tagen.",
-      "Aber das Rauschen kommt von draußen, nicht von uns. Die Peilung zeigt in den Kolonios-Gürtel – den Asteroidenring um den Gasriesen Kolonios.",
-      "Dort arbeitet eine kleine Bergbaukolonie. Seit Tagen schickt sie nur noch Satzfetzen: Kommas fehlen, Anführungszeichen hängen in der Luft, aus Fragen werden Befehle.",
-      "Das Shuttle steht im Hangar bereit, die Schleuse ist an der Südwand. Finden Sie heraus, was dort draußen sendet.",
+      "Aber das Rauschen kommt von draußen, nicht von uns. Die Peilung zeigt gleich drei Störquellen: im Kolonios-Gürtel, auf Orthogon und auf Organon.",
+      "Jede stört etwas anderes. Aus dem Kolonios-Gürtel kommen Sätze ohne Kommas, von Orthogon Wörter voller Rechtschreibfehler, und auf Organon gerät die Grammatik aus den Fugen.",
+      "Wo Sie anfangen, entscheiden Sie. Sie können eine Welt auch zwischendurch verlassen und später dort weitermachen.",
+      "Erst wenn alle drei Quellen schweigen, können wir den Ursprung orten. Das Shuttle steht im Hangar bereit, die Schleuse ist an der Südwand.",
     ], B);
     if (!istErledigt("station_ende")) { erledigen("station_ende"); welt.aktualisieren(); }
     return;
@@ -137,44 +110,46 @@ async function vega(welt) {
   await dialog(VEGA, "Die Funkkonsole im Nordwesten und Tareks Logbuch warten noch. Je schneller die Verbindung steht, desto besser.", B);
 }
 
-/** Vega nach Orthogon: der Auftrag für Organon, danach weiter mit Echo. */
-async function organonGespraech(welt, B) {
-  if (!istErledigt("organon_auftrag")) {
-    await dialog(VEGA, [
-      "Die Peilung hat noch ein Ziel gefunden, bevor sie den Ursprung erreicht: Organon.",
-      "Organon ist kein gewöhnlicher Planet. Er lebt. Ein einziger Organismus, so groß wie eine Welt – mit Knochen, Muskeln, Nerven und einem Herz. Die Xenobiologin Dr. Selma Haddad erforscht ihn mit einer kleinen Gruppe.",
-      "Seit Wochen kommen Haddads Funksprüche seltsam an. Die Wörter stimmen, aber die Formen nicht: „wegen dem“, „er frägt“, „die Daten zeigt“. Diesmal trifft es die Grammatik – das Gerüst der Sprache.",
-      "Ein Rat: Falls Sie das Sprachlabor bei Dr. Lind noch nicht kennen – dort erfahren Sie, wie Wortarten, Satzglieder und Zeitformen funktionieren. Auf Organon brauchen Sie das alles.",
-      "Das Shuttle ist bereit. Die Schleuse ist an der Südwand.",
-    ], B);
-    erledigen("organon_auftrag");
+/** Was Vega zu jeder geschafften Welt sagt. */
+const BERICHTE = {
+  kolonios: [
+    "Ich habe Kades Meldung gelesen. Ein Rauschkern – mitten im Gürtel, und gebaut von niemandem, den wir kennen.",
+    "Sie haben die Kolonie wieder auf Sendung gebracht. Okafors Schichtberichte kommen fehlerfrei an, Sorells Daten auch. Gute Arbeit.",
+  ],
+  orthogon: [
+    "Castell hat mir alles geschickt. Die Normtafel ist stabil, und unsere Bordcomputer schreiben wieder fehlerfrei.",
+    "LOT-4 hat recht: Wer auch immer Obliquus gebaut hat, will nicht, dass Sprache kaputtgeht. Nur, dass sie ungenau wird. Ein bisschen schief, überall. Sehr gute Arbeit.",
+  ],
+  organon: [
+    "Haddad hat sich gemeldet. Organons Herz schlägt wieder gleichmäßig, und die Wucherungen bilden sich zurück. Ihre Funksprüche kommen fehlerfrei an – zum ersten Mal seit Wochen.",
+    "VITA hat mir die Daten des Parasiten geschickt. Malformis ist nicht von selbst gewachsen. Jemand hat ihn dort eingepflanzt. Hervorragende Arbeit.",
+  ],
+};
+
+/** Vega nimmt alle offenen Berichte entgegen und sagt, wie es weitergeht. */
+async function berichte(welt, B) {
+  for (const w of offeneBerichte(zustand)) {
+    await dialog(VEGA, BERICHTE[w.id], B);
+    erledigen(`${w.id}_bericht`);
     welt.aktualisieren();
-    if (!istErledigt("echo_auftrag")) return;
+    await belohnung({ xp: 30, grund: `Bericht erstattet: ${w.id === "kolonios" ? "Der Kolonios-Gürtel" : w.name}` });
   }
-  // Ältere Spielstände, die Echo schon kennen, gehen direkt weiter
-  if (istErledigt("echo_auftrag")) {
-    await echoGespraech(welt, B);
-    return;
+  if (istErledigt("echo_auftrag")) return; // ältere Spielstände: Echo ist schon bekannt
+  const offen = offeneWelten(zustand);
+  if (offen.length === 0) {
+    await dialog(VEGA, [
+      "Rauschkern, Obliquus, Malformis: drei Welten, drei Störer, eine Signatur.",
+      "Die Peilung ist fast fertig. Kommen Sie gleich noch einmal zu mir.",
+    ], B);
+  } else if (offen.length === 1) {
+    const besiegt = WELTEN.filter((w) => !offen.includes(w)).map((w) => w.stoerer);
+    await dialog(VEGA, `${aufzaehlen(besiegt)} tragen dieselbe Signatur. Das ist kein Zufall mehr. Jetzt fehlt nur noch die Störquelle ${offen[0].wo}, dann können wir den Ursprung orten.`, B);
+  } else {
+    await dialog(VEGA, `Wenn jemand diesen Störer absichtlich dort abgestellt hat, dann ist er nicht der einzige. Zwei Quellen senden noch: ${aufzaehlen(offen.map((w) => w.wo))}. Wohin Sie als Nächstes fliegen, entscheiden Sie.`, B);
   }
-  if (istErledigt("organon_boss")) {
-    if (!istErledigt("organon_bericht")) {
-      await dialog(VEGA, [
-        "Haddad hat sich gemeldet. Organons Herz schlägt wieder gleichmäßig, und die Wucherungen bilden sich zurück. Ihre Funksprüche kommen fehlerfrei an – zum ersten Mal seit Wochen.",
-        "VITA hat mir die Daten des Parasiten geschickt. Rauschkern, Obliquus, Malformis: drei Welten, drei Störer, eine Signatur.",
-        "Die Peilung ist fast fertig. Kommen Sie gleich noch einmal zu mir.",
-      ], B);
-      erledigen("organon_bericht");
-      welt.aktualisieren();
-      await belohnung({ xp: 30, grund: "Bericht erstattet: Organon" });
-      return;
-    }
-    await echoGespraech(welt, B);
-    return;
-  }
-  await dialog(VEGA, "Organon wartet. Dr. Haddad erwartet Sie in der Atemhöhle.", B);
 }
 
-/** Vega nach Organon: der Auftrag für Echo, danach der Abschluss. */
+/** Vega nach allen drei Welten: der Auftrag für Echo, danach der Abschluss. */
 async function echoGespraech(welt, B) {
   if (istErledigt("echo_boss")) {
     if (istErledigt("echo_bericht")) {
@@ -224,21 +199,7 @@ async function schleuse(welt) {
     await dialog("Luftschleuse", "Zugang gesperrt. Für einen Shuttleflug ist eine Freigabe der Kommandantin nötig.");
     return;
   }
-  if (istErledigt("orthogon_auftrag")) {
-    const ziele = [
-      ...(istErledigt("echo_auftrag") ? [["Zum Mond Echo", () => { if (!istErledigt("echo_start")) erledigen("echo_start"); welt.reisen("echo", "landung"); }]] : []),
-      ...(istErledigt("organon_auftrag") ? [["Nach Organon", () => { if (!istErledigt("organon_start")) erledigen("organon_start"); welt.reisen("organon", "landung"); }]] : []),
-      ["Nach Orthogon", () => { if (!istErledigt("orthogon_start")) erledigen("orthogon_start"); welt.reisen("orthogon", "landung"); }],
-      ["In den Kolonios-Gürtel", () => welt.reisen("kolonios", "landung")],
-    ];
-    const ziel = await frage("Luftschleuse", "Shuttle startbereit. Wohin soll es gehen?", [...ziele.map(([t]) => t), "Noch nicht"]);
-    ziele[ziel]?.[1]();
-    return;
-  }
-  const wahl = await frage("Luftschleuse", "Shuttle startbereit. Kurs: Kolonios-Gürtel, Landeplatz auf dem Punkt-Asteroiden. Starten?", ["Starten", "Noch nicht"]);
-  if (wahl !== 0) return;
-  if (!istErledigt("kolonios_start")) erledigen("kolonios_start");
-  welt.reisen("kolonios", "landung");
+  await kurswahl(welt);
 }
 
 async function funkkonsole(welt) {
@@ -428,10 +389,7 @@ export default {
     {
       id: "vega", art: "npc", name: VEGA, bild: "npc_vega", x: 15, y: 8, aktion: vega,
       hinweis: "Mit Kommandantin Vega sprechen",
-      marker: (z) => !z.erledigt.station_ausweis || (z.erledigt.station_funkspruch && z.erledigt.station_logbuch && !z.erledigt.station_ende) || (z.erledigt.kolonios_boss && !z.erledigt.kolonios_bericht)
-        || (z.erledigt.kolonios_bericht && !z.erledigt.orthogon_auftrag) || (z.erledigt.orthogon_boss && !z.erledigt.orthogon_bericht)
-        || (z.erledigt.orthogon_bericht && !z.erledigt.organon_auftrag) || (z.erledigt.organon_boss && !z.erledigt.organon_bericht)
-        || (z.erledigt.organon_bericht && !z.erledigt.echo_auftrag) || (z.erledigt.echo_boss && !z.erledigt.echo_bericht),
+      marker: (z) => !z.erledigt.station_ausweis || (z.erledigt.station_funkspruch && z.erledigt.station_logbuch && !z.erledigt.station_ende) || vegaErwartet(z),
     },
     {
       id: "tarek", art: "npc", name: TAREK, bild: "npc_tarek", x: 22, y: 5, aktion: tarek, wiederholen: { station_logbuch: LOGBUCH },
@@ -447,8 +405,8 @@ export default {
       id: "schleuse", art: "objekt", name: "Luftschleuse", bild: "schleuse", x: 14, y: 18, breite: 2, aktion: schleuse,
       hinweis: "Zum Shuttle-Hangar",
       leuchtet: (z) => Boolean(z.erledigt.station_ende),
-      marker: (z) => (z.erledigt.station_ende && !z.erledigt.kolonios_start) || (z.erledigt.orthogon_auftrag && !z.erledigt.orthogon_start)
-        || (z.erledigt.organon_auftrag && !z.erledigt.organon_start) || (z.erledigt.echo_auftrag && !z.erledigt.echo_start),
+      // Es gibt etwas zu tun draußen, und Vega wartet nicht gerade auf einen Bericht
+      marker: (z) => weltenOffen(z) && !vegaErwartet(z) && (offeneWelten(z).length > 0 || (z.erledigt.echo_auftrag && !z.erledigt.echo_boss)),
     },
     // Sprachlabor: blaue Marker für Nebenquests
     {

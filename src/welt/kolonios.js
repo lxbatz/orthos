@@ -11,10 +11,11 @@ import { questStarten } from "./quest.js";
 import { belohnung } from "../ui/belohnung.js";
 import { bild } from "../ui/bilder.js";
 import { kampf } from "../ui/kampf.js";
-import { istErledigt, erledigen } from "../zustand.js";
+import { zustand, istErledigt, erledigen } from "../zustand.js";
+import { signaturVergleich } from "./weltstand.js";
 import { LAYOUT } from "./kolonios_layout.js";
 import { LANDUNG, SCHICHT, DIKTAT_SONDE, LABOR, FUNK, DIKTAT_WARNUNG, RAUSCHKERN, INFINITIV } from "../inhalte/kolonios.js";
-import { bordcomputerBenutzen } from "../ui/bordcomputer.js";
+import { shuttleBenutzen } from "../ui/kurswahl.js";
 
 const MORENO = "Pilotin Moreno";
 const OKAFOR = "Vorarbeiter Okafor";
@@ -226,15 +227,9 @@ async function rauschkern(welt) {
   await dialog(KADE, [
     "Kade im Helmfunk: „Alle Kanäle klar! Okafor flucht schon wieder in ganzen Sätzen.“",
     "„Aber eins gefällt mir nicht: Der Rauschkern war nicht von hier. Sorell sagt, die Bauweise passt zu keiner Kolonie im System. Jemand hat ihn hergebracht.“",
+    ...(signaturVergleich(zustand, "kolonios") ? [`„Und seine Signatur ist kein Zufall. ${signaturVergleich(zustand, "kolonios")}“`] : []),
     "„Fliegen Sie zurück zur Station und erstatten Sie Kommandantin Vega Bericht.“",
   ], bild("npc_kade"));
-}
-
-async function shuttle(welt) {
-  const wahl = await frage("Shuttle", "Das Shuttle ist startbereit. Zurück zur Station Orthos? Über den Bordcomputer des Shuttles erreichst du auch deine Crewakte und das Regelarchiv.", ["Zur Station fliegen", "🖥️ Bordcomputer", "Hierbleiben"]);
-  if (wahl === 1) return bordcomputerBenutzen();
-  if (wahl !== 0) return;
-  welt.reisen("station", "schleuse");
 }
 
 export default {
@@ -250,8 +245,8 @@ export default {
   },
   objekte: [
     {
-      id: "shuttle", art: "objekt", name: "Shuttle", bild: "shuttle", x: 33, y: 71, breite: 2, hoehe: 2, aktion: shuttle,
-      hinweis: "Mit dem Shuttle zurückfliegen",
+      id: "shuttle", art: "objekt", name: "Shuttle", bild: "shuttle", x: 33, y: 71, breite: 2, hoehe: 2, aktion: shuttleBenutzen,
+      hinweis: "Shuttle: Kurs wählen",
       marker: (z) => z.erledigt.kolonios_boss && !z.erledigt.kolonios_bericht,
     },
     {

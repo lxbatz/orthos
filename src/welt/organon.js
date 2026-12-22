@@ -15,10 +15,11 @@ import { questStarten } from "./quest.js";
 import { belohnung } from "../ui/belohnung.js";
 import { bild } from "../ui/bilder.js";
 import { kampf } from "../ui/kampf.js";
-import { istErledigt, erledigen } from "../zustand.js";
+import { zustand, istErledigt, erledigen } from "../zustand.js";
+import { signaturVergleich } from "./weltstand.js";
 import { RASTER, MEMBRANEN, WUCHER } from "./organon_layout.js";
 import { PROBEN, KNOCHEN, GELENKE, MUSKEL, REFLEX, NERVEN, SYNAPSE, WIRBEL, DIKTAT_SIGNAL, MALFORMIS, ARTIKEL } from "../inhalte/organon.js";
-import { bordcomputerBenutzen } from "../ui/bordcomputer.js";
+import { shuttleBenutzen } from "../ui/kurswahl.js";
 
 const HADDAD = "Dr. Selma Haddad";
 const WILK = "Dr. Tomasz Wilk";
@@ -298,18 +299,11 @@ async function malformis(welt) {
   await belohnung({ xp: 180, grund: "Endgegner besiegt: Malformis", fanfare: true });
   await dialog(VITA, [
     "VITA schwebt heran und scannt die Reste. „Puls: 62, regelmäßig. Patient stabil.“",
-    "„Der Parasit trägt eine fremde Signatur. Sie stimmt mit dem Rauschkern aus dem Kolonios-Gürtel und mit Obliquus von Orthogon überein.“",
+    `„Der Parasit trägt eine fremde Signatur. ${signaturVergleich(zustand, "organon") || "Sie passt zu keinem Organismus in meiner Datenbank."}“`,
     "„Jemand hat ihn hier eingepflanzt. Ich empfehle, Kommandantin Vega zu informieren.“",
   ], bild("npc_vita"));
   const wahl = await frage(HADDAD, "Haddad im Helmfunk: „Sie haben Organon gerettet! Soll VITA Sie zur Atemhöhle bringen? Dort steht das Shuttle.“", ["Ja, zur Atemhöhle", "Ich bleibe noch"], bild("npc_haddad"));
   if (wahl === 0) welt.reisen("organon", "landung");
-}
-
-async function shuttle(welt) {
-  const wahl = await frage("Shuttle", "Das Shuttle ist startbereit. Zurück zur Station Orthos? Über den Bordcomputer des Shuttles erreichst du auch deine Crewakte und das Regelarchiv.", ["Zur Station fliegen", "🖥️ Bordcomputer", "Hierbleiben"]);
-  if (wahl === 1) return bordcomputerBenutzen();
-  if (wahl !== 0) return;
-  welt.reisen("station", "schleuse");
 }
 
 export default {
@@ -325,8 +319,8 @@ export default {
   },
   objekte: [
     {
-      id: "shuttle", art: "objekt", name: "Shuttle", bild: "shuttle", x: 16, y: 120, breite: 2, hoehe: 2, aktion: shuttle,
-      hinweis: "Mit dem Shuttle zurückfliegen",
+      id: "shuttle", art: "objekt", name: "Shuttle", bild: "shuttle", x: 16, y: 120, breite: 2, hoehe: 2, aktion: shuttleBenutzen,
+      hinweis: "Shuttle: Kurs wählen",
       marker: (z) => z.erledigt.organon_boss && !z.erledigt.organon_bericht,
     },
     {

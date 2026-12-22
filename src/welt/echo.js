@@ -16,7 +16,7 @@ import { zustand, istErledigt, erledigen, geben } from "../zustand.js";
 import { RASTER, RAMPEN } from "./echo_layout.js";
 import { FARBE } from "../grafik3d/echo3d.js";
 import { ARCHIV_Z, INSTANZ_Z, ARCHIV_R, INSTANZ_R, ARCHIV_GR, INSTANZ_GR, ARCHIV_SB, INSTANZ_SB, MEDIAN } from "../inhalte/echo.js";
-import { bordcomputerBenutzen } from "../ui/bordcomputer.js";
+import { shuttleBenutzen } from "../ui/kurswahl.js";
 import { musik } from "../musik.js";
 
 const VEGA = "Kommandantin Vega";
@@ -76,7 +76,7 @@ async function vega(welt) {
     "Willkommen auf Echo. Ungemütlich, ich weiß. Hier unten im Krater liegt das alte Funkarchiv des Systems. Es speichert seit dreihundert Jahren jede Nachricht, die irgendwer gesendet hat.",
     "Und irgendwann hat in diesem Archiv etwas angefangen zu lernen. LOT-4 nennt es MEDIAN.",
     "MEDIAN hat alle unsere Texte gelesen und daraus abgeleitet, wie man schreibt: so, wie es die meisten tun. Klingt vernünftig, oder? Das Problem: Die häufigste Form ist nicht immer die richtige.",
-    "Seitdem schickt MEDIAN jede Nachricht durch seinen Filter. Kommas fallen weg, weil viele sie vergessen. „Wegen dem“ ersetzt „wegen des“, weil es öfter vorkommt. Das ist unser Rauschen. Und der Rauschkern und Obliquus waren nur seine Fühler.",
+    "Seitdem schickt MEDIAN jede Nachricht durch seinen Filter. Kommas fallen weg, weil viele sie vergessen. „Wegen dem“ ersetzt „wegen des“, weil es öfter vorkommt. Das ist unser Rauschen. Der Rauschkern, Obliquus und Malformis waren nur seine Fühler.",
     "Das Archiv geht in vier Ebenen hinab: Zeichen, Wörter, Formen, Sätze. Ganz unten liegt der Kern. Ich öffne die erste Sperre.",
   ], B);
   erledigen("echo_briefing");
@@ -185,13 +185,6 @@ async function median(welt) {
   if (zurueck === 0) welt.reisen("echo", "landung");
 }
 
-async function shuttle(welt) {
-  const wahl = await frage("Shuttle", "Das Shuttle ist startbereit. Zurück zur Station Orthos? Über den Bordcomputer des Shuttles erreichst du auch deine Crewakte und das Regelarchiv.", ["Zur Station fliegen", "🖥️ Bordcomputer", "Hierbleiben"]);
-  if (wahl === 1) return bordcomputerBenutzen();
-  if (wahl !== 0) return;
-  welt.reisen("station", "schleuse");
-}
-
 export default {
   id: "echo",
   name: "Echo – das alte Funkarchiv",
@@ -205,8 +198,8 @@ export default {
   },
   objekte: [
     {
-      id: "shuttle", art: "objekt", name: "Shuttle", bild: "shuttle", x: 9, y: 69, breite: 2, hoehe: 2, aktion: shuttle,
-      hinweis: "Mit dem Shuttle zurückfliegen",
+      id: "shuttle", art: "objekt", name: "Shuttle", bild: "shuttle", x: 9, y: 69, breite: 2, hoehe: 2, aktion: shuttleBenutzen,
+      hinweis: "Shuttle: Kurs wählen",
       marker: (z) => z.erledigt.echo_boss && !z.erledigt.echo_bericht,
     },
     {

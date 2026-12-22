@@ -14,6 +14,7 @@ import { ton } from "../ton.js";
 import { istOffen, schliessen, hinweis, toast, beimSchliessen, el, knopf, fensterRuhig, fensterRuhigSetzen } from "../ui/fenster.js";
 import { hudSperreSetzen, hudEinstellungen } from "../ui/hud.js";
 import { bildSetzen } from "../ui/bilder.js";
+import { kurswahl } from "../ui/kurswahl.js";
 import { musik, grollen } from "../musik.js";
 import { AUSSEHEN } from "../grafik16/figuren.js";
 import { PORTRAITS, portraitBild } from "../grafik16/portraits.js";
@@ -820,6 +821,11 @@ export class Spiel3D {
       }),
       blicken: (tx, ty) => { const p = this.held.gruppe.position; this.heldBlick = Math.atan2(welt(tx) - p.x, welt(ty) - p.z); },
     };
+  }
+
+  /** Das Shuttle von unterwegs rufen (Fenster „Aufgaben“): Kurswahl, ohne zum Landeplatz zu laufen. */
+  shuttleRufen() {
+    return this.ausloesen({ aktion: kurswahl });
   }
 
   /** Ein Auslöser der Karte (z. B. „die Figur betritt den Vorhof“) startet einen Ablauf wie ein Gespräch. */
