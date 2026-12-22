@@ -473,9 +473,9 @@ function haarDetail() {
   const verzug = grobFeld(N, 4, (x, y) => fbm(x, y, N, 64, 161, 3));
   return detailKarte(N, (x, y) => {
     const xw = x + (verzug(x, y) - 0.5) * 30;                         // Strähnen schwingen leicht
-    // Rauschen mit schmalen, langen Zellen: Büschel (7 × 56 px) und einzelne Strähnen (3 × 28 px)
-    const bueschel = rauschen(xw * 8, y, 56, (N * 8) / 56 | 0, 163, N / 56 | 0) ;
-    const straehne = rauschen(xw * 8, y, 24, (N * 8) / 24 | 0, 167, N / 24 | 0);
+    // Rauschen mit schmalen, langen Zellen: Büschel (8 × 64 px) und einzelne Strähnen (4 × 32 px); Zellen teilen die Kachel ohne Rest, sonst gibt es eine Naht
+    const bueschel = rauschen(xw * 8, y, 64, (N * 8) / 64, 163, N / 64);
+    const straehne = rauschen(xw * 8, y, 32, (N * 8) / 32, 167, N / 32);
     const fein = Math.sin((xw / 2.6) * Math.PI * 2 + straehne * 5) * 0.5 + 0.5;
     const h = bueschel * 0.55 + straehne * 0.3 + fein * 0.15;
     return [0.18 + h * 0.7, 0.66 - bueschel * 0.32 - fein * 0.06, 0.5 + (bueschel - 0.5) * 0.45 + (straehne - 0.5) * 0.3 + (fein - 0.5) * 0.08];
@@ -496,9 +496,10 @@ const karten = new Map();
 /**
  * Detail-Textur auf ein bestehendes Material legen (triplanar, ohne Texturkoordinaten).
  * maske: Name eines Vertex-Attributs (1 = keine Details, etwa Haut auf der Körperhülle).
+ * skala, hoehe: andere Feinheit und Stärke als in DETAILS.
  */
-export function detailAuflegen(material, art, { maske = null } = {}) {
-  const d = DETAILS[art];
+export function detailAuflegen(material, art, { maske = null, ...anders } = {}) {
+  const d = { ...DETAILS[art], ...anders };
   if (!karten.has(art)) karten.set(art, d.karte());
   const uniforms = {
     detailKarte: { value: karten.get(art) },

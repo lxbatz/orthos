@@ -5,21 +5,29 @@ Die Skripte sind die Quelle; die erzeugten Daten liegen als JavaScript-Module in
 
 | Skript | Erzeugt | Inhalt |
 |---|---|---|
-| `koerper.py` | `src/grafik3d/koerper_daten.js` | durchgehende Körperhülle (Rumpf, Arme, Beine, Stiefel) mit Händen, Körperart `m` und `w` |
+| `figuren.py` (mit `koepfe.py`, `haare.py`, `kleidung.py`, `sdf.py`) | `src/grafik3d/figuren_daten.js` | alle Teile der Figuren: 8 Köpfe, Münder und Brauen je Ausdruck, 19 Frisuren, 5 Bärte, 2 Körper mit Händen und Stiefeln, 5 Anzüge, Ausrüstung |
 | `objekte.py` | `src/grafik3d/objekte_daten.js` | Objekte mit eingebackener Umgebungsverschattung: Shuttle, Terminals, Funkkonsole, Konsole, Schleuse, Lichtsäule, Kistenstapel, Ausrüstungskisten, Frachtcontainer, Antenne |
 | `robokatze.py` | `src/grafik3d/robokatze_daten.js` | *KASI*, die Roboterkatze der Station: Schalenteile, Kugelgelenke, 24 Knochen, Leuchtteile als eigenes Netz. Ein Geschenk aus dem Flurfunk-Projekt; Laufzeit in `src/grafik3d/robokatze.js` |
 
 ```bash
-python3 tools/blender/koerper.py -- export src/grafik3d/koerper_daten.js
+python3 tools/blender/figuren.py -- export src/grafik3d/figuren_daten.js     # alles, rund 100 Sekunden
+python3 tools/blender/figuren.py -- teile /tmp/teile haar_bob kopf_m2         # einzelne Teile ausprobieren …
+python3 tools/blender/figuren.py -- packen src/grafik3d/figuren_daten.js /tmp/teile   # … und aus einem vollständigen Ordner zusammenpacken
 python3 tools/blender/objekte.py -- export src/grafik3d/objekte_daten.js
 python3 tools/blender/robokatze.py -- export src/grafik3d/robokatze_daten.js
 ```
 
-**Körper:** Ein Skelettgraph mit dem Skin-Modifier ergibt eine geschlossene Hülle, die Gelenke liegen genau dort,
-wo das Spiel seine Gelenk-Gruppen hat (`figuren.js`). Die Gewichte kommen aus der automatischen Gewichtung von Blender;
-die Hände werden danach angesetzt und hängen fest am Unterarm. Jede Fläche trägt eine Region (Haut, Kleid, Akzent,
-Hose, Stiefel, Sohle, Unterarm, Hand); das Spiel färbt sie nach `AUSSEHEN`. Eine Figur nutzt die Hülle, wenn in
-`AUSSEHEN` `koerper: "m"` oder `koerper: "w"` steht. Kopf, Gesicht, Frisur und Ausrüstung baut weiterhin das Spiel.
+**Figuren:** Die Formen sind als Abstandsfelder beschrieben (`sdf.py`: Kugeln, Kapseln, Platten, Strähnen, weich verbunden).
+Daraus entsteht ein feines Netz, das Blender ausdünnt; die Normalen kommen aus der Form selbst, darum wirken auch wenige
+Dreiecke rund. Je Ecke werden Verschattung und Röte (Wangen, Nase, Ohren) gespeichert, je Dreieck ein Farbbereich (`FARBEN`).
+Symmetrische Teile speichern nur eine Hälfte. Die Gelenke liegen genau dort, wo das Spiel sie hat (`src/grafik3d/figuren.js`).
+
+- `koepfe.py`: Kopfformen `w1`–`w4`, `m1`–`m4` (Tabelle `FORMEN`), Münder, Brauen, Alien-Merkmale. Augäpfel und Lider baut das Spiel, weil sie sich bewegen.
+- `haare.py`: Frisuren und Bärte aus dicken Strähnen auf einer Haarkappe (`LINIE` = Haaransatz).
+- `kleidung.py`: Körper, Anzüge (`crew`, `kittel`, `weste`, `feld`, `taktik`) je für `m` und `w`, Abzeichen, Ausrüstung.
+
+Das Spiel setzt die Teile in `src/grafik3d/figurteile.js` nach `AUSSEHEN` zusammen (`koerper`, `kopfform`, `haarform`, `bartform`,
+`anzug`, `rang`, `tasche`), färbt sie und verbindet sie zu drei Meshes je Figur: Körper, Haare, Leuchtteile.
 
 **Objekte:** Abgeschrägte Kanten, Paneele und Griffe; danach wird je Ecke die Umgebungsverschattung berechnet und mit
 der Grundfarbe in die Vertexfarben gebacken. Im Spiel genügt ein Material ohne Textur (`src/grafik3d/blenderobjekte.js`).

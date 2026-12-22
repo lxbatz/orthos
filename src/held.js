@@ -57,11 +57,12 @@ export function aussehenFuer(klasse, w) {
   const basis = AUSSEHEN[klassenTextur(klasse)];
   if (!w || !Object.keys(w).length) return basis;
   const d = { ...basis };
+  if (w.form && w.form !== d.koerper) { d.koerper = w.form; d.kopfform = `${w.form}1`; } // Körper und Kopf der 3D-Figur
   if (w.haut) d.haut = w.haut;
   if (w.haare) d.haare = w.haare;
   const frisur = w.frisur ?? (w.form && FORM_FRISUR[klasse]?.[w.form]);
-  if (frisur) d.frisur = frisur;
-  if (w.bart !== undefined) d.bart = w.bart || undefined;
+  if (frisur && frisur !== d.frisur) { d.frisur = frisur; delete d.haarform; } // eigene Wahl vor der Frisur der Klasse
+  if (w.bart !== undefined && w.bart !== (d.bart ?? "")) { d.bart = w.bart || undefined; delete d.bartform; }
   if (d.bart) d.bartfarbe = d.haare;
   if (w.kleid) d.kleid = w.kleid;
   if (w.akzent) d.akzent = w.akzent;

@@ -78,7 +78,7 @@ export function vorschauElement() {
 /** Zeigt die Figur mit diesem Aussehen (d wie AUSSEHEN, portrait wie PORTRAITS). */
 export function vorschauSetzen(d, schluessel, portrait) {
   if (!renderer) return;
-  if (figur) szene.remove(figur.gruppe);
+  figur?.entsorgen();
   figur = figurBauen(d, schluessel, portrait);
   szene.add(figur.gruppe);
   // Kamera so setzen, dass die ganze Figur (auch mit Hut) ins Bild passt
