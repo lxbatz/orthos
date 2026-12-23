@@ -197,6 +197,7 @@
       <li><a href="#gegner">Gegner mit Charakter</a></li>
       <li><a href="#wahl">Du entscheidest, was du übst</a></li>
       <li><a href="#crew">Neue Gesichter für die Crew</a></li>
+      <li><a href="#schreiben">Selbst schreiben statt nur auswählen</a></li>
       <li><a href="#lernende">Für Lernende gebaut</a></li>
       <li><a href="#grenzen">Grenzen und Abstriche</a></li>
       <li><a href="#fazit">Was wir mitnehmen</a></li>
@@ -988,6 +989,36 @@ Was ich übrigens eigentlich meinte, waren die kleinen Gegner, die durch die Lev
       <p>Mehr Details kosten Rechenzeit, und ein iPad war schon einmal abgestürzt. Deshalb werden alle Teile einer Figur zu wenigen Stücken verbunden. Die Grafikkarte bekommt pro Figur nur noch etwa 5 statt 37 Zeichenbefehle. Dafür ist die Datei mit den Modellen größer: Beim ersten Start lädt das Spiel rund 1,5 MB mehr. Wie flüssig das auf den Geräten der Lernenden läuft, zeigt erst der nächste Klassentest.</p>
     </section>
 
+    <!-- Selbst schreiben -->
+    <section id="schreiben">
+      <h2><span class="zeit">23. Dezember</span>Selbst schreiben statt nur auswählen</h2>
+      <p>Im Heft steht keine Auswahl von A bis C. In einer Klausur muss man Fehler selbst finden und selbst verbessern. Genau das fehlte im Spiel noch. Auf den Vorschlag, es zu ergänzen, kam eine klare Vorgabe:</p>
+      <figure class="prompt">
+        <figcaption><span class="wer">Herr Batzke</span><time datetime="2026-12-23T10:23">23.12.2026, 10:23</time></figcaption>
+        <blockquote>Alles, was jetzt noch offen ist, bitte einbauen. […] Bei den Schreibaufgaben in Orthos bitte weiterhin ein spielinterner Check ohne KI Funktion. Weiterhin sollen beide Spiele ohne Anmeldung und ohne Upload irgendwelcher Daten ablaufen.</blockquote>
+      </figure>
+      <ul class="punkte">
+        <li><b>Datenstrom:</b> Ein Funkspruch kommt ohne Lücken und ganz in Kleinbuchstaben an. Man setzt die Wortgrenzen und die Großbuchstaben.</li>
+        <li><b>Fehler finden:</b> Ein Text enthält Fehler, aber niemand sagt, wo. Man verbessert sie oder setzt das passende Korrekturzeichen: R, Gr, Z oder Sb.</li>
+        <li><b>Verbessern:</b> Man schreibt einen misslungenen Satz ganz neu.</li>
+      </ul>
+      <figure class="bild">
+        <img src="bilder/fehler_finden.jpg" alt="Ein kurzer Text mit Korrekturrand; einige Wörter tragen die Zeichen Sb, Gr und R" loading="lazy"><figcaption>Fehler finden: Nach dem ersten Versuch zeigt der Rand nur, in welcher Zeile noch etwas steckt</figcaption>
+      </figure>
+      <p>Das Spiel vergleicht die Eingabe mit hinterlegten richtigen Fassungen. Das geht ohne KI, aber nur, wenn wirklich jede richtige Fassung hinterlegt ist. Darf es <i>des Aufwands</i> und <i>des Aufwandes</i> heißen? Lässt sich <i>weil</i> durch <i>denn</i> ersetzen? Solche Fragen musste Claude Code bei jedem Satz vorher klären.</p>
+      <h3>Die Abschlussklausur</h3>
+      <p>Nach dem Finale wartet bei Kommandantin Vega eine letzte Mission: ein Text von rund 230 Wörtern mit 24 Fehlern, sechs aus jedem Bereich. Es gibt keine Markierung, keine Hilfsmittel und nur eine Abgabe. Danach sieht man seinen Text mit Korrekturrand, wie nach einer echten Klausur, dazu den Fehlerquotienten und eine Auswertung nach Bereichen. Wer weiterüben möchte, kommt von dort direkt ins Training. Es gibt zwei Fassungen, die sich abwechseln.</p>
+      <div class="paar">
+        <figure><img src="bilder/klausur_schreiben.jpg" alt="Die Abschlussklausur beim Überarbeiten: verbesserte Wörter sind blau, gelöschte durchgestrichen" loading="lazy"><figcaption>Beim Überarbeiten: Das Spiel verrät nicht, ob eine Änderung richtig ist</figcaption></figure>
+        <figure><img src="bilder/klausur_auswertung.jpg" alt="Auswertung der Klausur: 17 von 24 Fehlern verbessert, aufgeteilt nach R, Gr, Z und Sb, darunter der Text mit Korrekturrand" loading="lazy"><figcaption>Die Auswertung nach Bereichen, darunter der eigene Text mit Korrekturrand</figcaption></figure>
+      </div>
+      <h3>Zwei neue Aufträge</h3>
+      <p>Zwei Themen aus dem Fehlerkatalog hatten bis dahin noch keinen eigenen Ort: Auf der Station bringt Redakteurin Feldt zerfallene Zitate wieder in Ordnung. In Orthogon setzt Restaurator Winkler Tafeln zusammen, bei denen es um Getrennt- und Zusammenschreibung geht.</p>
+      <figure class="bild">
+        <img src="bilder/feldt.jpg" alt="Redakteurin Feldt auf der Station im Gespräch" loading="lazy"><figcaption>Redakteurin Feldt: „Wer falsch zitiert, legt anderen Worte in den Mund.“</figcaption>
+      </figure>
+    </section>
+
     <!-- Für Lernende -->
     <section id="lernende">
       <h2><span class="zeit">Ein anderer Einsatz</span>Für Lernende gebaut, nicht für die Lehrkraft</h2>
@@ -1011,8 +1042,8 @@ Was ich übrigens eigentlich meinte, waren die kleinen Gegner, die durch die Lev
       <div class="grenzen">
         <div class="grenze"><h3>Die KI macht auch fachliche Fehler</h3><p>Bei der Regel zum Komma nach wörtlicher Rede lag Claude Code falsch, und das in einem Spiel über richtiges Schreiben. Gefunden hat es die Lehrkraft beim Spielen. Auch die Regel zu Infinitivgruppen war zwei Wochen lang veraltet, und das fiel erst bei einer zweiten Durchsicht auf.</p><p class="loesung">Jede Welt wird von einem Menschen durchgespielt und fachlich geprüft. Fehler werden in Aufgabe, Regelkarte und Katalog zugleich behoben, im Zweifel mit einem Blick ins amtliche Regelwerk.</p></div>
         <div class="grenze"><h3>Robotische Diktate</h3><p>Die Diktate liest die Sprachausgabe des Browsers vor. Das klingt künstlich, und manche Browser brechen lange Texte ab.</p><p class="loesung">Jeder Satz lässt sich einzeln und langsam abspielen.</p></div>
-        <div class="grenze"><h3>Raten bleibt möglich</h3><p>Bei Auswahlaufgaben kann man mit etwas Glück richtig liegen. Bei den Umschalt-Aufgaben lag die Chance anfangs bei 50:50.</p><p class="loesung">Mehr falsche Formen, gemischte Reihenfolge, Regelkarten nach jedem Fehler und weniger Punkte für spätere Versuche.</p></div>
-        <div class="grenze"><h3>Keine Bewertung freier Texte</h3><p>Selbst geschriebene Texte zu bewerten, hätte einen KI-Dienst mit Anmeldung gebraucht.</p><p class="loesung">Diktate, Satzzeichen und Umschalten prüfen genau, was richtig ist. Freie Texte bleiben dem Unterricht vorbehalten.</p></div>
+        <div class="grenze"><h3>Raten bleibt möglich</h3><p>Bei Auswahlaufgaben kann man mit etwas Glück richtig liegen. Bei den Umschalt-Aufgaben lag die Chance anfangs bei 50:50.</p><p class="loesung">Aufgaben, bei denen man Fehler selbst findet und verbessert, dazu mehr falsche Formen, gemischte Reihenfolge, Regelkarten nach jedem Fehler und weniger Punkte für spätere Versuche.</p></div>
+        <div class="grenze"><h3>Keine Bewertung freier Texte</h3><p>Selbst geschriebene Texte zu bewerten, hätte einen KI-Dienst mit Anmeldung gebraucht.</p><p class="loesung">Diktate, Schreibaufgaben und die Abschlussklausur vergleicht das Spiel mit hinterlegten Lösungen. Ganz freie Texte bleiben dem Unterricht vorbehalten.</p></div>
         <div class="grenze"><h3>Tests ohne Augen und Ohren</h3><p>Claude Code testet in einem Browser ohne Grafikkarte und Lautsprecher. Dass die Bossmusik fehlte, die Rampen auf Echo falsch herum geneigt waren, die Daumen der Figuren hinten saßen und der Himmel über Organon verwaschen wirkte, fiel nur beim Spielen auf. Auch dass falsche Antworten im Bosskampf nicht wiederkamen, fand die Lehrkraft.</p><p class="loesung">Automatische Durchläufe für jede Welt, dazu das Durchspielen durch die Lehrkraft.</p></div>
         <div class="grenze"><h3>Keine echten Geräte im Test</h3><p>Claude Code testet in einem Browser, der nur so tut, als wäre er ein iPhone oder Tablet. Die Adressleiste von Safari und der knappe Speicher eines älteren iPads kommen darin nicht vor. Beide Fehler fand erst die Klasse.</p><p class="loesung">Die Leiste im Test nachstellen, den Grafikspeicher messen und auf Tablets sparen. Ob es reicht, zeigt der nächste Test auf echten Geräten.</p></div>
         <div class="grenze"><h3>Lichteffekte kosten Leistung</h3><p>Lichtstrahlen und Linsenreflexe brauchen eine starke Grafikkarte.</p><p class="loesung">Sie laufen nur auf der Stufe „Hoch“. Schul-PCs mit eingebauter Grafik starten auf „Mittel“; das neue Wasser gibt es auf allen Stufen.</p></div>
@@ -1038,6 +1069,7 @@ Was ich übrigens eigentlich meinte, waren die kleinen Gegner, die durch die Lev
         <li><b>Auch kleine Wünsche zählen.</b> Springen ändert nichts an den Aufgaben. Die Bewegung wird aber dynamischer, und das Spiel macht mehr Spaß. Wenn sich eine ganze Klasse dasselbe wünscht, lohnt sich der Aufwand. Hier war es eine Änderung in acht Dateien.</li>
         <li><b>Mehr ist nicht immer besser.</b> Der neue Obliquus war detailreicher und passte trotzdem nicht nach Orthogon. Ob etwas stimmig ist, entscheidet am Ende ein Mensch mit einem Bild von der Welt im Kopf.</li>
         <li><b>Wer übt, soll wählen dürfen.</b> Kommas, Rechtschreibung oder Grammatik: Die Lernenden wissen oft selbst, wo es hakt. Das Spiel zeigt ihnen den Stand und lässt sie entscheiden.</li>
+        <li><b>Gutes Feedback braucht nicht immer eine KI.</b> Für klar begrenzte Schreibaufgaben genügt ein genauer Vergleich mit gut durchdachten Lösungen. Dafür bleiben alle Daten auf dem eigenen Gerät.</li>
       </ul>
       <footer class="ende">
         <p>Dieses Making-of hat Claude Code auf Wunsch von Herrn Batzke geschrieben, auf Grundlage des Projektverlaufs: der Prompts, der Commits im Repository und der Projektdokumentation. Die zitierten Prompts sind wörtlich übernommen, Auslassungen sind mit […] markiert, Anführungszeichen typografisch gesetzt. Die Uhrzeiten sind deutsche Zeit.</p>
