@@ -53,6 +53,14 @@ export const ARCHIV_Z = [
     erklaerung: "Was in Anführungszeichen steht, muss Wort für Wort stimmen („Lichtsignalen“, nicht „Lichtzeichen“). Die Belegstelle gehört in Klammern in den Satz, also vor den Schlusspunkt. Ohne Belegstelle kann niemand das Zitat prüfen.",
     regel: "Z12",
   },
+  {
+    typ: "verbessern",
+    frage: "MEDIAN hat aus einem Bericht vier Zeichen entfernt. Schreib den Satz so auf, wie er im Original stand.",
+    falsch: "Der Pilot sagte „Wir warten“ obwohl die Anzeige die rot blinkte Gefahr meldete.",
+    loesung: "Der Pilot sagte: „Wir warten“, obwohl die Anzeige, die rot blinkte, Gefahr meldete.",
+    erklaerung: "Vor der wörtlichen Rede steht ein Doppelpunkt, vor „obwohl“ ein Komma. Der Relativsatz „die rot blinkte“ ist eingeschoben und braucht zwei Kommas. Probe: Lass ihn weg. Der Rest bleibt ein vollständiger Satz.",
+    regel: ["Z11", "Z5"],
+  },
 ];
 
 export const INSTANZ_Z = {
@@ -152,6 +160,13 @@ export const ARCHIV_R = [
     richtig: 0,
     erklaerung: "„beim Überprüfen“: Verb mit „beim“ wird zum Nomen. „etwas Merkwürdiges“: Nach „etwas“ wird das Adjektiv nominalisiert und großgeschrieben, „etwas“ selbst bleibt klein.",
     regel: "R2",
+  },
+  {
+    typ: "datenstrom",
+    frage: "MEDIAN hält Lücken und Großbuchstaben für überflüssig. Stell den Funkspruch wieder her.",
+    text: "{Seit#R14} dem Morgen wissen wir, dass {etwas Großes#R2} auf uns wartet, {sobald#R9} wir landen.",
+    regel: "R2",
+    erklaerung: "Nach „etwas“ wird das Adjektiv zum Nomen: etwas Großes. „sobald“ leitet einen Nebensatz ein: zusammen. Probe: Das Verb „landen“ steht am Ende, also ist „sobald“ eine Konjunktion.",
   },
 ];
 
@@ -254,6 +269,17 @@ export const ARCHIV_GR = [
     ablenker: ["hat", "haben", "ist"],
     erklaerung: "Indirekte Rede steht im Konjunktiv I: er habe, sie sei. „die Server haben“ wäre im Konjunktiv I gleich dem Indikativ, deshalb Konjunktiv II: hätten.",
     regel: "Gr4",
+  },
+  {
+    typ: "fehlerfinden",
+    frage: "Drei Sätze aus dem Archiv, von MEDIAN „natürlicher“ gemacht. Finde die Fehler und verbessere sie.",
+    text: [
+      "{Wegen dem Ausfall|Wegen des Ausfalls|Wegen des Ausfalles#Gr1} der Antenne traf der Bericht erst am Abend ein.",
+      "Der Funker erklärte, er {hat|habe#Gr4} die Warnung nicht gehört.",
+      "Die {Kritik gegen seinen Bericht|Kritik an seinem Bericht#Gr2} war trotzdem berechtigt.",
+    ],
+    erklaerung: "„wegen“ verlangt den Genitiv, die indirekte Rede den Konjunktiv I (er habe), und zu „Kritik“ gehört die feste Präposition „an“. Probe: Wegen wessen? Was erklärte er? Kritik woran?",
+    regel: ["Gr1", "Gr4"],
   },
 ];
 
@@ -368,6 +394,18 @@ export const ARCHIV_SB = [
     teile: ["Die Sperre fällt,", "sobald", "die Instanz", "abgeschaltet", "ist."],
     erklaerung: "„sobald“ leitet einen Nebensatz der Zeit ein. Im Nebensatz steht das gebeugte Verb am Ende: …, sobald die Instanz abgeschaltet ist.",
     regel: ["Sb5", "Sb1"],
+  },
+  {
+    typ: "fehlerfinden", modus: "zeichen",
+    frage: "Der Weg zum Kern ist gesichert. Das Terminal fragt nach dem Fehlertyp: Markiere jeden Fehler mit dem richtigen Korrekturzeichen (R, Gr, Z oder Sb).",
+    text: [
+      "{Deshalb wir sollten|Deshalb sollten wir#Sb2} alle Daten noch einmal prüfen.",
+      "Der Text klingt {flüssig aber|flüssig, aber#Z3} er sagt nichts.",
+      "Die Vorschläge der Maschine {passt|passen#Gr5} nur selten genau.",
+      "Am {ende|Ende#R2} entscheidet immer ein Mensch.",
+    ],
+    erklaerung: "Sb: Nach „Deshalb“ folgt sofort das Verb. Z: Vor „aber“ steht ein Komma. Gr: Zu „die Vorschläge“ passt nur „passen“. R: „am Ende“ enthält einen Artikel, also groß.",
+    regel: ["Sb2", "Z3"],
   },
 ];
 

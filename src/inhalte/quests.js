@@ -29,6 +29,7 @@ export const QUESTS = [
   { id: "orthogon_wasser", titel: "Das Wasserprotokoll", ort: "Orthogon: Brunnenhof", fertigkeit: "r", thema: "s, ss oder ß" },
   { id: "orthogon_katalog", titel: "Der Fundkatalog", ort: "Orthogon: Archivterrasse", fertigkeit: "r", thema: "Wortende, Endungen, gleich klingende Wörter" },
   { id: "orthogon_diktat2", titel: "Diktat: Die Archivstele", ort: "Orthogon: Archivterrasse", fertigkeit: "r", thema: "Diktat – Rechtschreibung gemischt" },
+  { id: "orthogon_fugen", titel: "Die Fugen", ort: "Orthogon: Vorhof (Nebenquest)", fertigkeit: "r", thema: "Getrennt- und Zusammenschreibung" },
   { id: "orthogon_boss", titel: "Obliquus", ort: "Orthogon: Sanktum", fertigkeit: "r", thema: "Endgegner: Rechtschreibung gemischt" },
   { id: "organon_proben", titel: "Die Probenberichte", ort: "Organon: Atemhöhle", fertigkeit: "gr", thema: "Präpositionen und Kasus" },
   { id: "organon_knochen", titel: "Das Labortagebuch", ort: "Organon: Knochenhalle", fertigkeit: "gr", thema: "Deklination: Endungen, n-Deklination" },
@@ -58,6 +59,9 @@ export const QUESTS = [
   { id: "station_modi", titel: "Wirklichkeit oder Möglichkeit?", ort: "Station: Sprachlabor", fertigkeit: "gr", thema: "Indikativ, Imperativ, Konjunktiv II" },
   { id: "station_redewiedergabe", titel: "Der Bericht an den Systemrat", ort: "Station: Sprachlabor", fertigkeit: "gr", thema: "Redewiedergabe mit Konjunktiv I" },
   { id: "station_adverbial", titel: "Der Einsatzplan", ort: "Station: Kommandodeck (Nebenquest)", fertigkeit: "sb", thema: "Adverbialsätze bestimmen, Einleitewörter, Kommas" },
+  { id: "station_zitate", titel: "Die Quellenangaben", ort: "Station: Kommandodeck (Nebenquest)", fertigkeit: "z", thema: "Zitieren: Anführungszeichen, Zeilenangabe, Auslassungen" },
+  // Abschluss nach dem Finale: Jeder Fehler zählt bei seinem eigenen Bereich (Feld „bereich“ im Protokoll)
+  { id: "station_klausur", titel: "Abschlussklausur", ort: "Station: Kommandodeck (nach dem Finale)", fertigkeit: "sb", thema: "einen Text selbst überarbeiten: R, Gr, Z und Sb gemischt" },
 ];
 
 /** Namen der Texte, die Lernende im Spiel schreiben (zustand.texte). */
@@ -81,6 +85,7 @@ export const BEZUG = {
   orthogon_wasser: "Rechtschreibung R10: s, ss oder ß",
   orthogon_katalog: "Rechtschreibung R12–R14: Verlängern, -ig/-lich, -nis/-in, seit/seid, wieder/wider",
   orthogon_diktat2: "Rechtschreibung R10–R14 im Diktat: jedes Wort zählt",
+  orthogon_fugen: "Rechtschreibung R7–R9: Nomen und Verb, Adjektiv und Verb, zu viel, sobald, zusammensetzen",
   orthogon_boss: "Rechtschreibung R2–R14 gemischt",
   organon_proben: "Grammatik Gr1: Präpositionen mit Genitiv, Dativ und Akkusativ (wegen des, seit dem, ohne den)",
   organon_knochen: "Grammatik Gr10: Adjektivendungen, n-Deklination (dem Kollegen), Genitiv statt „dem … sein“",
@@ -108,6 +113,8 @@ export const BEZUG = {
   station_passiv: "Grammatik Gr8: Vorgangs- und Zustandspassiv, „worden“, Passiv mit Modalverb",
   station_modi: "Grammatik Gr9: Indikativ, Imperativ, Konjunktiv II (Irreales, Höflichkeit, würde-Form)",
   station_adverbial: "Satzbau Sb4/Sb1 und Zeichensetzung Z4: Adverbialsätze bestimmen, passende Einleitewörter, als oder wenn, Kommas",
+  station_zitate: "Zeichensetzung Z12: direkt und indirekt zitieren, Zeilenangabe, […], Zitat im Zitat",
+  station_klausur: "Alle Bereiche gemischt, ohne Markierung: R, Gr, Z und Sb wie am Klausurrand",
   station_redewiedergabe: "Grammatik Gr4: indirekte Rede mit Konjunktiv I, Ersatzform, Pronomen, Fragen und Aufforderungen",
 };
 

@@ -48,6 +48,14 @@ export const PROBEN = [
     regel: "Gr1",
     erklaerung: "während, wegen, bezüglich und mithilfe verlangen den Genitiv: des Bebens, eines Defekts, Ihres Antrags, eines Scanners. „gegenüber“ steht mit Dativ: dem Kühlzelt.",
   },
+  {
+    typ: "verbessern",
+    frage: "Ein Eintrag ist noch voller Umgangssprache. Schreib ihn so auf, wie er in einen Bericht gehört.",
+    falsch: "Trotz dem hohen Druck und wegen einem Fehler im Labor blieb die Probe liegen.",
+    loesung: "Trotz des hohen {Drucks|Druckes} und wegen eines Fehlers im Labor blieb die Probe liegen.",
+    erklaerung: "„trotz“ und „wegen“ verlangen in geschriebenen Texten den Genitiv: des hohen Drucks, eines Fehlers. Probe: Trotz wessen? Wegen wessen?",
+    regel: "Gr1",
+  },
 ];
 
 /** Dr. Tomasz Wilk, Knochenhalle: Das Labortagebuch – Deklination (Endungen) */
@@ -90,6 +98,17 @@ export const KNOCHEN = [
     ],
     regel: "Gr10",
     erklaerung: "Assistent, Patient, Kunde, Herr und Automat gehören zur n-Deklination: den Assistenten, dem Patienten, des Kunden, Herrn Wilk, einen Automaten. Nur im Nominativ Singular fehlt das -n: der Patient.",
+  },
+  {
+    typ: "fehlerfinden",
+    frage: "Die letzte Seite des Tagebuchs. In jeder Zeile steckt ein Fehler, aber keiner ist markiert. Finde und verbessere sie.",
+    text: [
+      "{Dem Patient|Dem Patienten#Gr10} in Kammer drei geht es seit heute Morgen besser.",
+      "Wir haben ihn noch einmal mit {dem neue Scanner|dem neuen Scanner#Gr10} untersucht.",
+      "{Dem Assistent sein Bericht|Der Bericht des Assistenten#Gr10} liegt der Leitung schon vor.",
+    ],
+    erklaerung: "„Patient“ und „Assistent“ gehören zur n-Deklination: dem Patienten, des Assistenten. Nach „dem“ endet das Adjektiv auf -en. Besitz drückt man im Schriftlichen mit dem Genitiv aus, nicht mit „dem … sein“.",
+    regel: "Gr10",
   },
 ];
 
@@ -389,6 +408,15 @@ export const WIRBEL = [
     richtig: 0,
     regel: ["Sb5", "Sb1"],
     erklaerung: "Mit „weil“ wird der zweite Satz zum Nebensatz: Das gebeugte Verb wandert ans Ende (geschwächt ist). Nach „denn“ bliebe die Hauptsatzstellung: denn der Parasit ist geschwächt.",
+  },
+  {
+    typ: "verbessern",
+    frage: "Ein Satz ist noch verrenkt. Schreib ihn richtig auf.",
+    falsch: "Der Puls steigt, weil das Herz muss stärker arbeiten.",
+    loesung: "Der Puls steigt, weil das Herz stärker arbeiten muss.",
+    loesungen: ["Der Puls steigt, denn das Herz muss stärker arbeiten."],
+    erklaerung: "Nach „weil“ steht das gebeugte Verb (muss) ganz am Ende. Mit „denn“ bliebe die Reihenfolge wie im Hauptsatz. Probe: Welches Verb ist gebeugt? Es wandert ans Ende.",
+    regel: "Sb1",
   },
 ];
 

@@ -127,7 +127,7 @@ muss irgendwo dazwischen ein Komma stehen – außer, die Teile sind mit *und* /
 | Landeplatz (Punkt) | Pilotin Moreno: Die Landefreigabe | Z13, Z14, Z8 | satzzeichen, auswahl |
 | Komma | Vorarbeiter Okafor: Der Schichtbericht | Z1–Z4 | zuordnen, richtigfalsch, satzzeichen |
 | Fragezeichen, Punkt | Datenterminal: Das Sprachprotokoll | Z5, Z6 | diktat |
-| Fragezeichen, Haken | Dr. Sorell: Das Messprotokoll | Z7, Z9, Z10 | auswahl, richtigfalsch, satzzeichen |
+| Fragezeichen, Haken | Dr. Sorell: Das Messprotokoll | Z7, Z9, Z10 | auswahl, richtigfalsch, satzzeichen, verbessern |
 | Komma, Schweif (Nebenquest) | Sicherheitschefin Ilves: Die Sicherheitsordnung | Z7, Z4 | auswahl, zuordnen, richtigfalsch, satzzeichen |
 | Doppelpunkt, unten | Funkerin Kade: Der Funkmitschnitt | Z8, Z11, Z15 | satzzeichen, auswahl, richtigfalsch |
 | Doppelpunkt, oben | Funkarchiv: Die Warnung | Z11, Z15 | diktat |
@@ -207,14 +207,15 @@ muss irgendwo dazwischen ein Komma stehen – außer, die Teile sind mit *und* /
 - **Regel:** *seit* (Zeit) und *seid* (Form von *sein*), *wider* (gegen) und *wieder* (noch einmal), *Tod* und *tot*, *end-* und *ent-* (*endlich*, *entdecken*); dazu *Masse* und *Maße* (R10) Die Bedeutung entscheidet.
 - **Probe:** Ersatzprobe (*seit* → *ab*; *wider* → *gegen*).
 
-**Orthogon** (`src/inhalte/orthogon.js`, Welt der Rechtschreibung). Getrennt- und Zusammenschreibung (R7–R9) kommt hier bewusst kaum vor.
+**Orthogon** (`src/inhalte/orthogon.js`, Welt der Rechtschreibung). Getrennt- und Zusammenschreibung (R7–R9) hat eine eigene Nebenquest.
 
 | Ort | Quest | Regeln | Typen |
 |---|---|---|---|
-| Vorhof | Dr. Mira Castell: Die Inschrift am Tor | R2–R4, R6 | umschalten, auswahl, luecke, richtigfalsch |
+| Vorhof | Dr. Mira Castell: Die Inschrift am Tor | R2–R4, R6 | umschalten, auswahl, luecke, richtigfalsch, datenstrom |
+| Vorhof (Nebenquest) | Restaurator Winkler: Die Fugen | R7–R9 | datenstrom, zuordnen, umschalten, luecke, richtigfalsch, fehlerfinden, verbessern |
 | Säulenhof | LOT-4: Das Wartungsprotokoll | R11 | umschalten, luecke, richtigfalsch, auswahl |
 | Säulenhof | Stele: Die Bauinschrift | R2, R11 | diktat (alles) |
-| Brunnenhof | Paulsen: Das Wasserprotokoll | R10 | umschalten, luecke, auswahl, richtigfalsch |
+| Brunnenhof | Paulsen: Das Wasserprotokoll | R10 | umschalten, luecke, auswahl, richtigfalsch, verbessern |
 | Archivterrasse | Aiko Nakamura: Der Fundkatalog | R12–R14 | umschalten, luecke, auswahl |
 | Archivterrasse | Stele: Die Archivstele | gemischt | diktat (alles) |
 | Sanktum | Endgegner: Obliquus | gemischt | Bosskampf |
@@ -296,15 +297,15 @@ MEDIAN ersetzt jede Form durch die *häufigste* – so werden typische Fehler (*
 
 | Ort | Quest | Regeln | Typen |
 |---|---|---|---|
-| Atemhöhle | Dr. Selma Haddad: Die Probenberichte | Gr1 | umschalten, auswahl, luecke, richtigfalsch |
+| Atemhöhle | Dr. Selma Haddad: Die Probenberichte | Gr1 | umschalten, auswahl, luecke, richtigfalsch, verbessern |
 | Atemhöhle, Lager (Nebenquest) | Praktikant Olsen: Die Berichte des Praktikanten | Gr12 | auswahl, zuordnen, luecke, umschalten, richtigfalsch |
-| Knochenhalle | Dr. Tomasz Wilk: Das Labortagebuch | Gr10 | umschalten, auswahl, luecke, richtigfalsch |
+| Knochenhalle | Dr. Tomasz Wilk: Das Labortagebuch | Gr10 | umschalten, auswahl, luecke, richtigfalsch, fehlerfinden |
 | Knochenhalle | Das Kugelgelenk | Gr2 | umschalten, zuordnen, auswahl, luecke, richtigfalsch |
 | Muskelstränge | Ines Carvalho: Die Messberichte | Gr3 | umschalten, zuordnen, auswahl, luecke, richtigfalsch |
 | Muskelstränge | Der Reflexbogen | Gr7, Gr3, Gr9, Gr4 | umschalten, zuordnen, auswahl, luecke, richtigfalsch |
 | Nervenbahnen | Dr. Linnea Berg: Die Signalprotokolle | Gr5 | umschalten, auswahl, luecke, richtigfalsch |
 | Nervenbahnen | Die Synapse | Gr11 | umschalten, auswahl, luecke, richtigfalsch |
-| Wirbelsäule | VITA: Das Behandlungsprotokoll | Sb1, Sb2, Sb5, Sb8 | ordnen, auswahl, richtigfalsch |
+| Wirbelsäule | VITA: Das Behandlungsprotokoll | Sb1, Sb2, Sb5, Sb8 | ordnen, auswahl, richtigfalsch, verbessern |
 | Wirbelsäule | Signalknoten: Das Nervensignal | gemischt | diktat (alles) |
 | Herzkammer | Endgegner: Malformis | Gr und Sb gemischt | Bosskampf (11 Fragen) |
 
@@ -319,6 +320,8 @@ MEDIAN ersetzt jede Form durch die *häufigste* – so werden typische Fehler (*
 | Kommunikationsoffizierin Osei | Wirklichkeit oder Möglichkeit? | Gr9 | zuordnen, luecke, auswahl, richtigfalsch |
 | Kommunikationsoffizierin Osei | Der Bericht an den Systemrat | Gr4 | auswahl, zuordnen, luecke, umschalten, richtigfalsch |
 | Logistikoffizier Diallo (eigene Nebenquest, nicht Teil der Laborbelohnung) | Der Einsatzplan | Sb4, Sb1, Z4 | zuordnen, luecke, auswahl, richtigfalsch, satzzeichen |
+| Redakteurin Feldt (eigene Nebenquest) | Die Quellenangaben | Z12 | auswahl, zuordnen, luecke, verbessern, fehlerfinden |
+| Kommandantin Vega (nach dem Finale) | Abschlussklausur (`src/inhalte/klausur.js`, zwei Fassungen mit je 24 Fehlern) | R, Gr, Z, Sb je 6 | Klausur |
 
 Wer alle sechs erledigt, bekommt bei Dr. Lind das **Grammatikmodul** (ein Herz mehr in Kämpfen).
 
@@ -392,10 +395,14 @@ Wer alle sechs erledigt, bekommt bei Dr. Lind das **Grammatikmodul** (ein Herz m
 | **Umschalten im Text** | ✔ `umschalten` | „Streichen Sie die falsche Schreibung durch“ | Wort antippen wechselt *das ↔ dass*, *groß ↔ klein*, *s ↔ ss ↔ ß*; nach dem ersten Prüfen nur die Zahl der Fehler, danach rot markiert |
 | **Satzzeichen setzen** | ✔ `satzzeichen` | „Setzen Sie die fehlenden Kommas“ (Text ohne Kommas) | Stelle zwischen Wörtern antippen → Komma erscheint; mit `zeichen` auch Punkt, Doppelpunkt, Anführungszeichen, Fragezeichen |
 | **Diktat** | ✔ `diktat` | klassisches Diktat | Sprachausgabe liest Satz für Satz vor (ohne Pausen an Kommas), man schreibt mit; Auswertung zeigt erst nur die Stellen, beim zweiten Versuch auch die Lösung. `pruefe: "zeichen"` (Tippfehler erlaubt) oder `"alles"` |
-| **Fehler finden** | neu | „Der Text enthält 14 richtige und 9 falsche Schreibweisen“, Randkorrektur | Falsches Wort antippen, Zähler zeigt, wie viele noch fehlen |
-| **Datenstrom entschlüsseln** | neu | „Satzschlangen“ ohne Leerzeichen und alles klein | Wortgrenzen setzen und Großbuchstaben antippen – passt zur Geschichte (verrauschte Funksprüche) |
-| **Verbessern** | neu | „Schreiben Sie die Sätze richtig auf“ | Satz neu schreiben, Prüfung gegen mehrere richtige Lösungen |
+| **Fehler finden** | ✔ `fehlerfinden` | „Der Text enthält 14 richtige und 9 falsche Schreibweisen“, Randkorrektur | Falsche Stelle selbst finden und neu schreiben, mit `modus: "zeichen"` das Korrekturzeichen setzen; Hinweise am Rand erst ab dem zweiten Versuch |
+| **Datenstrom entschlüsseln** | ✔ `datenstrom` | „Satzschlangen“ ohne Leerzeichen und alles klein | Wortgrenzen setzen und Großbuchstaben antippen – passt zur Geschichte (verrauschte Funksprüche) |
+| **Verbessern** | ✔ `verbessern` | „Schreiben Sie die Sätze richtig auf“ | Satz neu schreiben, Prüfung gegen alle richtigen Fassungen (`{Aufwands\|Aufwandes}`, `loesungen`); gezeigt wird nur, wo etwas nicht stimmt |
+| **Klausur** | ✔ `src/ui/klausur.js` | Randkorrektur, Fehlerquotient | Abschlussmission: langer Text ohne Markierung, eine Abgabe, Auswertung nach R, Gr, Z und Sb |
 | Sätze verbinden | ✔ `ordnen` / `auswahl` | „Verbinden Sie die Hauptsätze zu einem Satzgefüge“ | Sb5 |
+
+Alle Schreibaufgaben prüft das Spiel **nur im Browser**: durch den Vergleich mit den hinterlegten richtigen Fassungen, ohne KI, ohne Anmeldung und ohne dass etwas verschickt wird.
+Darum ist wichtig, dass jede sprachlich richtige Verbesserung als Lösung eingetragen ist (gleichwertige Formen, andere Wortstellung, *weil* oder *denn*).
 
 **Ablauf wie im Material:** Beide Verlagskapitel und die eigene Stationenarbeit enden mit „Entscheiden Sie, welchen Bereich
 Sie weiterhin im Auge behalten sollten“. Im Spiel wird daraus: Eingangstest auf der Station → Bereiche mit vielen Fehlern

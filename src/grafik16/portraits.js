@@ -36,7 +36,9 @@ export const PORTRAITS = {
   npc_falk: { hintergrund: "#16223a", augen: "#3a6a4a", ausdruck: "mutig", szene: "weltall", himmel: "#0e1428", planet: "#5ad08a", licht: { farbe: "#9af0c8", seite: 1 } },
   npc_brandt: { hintergrund: "#3a2a1e", augen: "#2a2a2a", ausdruck: "ruhig", szene: "lochblech", licht: { farbe: "#ffb347", seite: 1 } },
   npc_osei: { hintergrund: "#2a1a2e", augen: "#2a1a10", ausdruck: "froh", szene: "weltall", himmel: "#1a1030", planet: "#e05a8a", licht: { farbe: "#ffa0c8", seite: -1 } },
+  npc_feldt: { hintergrund: "#1a2c38", augen: "#3a2a1a", ausdruck: "neugierig", szene: "weltall", himmel: "#101c2c", planet: "#f2a03a", licht: { farbe: "#ffcf90", seite: 1 } },
   npc_castell: { hintergrund: "#4a2c5a", augen: "#3a6a4a", ausdruck: "neugierig", szene: "weltall", himmel: "#4a2c7a", planet: "#f2a65a", licht: { farbe: "#ffb880", seite: 1 } },
+  npc_winkler: { hintergrund: "#3a2e4a", augen: "#4a6a5a", ausdruck: "ruhig", szene: "weltall", himmel: "#3a2468", planet: "#d8b48a", licht: { farbe: "#ffd0a0", seite: 1 } },
   npc_paulsen: { hintergrund: "#1a3a40", augen: "#3a5a7a", ausdruck: "froh", szene: "weltall", himmel: "#2a2060", planet: "#2aa6a0", licht: { farbe: "#9af0e8", seite: -1 } },
   npc_nakamura: { hintergrund: "#2a1e40", augen: "#2a1e12", ausdruck: "weise", szene: "weltall", himmel: "#1c1650", planet: "#f2c14e", licht: { farbe: "#ffd890", seite: 1 } },
   // Organon: Forschungsgruppe im lebenden Planeten, VITA und der Parasit Malformis

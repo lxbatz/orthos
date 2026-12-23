@@ -160,6 +160,18 @@ export const REGELN = {
     probe: "Steht ein Artikel oder „beim/zum“ davor? Dann ist es ein Nomen: zusammen und groß.",
     beispiel: "Beim Treppensteigen merkt man, wie alt der Tempel ist.",
   },
+  R8: {
+    titel: "Zusammen oder getrennt: Adjektiv mit Verb",
+    regel: "Wörtlich gemeint schreibt man getrennt: frei sprechen (ohne Notizen). Entsteht eine neue, übertragene Bedeutung, schreibt man zusammen: freisprechen (für unschuldig erklären). Verbindungen mit „sein“ schreibt man immer getrennt: fertig sein.",
+    probe: "Lässt sich das Adjektiv steigern oder mit „wie?“ erfragen (noch freier sprechen)? Dann getrennt.",
+    beispiel: "Den Fehler im Protokoll muss sie richtigstellen, danach will sie die Tafel richtig hinstellen.",
+  },
+  R9: {
+    titel: "Partikel mit Verb, zu viel, sobald",
+    regel: "Liegt die Betonung vorn auf der Partikel, schreibt man zusammen: zumachen, zusammensetzen. Immer getrennt: zu viel, zu wenig, wie viel, so viel. Die Konjunktionen sobald, solange, soweit und soviel leiten einen Nebensatz ein und werden zusammengeschrieben.",
+    probe: "Laut lesen: Nur vorn betont? Zusammen. Bei „so …“: Beginnt damit ein Nebensatz mit dem Verb am Ende? Zusammen.",
+    beispiel: "Sobald wir so viel Platz haben, setzen wir die Platten zusammen.",
+  },
   Gr1: {
     titel: "Präpositionen und Kasus",
     regel: "Jede Präposition verlangt einen bestimmten Fall. Mit Genitiv: wegen, trotz, während, aufgrund, innerhalb. Mit Dativ: mit, nach, seit, von, zu, aus, bei, gegenüber.",
@@ -275,6 +287,9 @@ export const REGELN = {
     beispiel: "Wir haben gestern drei Wucherungen entfernt. Der Grund ist, dass der Puls zu hoch war.",
   },
 };
+
+/** Korrekturzeichen am Rand zu einer Regel: "R", "Gr", "Z" oder "Sb". */
+export const zeichenDerRegel = (id) => String(id ?? "").match(/^[A-Za-z]+/)?.[0] ?? "";
 
 /** Liefert die Regelkarten zu einer Kennung oder Liste von Kennungen (unbekannte werden übersprungen). */
 export function regelnZu(ids) {

@@ -10,11 +10,19 @@ Zeichensetzung und Satzbau. Zielgruppe sind Schülerinnen und Schüler auf dem W
 
 | Ort | Bereich | Inhalt |
 |---|---|---|
-| Station Orthos | Einstieg, Sprachlabor | erste Quests; sechs Nebenquests zu Wortarten, Satzgliedern, Tempus, Passiv, Modi und indirekter Rede, dazu Adverbialsätze (Diallo) |
+| Station Orthos | Einstieg, Sprachlabor | erste Quests; sechs Nebenquests zu Wortarten, Satzgliedern, Tempus, Passiv, Modi und indirekter Rede, dazu Adverbialsätze (Diallo) und Zitieren (Feldt); nach dem Finale die Abschlussklausur |
 | Kolonios-Gürtel | Zeichensetzung (Z) | Asteroiden in Form von Satzzeichen, Nebenquest Infinitivgruppen (Ilves), Endgegner Rauschkern |
-| Orthogon | Rechtschreibung (R) | Tempel der rechten Winkel, Endgegner Obliquus |
+| Orthogon | Rechtschreibung (R) | Tempel der rechten Winkel, Nebenquest Getrennt- und Zusammenschreibung (Winkler), Endgegner Obliquus |
 | Organon | Grammatik (Gr) und Satzbau (Sb) | lebender Planet: Knochen, Muskeln, Nerven, Wirbelsäule, Nebenquest ein/kein (Olsen), Endgegner Malformis am Herz |
 | Echo | alle Bereiche | Finale im alten Funkarchiv: vier Ebenen (Z, R, Gr, Sb) und MEDIAN |
+
+**Selbst schreiben:** Neben Auswahl- und Lückenaufgaben gibt es Aufgaben, bei denen man selbst schreibt oder Fehler selbst findet:
+- **Datenstrom:** ein Funkspruch ohne Lücken und Großbuchstaben (`src/ui/datenstrom.js`)
+- **Fehler finden:** Stellen im Text selbst entdecken und verbessern oder mit R, Gr, Z, Sb markieren (`src/ui/korrektur.js`)
+- **Verbessern:** einen fehlerhaften Satz richtig neu schreiben (`src/ui/verbessern.js`)
+- **Abschlussklausur:** nach dem Finale einen Text von rund 230 Wörtern ohne Hilfe überarbeiten, mit Korrekturrand, Fehlerquotient und Auswertung nach Bereichen (`src/ui/klausur.js`)
+
+Geprüft wird nur im Browser durch den Vergleich mit hinterlegten Lösungen: keine KI, keine Anmeldung, keine Übertragung von Daten.
 
 **Freie Wahl der Welt:** Nach der Einführung auf der Station sind Kolonios-Gürtel, Orthogon und Organon sofort offen.
 An der Luftschleuse und an jedem Shuttle öffnet sich eine Sternenkarte (`src/ui/kurswahl.js`): Man wählt, was man üben möchte,

@@ -112,7 +112,8 @@ function auswerten(z, gespeichert, dateiname) {
   // Fertigkeiten: alle Aufgaben aus ersten Durchgängen, nach Prüfungsteil
   const fertig = {};
   for (const f of Object.keys(FERTIGKEITEN)) {
-    const alle = QUESTS.filter((q) => q.fertigkeit === f).flatMap((q) => quests[q.id].aufgaben);
+    // In der Abschlussklausur nennt jede Aufgabe ihren eigenen Bereich
+    const alle = QUESTS.flatMap((q) => quests[q.id].aufgaben.filter((a) => (a.bereich ?? q.fertigkeit) === f));
     fertig[f] = { n: alle.length, rate: alle.length ? alle.filter((a) => a.ersterVersuch).length / alle.length : null };
   }
   const tage = z.statistik?.tage ?? {};

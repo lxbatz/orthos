@@ -25,7 +25,7 @@ export function aufgabenSammeln() {
     for (const lauf of laeufe) {
       for (const a of lauf.aufgaben ?? []) {
         if (a.wiederholung) continue;
-        liste.push({ datum: lauf.datum, quest: id, bereich: questBereich[id], ok: Boolean(a.ersterVersuch), regeln: a.regeln, fehlerRegeln: a.fehlerRegeln });
+        liste.push({ datum: lauf.datum, quest: id, bereich: a.bereich ?? questBereich[id], ok: Boolean(a.ersterVersuch), regeln: a.regeln, fehlerRegeln: a.fehlerRegeln });
       }
     }
   }

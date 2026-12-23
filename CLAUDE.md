@@ -26,6 +26,8 @@ Für jede Aufgabe gilt:
 - Jede Aufgabe hat eine **`erklaerung`**: die Regel in einem Satz plus eine Probe (Ersatzprobe, Umstellprobe …).
 - Jede Aufgabe nennt ihre **`regel`** (Kennung aus dem Katalog, z. B. `"Z5"`). Nach einem Fehler erscheint dazu die Regelkarte aus `src/inhalte/regeln.js`.
   Im Typ `satzzeichen` kann jede Lücke eine eigene Regel haben: `{,#Z5}`.
+- Schreibaufgaben (`datenstrom`, `fehlerfinden`, `verbessern`, Abschlussklausur) prüft das Spiel nur im Browser gegen hinterlegte Lösungen:
+  **keine KI, keine Anmeldung, kein Upload** (ausdrücklicher Wunsch der Lehrkraft). Jede sprachlich richtige Verbesserung muss als Lösung eingetragen sein.
 - Sätze in Fachabitur-Niveau: echte Satzgefüge, Fachwörter aus Ausbildung und Beruf, keine Kinderbuchsätze.
 - Ablenker sind die **typischen Fehler** aus dem Katalog, keine Zufallsfehler.
 

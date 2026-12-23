@@ -29,7 +29,12 @@ const PUNKT_FRAGMENT = `
   void main() {
     vec4 t = texture2D(karte, gl_PointCoord);
     if (t.a * vA < 0.01) discard;
-    gl_FragColor = vec4(vF * t.rgb, t.a * vA);
+    #ifdef DECKEND
+      gl_FragColor = vec4(vF, t.a * vA);        // nur die Deckkraft der Textur, sonst bekommt Staub einen schwarzen Rand
+      #include <colorspace_fragment>
+    #else
+      gl_FragColor = vec4(vF * t.rgb, t.a * vA);
+    #endif
   }`;
 
 const PUNKT_MATS = new Set();
@@ -45,6 +50,7 @@ function punktMaterial(karte, additiv) {
     uniforms: { karte: { value: karte }, skala: { value: 600 } },
     vertexShader: PUNKT_VERTEX,
     fragmentShader: PUNKT_FRAGMENT,
+    defines: additiv ? {} : { DECKEND: 1 },
     transparent: true,
     depthWrite: false,
     blending: additiv ? THREE.AdditiveBlending : THREE.NormalBlending,
@@ -180,12 +186,12 @@ export class Effekte {
   }
 
   /** Staubwolke am Boden (Tor, Landung). */
-  staub(pos, breite = 2, n = 30, farbe = "#b8aa98") {
+  staub(pos, breite = 2, n = 30, farbe = "#b8aa98", mass = 1) {
     const f = FARBE(farbe);
     for (let i = 0; i < n * this.menge; i++) {
       _p.set(pos.x + zufall() * breite, pos.y + Math.random() * 0.3, pos.z + zufall() * 0.6);
       _v.set(zufall() * 0.8, 0.3 + Math.random() * 0.7, zufall() * 0.8 + 0.6);
-      this.rauch.aussenden(_p, _v, { farbe: f, groesse: 0.6 + Math.random() * 0.6, dauer: 1.2 + Math.random(), schwer: 0, wachsen: 1.8 });
+      this.rauch.aussenden(_p, _v, { farbe: f, groesse: (0.6 + Math.random() * 0.6) * mass, dauer: (1.2 + Math.random()) * Math.min(1, 0.3 + mass), schwer: 0, wachsen: 1.8 });
     }
   }
 

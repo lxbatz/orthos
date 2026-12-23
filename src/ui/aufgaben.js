@@ -19,6 +19,12 @@
 //                   Auswertung mit fehlenden, überflüssigen und falschen Zeichen (ui/diktat.js)
 //   umschalten    { frage, text: "Beim {reparieren|*Reparieren#R2} …" } – Wörter antippen und zwischen Schreibweisen
 //                   wechseln (groß/klein, s/ss/ß, Doppelkonsonant …), Einzelheiten in ui/umschalten.js
+//   datenstrom    { frage, text: "{Beim Treppensteigen#R7} muss man …" } – Funkspruch ohne Lücken und Großbuchstaben:
+//                   Wortgrenzen und große Anfangsbuchstaben setzen (ui/datenstrom.js)
+//   fehlerfinden  { frage, text: ["Er hat {ein Fehler|einen Fehler#Gr12} gemacht.", …], modus?: "zeichen" } – Fehler im Text selbst
+//                   finden und neu schreiben oder mit dem Korrekturzeichen markieren (ui/korrektur.js)
+//   verbessern    { frage, falsch, loesung: "Trotz {des Aufwands|des Aufwandes} …", loesungen? } – den Satz richtig neu schreiben
+//                   (ui/verbessern.js). Alle Prüfungen laufen nur im Browser.
 //   sprechen      { frage, dauer, hilfen?, checkliste, partner? } – Sprechaufgabe mit Sprechuhr oder Stimmkristall (ui/sprechen.js)
 //   freitext      { id, frage, minWoerter, checkliste: [..], muster: [{ such, ok, fehlt }], stichpunkte?, vorlage? }
 //                   vorlage: Text (oder Funktion des Spielstands), der beim ersten Schreiben schon im Feld steht
@@ -51,6 +57,9 @@ import { regelnZu } from "../inhalte/regeln.js";
 import { satzzeichen } from "./satzzeichen.js";
 import { umschalten } from "./umschalten.js";
 import { diktat } from "./diktat.js";
+import { datenstrom } from "./datenstrom.js";
+import { fehlerfinden } from "./korrektur.js";
+import { verbessern } from "./verbessern.js";
 
 /** Regelkarten zu einer Liste von Regel-Kennungen (höchstens zwei, damit es übersichtlich bleibt). */
 /** Alle Regeln, die eine Aufgabe übt: ihr Feld regel und die Regeln einzelner Lücken ({,#Z5}). */
@@ -106,6 +115,8 @@ function lesetextElement(lt) {
   return el("div", { class: "lesetext" },
     t.titel ? el("b", {}, t.titel, el("br")) : null,
     t.text,
+    // Text mit Zeilennummern (zum Zitieren)
+    t.zeilen ? el("ol", { class: "lesezeilen" }, t.zeilen.map((z) => el("li", {}, z))) : null,
     t.quelle ? el("span", { class: "quelle" }, t.quelle) : null);
 }
 
@@ -623,7 +634,7 @@ function block(a) {
   };
 }
 
-const TYPEN = { auswahl, luecke, ordnen, zuordnen, richtigfalsch, freitext, block, sprechen, satzzeichen, diktat, umschalten };
+const TYPEN = { auswahl, luecke, ordnen, zuordnen, richtigfalsch, freitext, block, sprechen, satzzeichen, diktat, umschalten, datenstrom, fehlerfinden, verbessern };
 
 export function aufgabeErstellen(aufgabe) {
   const fn = TYPEN[aufgabe.typ];

@@ -380,3 +380,112 @@ export const ADVERBIAL = [
     erklaerung: "Jeder Adverbialsatz wird mit Komma vom Hauptsatz getrennt – egal, ob er vorne oder hinten steht. Probe: Einleitewort vorn, gebeugtes Verb hinten (andockt, ist, ist, kann, schiefgeht). Der letzte Nebensatz ist ein Relativsatz zu „Kommandantin Vega“ und braucht ebenfalls ein Komma.",
   },
 ];
+
+// ---------- Nebenquest: Redakteurin Feldt und das Zitieren (Z12) ----------
+
+/** Der Kommentar, aus dem zitiert wird. Die Zeilennummern gehören zur Aufgabe: Zeilen nur zusammen mit den Belegen ändern. */
+const KOMMENTAR = {
+  titel: "Die Sprache der anderen",
+  zeilen: [
+    "Ein Funkspruch ist mehr als eine Information. Wer ihn",
+    "schreibt, zeigt auch, wie er denkt und was ihm wichtig ist.",
+    "Seit dem Rauschen wünschen sich viele nur noch eines: kurze,",
+    "glatte Sätze ohne jeden Fehler. Ich halte das für gefährlich.",
+    "Glatte Sätze verraten nichts mehr über den Menschen, der sie",
+    "geschrieben hat. Eine alte Funkerin sagte mir einmal: „Am Satzbau",
+    "erkenne ich meine Leute.“ Genau darum geht es. Wir sollten",
+    "Fehler verbessern, aber niemals die Stimme dahinter löschen.",
+  ],
+  quelle: "Kommentar von Elias Brink in der Bordzeitung „Orbit“",
+};
+
+/** Redakteurin Feldt: Die Quellenangaben – richtig zitieren (Z12) */
+export const ZITATE = [
+  {
+    typ: "auswahl", lesetext: KOMMENTAR,
+    frage: "Welcher Satz zitiert richtig?",
+    optionen: [
+      "Brink hält den Wunsch nach glatten Sätzen „für gefährlich“ (Z. 4).",
+      "Brink hält den Wunsch nach glatten Sätzen „für gefährlich.“ (Z. 4)",
+      "Brink hält den Wunsch nach glatten Sätzen für gefährlich (Z. 4).",
+    ],
+    richtig: 0,
+    erklaerung: "Was wörtlich im Text steht, gehört in Anführungszeichen. Danach folgt die Zeile in Klammern und erst dann der Satzpunkt. Probe: Der Beleg gehört zum Satz, also steht der Punkt ganz am Ende.",
+    regel: "Z12",
+  },
+  {
+    typ: "zuordnen",
+    frage: "Was bedeuten diese Zeichen in einer Textanalyse?",
+    paare: [
+      ["„…“", "wörtlich übernommen"],
+      ["[…]", "hier ist etwas ausgelassen"],
+      ["Funkspruch[s]", "eigene Änderung im Zitat"],
+      ["‚…‘", "Zitat im Zitat"],
+      ["(vgl. Z. 3)", "mit eigenen Worten wiedergegeben"],
+    ],
+    ablenker: ["dieser Teil ist unwichtig"],
+    erklaerung: "Alles, was man an einem Zitat verändert, kommt in eckige Klammern: Auslassungen, Ergänzungen, andere Endungen. „vgl.“ (vergleiche) steht bei sinngemäßer Wiedergabe. Probe: Könnte jemand die Stelle Wort für Wort nachlesen? Dann Anführungszeichen, sonst „vgl.“.",
+    regel: "Z12",
+  },
+  {
+    typ: "auswahl", lesetext: KOMMENTAR,
+    frage: "Ein Zitat muss auch grammatisch in den eigenen Satz passen. Wo gelingt das?",
+    optionen: [
+      "Brink kritisiert, dass glatte Sätze „nichts mehr über den Menschen“ (Z. 5) verrieten.",
+      "Brink kritisiert, dass „Glatte Sätze verraten nichts mehr über den Menschen“ (Z. 5).",
+      "Brink kritisiert, dass glatte Sätze „verraten nichts mehr“ (Z. 5).",
+    ],
+    richtig: 0,
+    erklaerung: "Im dass-Satz steht das gebeugte Verb am Ende. Darum zitiert man nur den passenden Teil und ergänzt das Verb selbst. Probe: Lies den Satz ohne Anführungszeichen vor. Er muss trotzdem stimmen.",
+    regel: ["Z12", "Sb1"],
+  },
+  {
+    typ: "luecke", lesetext: KOMMENTAR, auswahl: true,
+    frage: "Gib Brinks ersten Gedanken mit eigenen Worten wieder.",
+    text: "Brink meint, wer einen Funkspruch schreibe, {verrate} damit etwas über sich selbst ({vgl.} Z. 1 {f.}).",
+    ablenker: ["verrät", "Zitat", "ff."],
+    erklaerung: "Die Meinung eines anderen steht im Konjunktiv I (verrate). Bei sinngemäßer Wiedergabe steht „vgl.“ vor der Zeile. „f.“ heißt: diese und die folgende Zeile, „ff.“ heißt: mehrere folgende Zeilen. Der Gedanke steht in Zeile 1 und 2.",
+    regel: ["Z12", "Gr4"],
+  },
+  {
+    typ: "verbessern", lesetext: KOMMENTAR,
+    frage: "Hier sind die Satzzeichen verrutscht. Schreib den Satz richtig auf.",
+    falsch: "Brink schreibt „Ein Funkspruch ist mehr als eine Information (Z. 1)“.",
+    loesung: "Brink schreibt: „Ein Funkspruch ist mehr als eine Information“ (Z. 1).",
+    erklaerung: "Vor einem ganzen zitierten Satz steht ein Doppelpunkt. Das schließende Anführungszeichen steht direkt hinter dem Zitat, denn die Zeilenangabe hat Brink nicht geschrieben. Probe: Zwischen den Anführungszeichen darf nur stehen, was im Text steht.",
+    regel: "Z12",
+  },
+  {
+    typ: "verbessern", lesetext: KOMMENTAR,
+    frage: "Kürze das Zitat: Lass das Wort „glatte“ weg und kennzeichne die Auslassung.",
+    falsch: "Viele wünschten sich „kurze, glatte Sätze ohne jeden Fehler“ (Z. 3 f.).",
+    loesung: "Viele wünschten sich „kurze{|,} […] Sätze ohne jeden Fehler“ (Z. 3 {f.|–4}).",
+    loesungen: ["Viele wünschten sich „kurze{|,} […] Sätze ohne jeden Fehler“ (Z. 3{f.|f}).", "Viele wünschten sich „kurze{|,} […] Sätze ohne jeden Fehler“ (Z. 3-4)."],
+    erklaerung: "Für das ausgelassene Wort stehen drei Punkte in eckigen Klammern. Ohne Klammern würde es so aussehen, als stammten die Punkte aus dem Text. Probe: Ist jede eigene Änderung an den eckigen Klammern zu erkennen?",
+    regel: "Z12",
+  },
+  {
+    typ: "auswahl", lesetext: KOMMENTAR,
+    frage: "Im Kommentar kommt selbst jemand zu Wort. Wie zitiert man diese Stelle richtig?",
+    optionen: [
+      "Brink erinnert sich: „Eine alte Funkerin sagte mir einmal: ‚Am Satzbau erkenne ich meine Leute‘“ (Z. 6 f.).",
+      "Brink erinnert sich: „Eine alte Funkerin sagte mir einmal: „Am Satzbau erkenne ich meine Leute““ (Z. 6 f.).",
+      "Brink erinnert sich: „Eine alte Funkerin sagte mir einmal: Am Satzbau erkenne ich meine Leute“ (Z. 6 f.).",
+    ],
+    richtig: 0,
+    erklaerung: "Steht im Zitat noch ein Zitat, bekommt das innere halbe Anführungszeichen: „… ‚…‘“. Probe: Wer spricht? Außen Brink, innen die Funkerin.",
+    regel: "Z12",
+  },
+  {
+    typ: "fehlerfinden", lesetext: KOMMENTAR,
+    frage: "Zum Schluss der Entwurf für das Archiv. Drei Zitate sind nicht sauber. Finde und verbessere sie.",
+    text: [
+      "Elias Brink beginnt mit der These, ein Funkspruch sei {„mehr als eine Information.“ (Z. 1)|„mehr als eine Information“ (Z. 1).#Z12}",
+      "Glatte Sätze verrieten dagegen {„nichts mehr über den Menschen (Z. 5).|„nichts mehr über den Menschen“ (Z. 5).#Z12}",
+      "Seine eigene Haltung nennt er offen: Er halte diese Entwicklung „für gefährlich“ (Z. 4).",
+      "Am Ende fordert Brink, Fehler zu verbessern, aber {„niemals die Stimme dahinter löschen“ (Z. 8).|„niemals die Stimme dahinter [zu] löschen“ (Z. 8).|„niemals die Stimme dahinter“ zu löschen (Z. 8).|„niemals die Stimme dahinter“ (Z. 8) zu löschen.#Z12}",
+    ],
+    erklaerung: "Erst schließt das Zitat, dann folgt der Beleg, dann der Punkt. Im letzten Satz fehlt nach „fordert“ das „zu“: Man ergänzt es in eckigen Klammern [zu], damit das Zitat in den Satz passt und die Änderung zu sehen ist.",
+    regel: "Z12",
+  },
+];

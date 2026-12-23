@@ -14,6 +14,10 @@ export function ziele(z) {
   if (weltenOffen(z)) {
     for (const w of WELTEN) gruppen.push(weltGruppe(z, w, ort));
     gruppen.push(echoGruppe(z, e, ort));
+    if (e("echo_bericht")) gruppen.push({
+      titel: "Abschlussklausur", thema: "alles gemischt", fertig: e("station_klausur"), offen: !e("station_klausur"), stand: e("station_klausur") ? "✔ geschafft" : "",
+      ziele: [{ text: "Überarbeite für Kommandantin Vega die Stellungnahme an den Systemrat.", erledigt: e("station_klausur") }],
+    });
     gruppen.push(nebenziele(e, ort));
   }
   // Wo man gerade ist, steht oben
@@ -93,9 +97,11 @@ function nebenziele(e, ort) {
     ["station_passiv", "Schreib Chefingenieurin Brandts Wartungsanleitung um (Passiv, Südosten)."],
     ["station_modi", "Sortiere Oseis Funksprüche (Modi, Westen)."],
     ["station_adverbial", "Prüfe Logistikoffizier Diallos Einsatzplan (Adverbialsätze, Mitte des Decks)."],
+    ["station_zitate", "Bring Redakteurin Feldts Quellenangaben in Ordnung (Zitieren, Osten)."],
     ...(e("station_modi") ? [["station_redewiedergabe", "Schreib mit Osei den Bericht an den Systemrat (indirekte Rede)."]] : []),
     ...(labor.every(e) ? [["station_sprachlabor", "Hol dir bei Dr. Lind deine Belohnung ab."]] : []),
     ...(e("kolonios_landung") ? [["kolonios_infinitiv", "Kolonios-Gürtel: Bring Sicherheitschefin Ilves' Sicherheitsordnung in Ordnung (Infinitivgruppen, Schweif des Komma-Asteroiden)."]] : []),
+    ...(e("orthogon_start") ? [["orthogon_fugen", "Orthogon: Setz mit Restaurator Winkler die Fugen richtig (Getrennt- und Zusammenschreibung, Vorhof)."]] : []),
     ...(e("organon_start") ? [["organon_artikel", "Organon: Geh mit Praktikant Olsen seine Berichte durch (ein und kein, Lager in der Atemhöhle)."]] : []),
   ].map(([id, text]) => ({ text, erledigt: e(id) }));
   const fertig = liste.filter((q) => q.erledigt).length;

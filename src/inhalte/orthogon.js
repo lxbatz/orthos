@@ -48,6 +48,13 @@ export const INSCHRIFT = [
     regel: ["R2", "R4"],
     erklaerung: "„vormittags“ ist ein Adverb (-s) – klein. „am Freitagabend“ ist ein Nomen – groß. „Das Abgleichen“: Artikel davor, also Nomen. „heute Abend“: Nach heute, gestern und morgen schreibt man die Tageszeit groß. „vor dem Betreten“: Artikel davor – groß.",
   },
+  {
+    typ: "datenstrom",
+    frage: "Die älteste Tafel am Tor kennt weder Lücken noch Großbuchstaben. Mach sie lesbar.",
+    text: "{Beim Messen#R2} zeigt sich {das Gute#R2}, {beim Eilen#R2} nur {der Fehler#R2}.",
+    regel: "R2",
+    erklaerung: "„beim Messen“ und „beim Eilen“ sind Verben als Nomen, „das Gute“ ist ein Adjektiv als Nomen: alle groß. Probe: Artikel oder „beim“ davor? Dann groß.",
+  },
 ];
 
 /** LOT-4, Säulenhof: Das Wartungsprotokoll – Doppelkonsonanten, ck und tz */
@@ -146,6 +153,14 @@ export const WASSER = [
     ],
     regel: "R10",
     erklaerung: "heiß, anschließen, großer: Doppellaut oder langer Vokal → ß. „Fliesen“: langes i und weiches s (die Fliese) – einfaches s. „nass“, „Schluss“: kurzer Vokal → ss.",
+  },
+  {
+    typ: "verbessern",
+    frage: "Der letzte Eintrag kommt von einem Gerät ohne ß. Danach hat jemand geraten. Schreib ihn richtig auf.",
+    falsch: "Ausserdem mußte der grosse Filter am Abfluß gereinigt werden.",
+    loesung: "Außerdem musste der große Filter am Abfluss gereinigt werden.",
+    erklaerung: "Nach langem Vokal oder Doppellaut steht ß (große, außerdem), nach kurzem Vokal ss (musste, Abfluss). Probe: Sprich den Vokal langsam. Lang oder kurz?",
+    regel: "R10",
   },
 ];
 
@@ -317,3 +332,83 @@ export const OBLIQUUS = {
     },
   ],
 };
+
+/** Restaurator Winkler (Nebenquest): Die Fugen – getrennt oder zusammen? (R7–R9) */
+export const FUGEN = [
+  {
+    typ: "datenstrom",
+    frage: "Die Erbauer ließen zwischen den Wörtern keine Lücken. Setz Wortgrenzen und Großbuchstaben, damit man die Tafel lesen kann.",
+    text: "{Beim Treppensteigen#R7} muss jeder auf die Fugen achten.",
+    regel: "R7",
+    erklaerung: "Nach „beim“ (bei dem) wird die ganze Verbindung zum Nomen: das Treppensteigen, zusammen und groß. Probe: Lässt sich „das“ davorsetzen?",
+  },
+  {
+    typ: "zuordnen",
+    frage: "Eine Fuge ändert die Bedeutung. Was passt zusammen?",
+    paare: [
+      ["einen Bericht richtigstellen", "einen Irrtum berichtigen"],
+      ["eine Säule richtig stellen", "an die korrekte Stelle rücken"],
+      ["jemanden freisprechen", "für unschuldig erklären"],
+      ["vor der Gruppe frei sprechen", "ohne Notizen reden"],
+      ["Das ist mir schwergefallen.", "Es hat mich Mühe gekostet."],
+    ],
+    ablenker: ["heftig stürzen"],
+    erklaerung: "Wörtlich gemeint schreibt man getrennt, bei neuer Bedeutung zusammen. Probe: Kann man das Adjektiv steigern? „noch freier sprechen“ geht bei einem Vortrag, aber nicht vor Gericht.",
+    regel: "R8",
+  },
+  {
+    typ: "umschalten",
+    frage: "Eine Notiz für das Grabungsteam. Tippe die Wörter an, bis alle Fugen stimmen.",
+    text: "Die Besprechung wird morgen {statt finden|*stattfinden|Statt finden#R7}. Wer nicht {Teil nehmen|teil nehmen|*teilnehmen#R7} kann, soll mir bitte {bescheidgeben|bescheid geben|*Bescheid geben#R7}. Den Lageplan muss ich noch {richtig stellen|*richtigstellen#R8}: Ein Maß war falsch. Danach werden wir endlich {fertigsein|*fertig sein#R8}.",
+    erklaerung: "In „stattfinden“ und „teilnehmen“ ist das Nomen verblasst: zusammen und klein. „Bescheid geben“ ist Nomen und Verb: getrennt, Nomen groß. „richtigstellen“ heißt hier berichtigen: zusammen. Mit „sein“ immer getrennt.",
+    regel: ["R7", "R8"],
+  },
+  {
+    typ: "luecke",
+    frage: "Winklers Werkbank-Notizen: Welche Schreibung passt?",
+    text: "{Sobald} der Mörtel trocken ist, setzen wir die Platte ein. Im Moment liegt hier {so viel} Schutt, dass wir {zu wenig} Platz haben. {Soviel} ich weiß, kommt morgen Verstärkung.",
+    auswahl: true,
+    ablenker: ["So bald", "zuwenig"],
+    erklaerung: "„sobald“ und „soviel“ leiten hier einen Nebensatz ein: zusammen. „so viel Schutt“ und „zu wenig Platz“ nennen eine Menge: immer getrennt. Probe: Steht das gebeugte Verb am Ende des Teilsatzes? Dann ist es eine Konjunktion.",
+    regel: "R9",
+  },
+  {
+    typ: "datenstrom",
+    frage: "Noch eine Tafel ohne Lücken. Achtung: Hier geht es um einen Vortrag, nicht um ein Gericht.",
+    text: "Wer {frei sprechen#R8} kann, braucht {beim Vortragen#R2} keinen Zettel.",
+    regel: "R8",
+    erklaerung: "„frei sprechen“ ist wörtlich gemeint, also getrennt. Probe: Man kann freier oder weniger frei sprechen. Nach „beim“ wird das Verb zum Nomen: beim Vortragen.",
+  },
+  {
+    typ: "richtigfalsch",
+    frage: "Winkler hat Beschriftungen gesammelt. Richtig geschrieben?",
+    aussagen: [
+      ["Bis Freitag muss die Tafel fertig sein.", true],
+      ["Beim Zusammen setzen der Platten bitte Handschuhe tragen.", false],
+      ["Wieviel Steine fehlen in Reihe vier?", false],
+      ["Bitte die Kiste nach dem Öffnen wieder zumachen.", true],
+    ],
+    erklaerung: "„beim Zusammensetzen“ ist ein Nomen: zusammen und groß. „wie viel“ und „wie viele“ schreibt man immer getrennt. „zumachen“ ist vorn betont: zusammen. Mit „sein“ schreibt man getrennt.",
+    regel: ["R9", "R7"],
+  },
+  {
+    typ: "fehlerfinden",
+    frage: "Der Arbeitsplan für die Woche. Fünf Fugen sitzen falsch. Finde und verbessere sie.",
+    text: [
+      "Am Montag wollen wir alle Bruchstücke der großen Tafel {zusammen setzen|zusammensetzen#R9}.",
+      "{Beim Kaffee trinken|Beim Kaffeetrinken#R7} bleiben die Kisten geschlossen, denn schon ein Fleck wäre {zuviel|zu viel#R9}.",
+      "Wer mit dem Gleiter kommt, kann ihn am Tor {~stehen lassen|stehenlassen}.",
+      "{So bald|Sobald#R9} alle da sind, klären wir, wer den Fehler im Katalog {richtig stellt|richtigstellt#R8}.",
+    ],
+    erklaerung: "zusammensetzen: vorn betont, also zusammen. Kaffeetrinken: nach „beim“ ein Nomen. zu viel: immer getrennt. Sobald: Hier beginnt ein Nebensatz. richtigstellen: bedeutet berichtigen, also zusammen.",
+    regel: ["R9", "R7"],
+  },
+  {
+    typ: "verbessern",
+    frage: "Das letzte Schild am Lager. Schreib es richtig auf.",
+    falsch: "Das Rad fahren ist im Säulenhof verboten, weil dort schon zuviele Platten zerbrochen sind.",
+    loesung: "Das Radfahren ist im Säulenhof verboten, weil dort schon zu viele Platten zerbrochen sind.",
+    erklaerung: "„das Radfahren“ hat einen Artikel: Nomen, zusammen und groß. „zu viele“ schreibt man immer getrennt. Probe: Kann „sehr viele“ dort stehen? Dann ist es eine Mengenangabe.",
+    regel: ["R7", "R9"],
+  },
+];

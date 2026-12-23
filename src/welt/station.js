@@ -13,9 +13,10 @@ import { heldenpassFormular } from "../ui/heldenpass.js";
 import { bordcomputerBenutzen } from "../ui/bordcomputer.js";
 import { kurswahl } from "../ui/kurswahl.js";
 import { WELTEN, offeneWelten, offeneBerichte, bereitFuerEcho, weltenOffen, aufzaehlen } from "./weltstand.js";
+import { klausurSchreiben, klausurAngefangen } from "../ui/klausur.js";
 import { zustand, istErledigt, erledigen, heldSetzen, geben } from "../zustand.js";
 import { FUNKSPRUCH, LOGBUCH } from "../inhalte/station.js";
-import { WORTARTEN, SATZGLIEDER, TEMPUS, PASSIV, MODI, REDEWIEDERGABE, ADVERBIAL } from "../inhalte/sprachlabor.js";
+import { WORTARTEN, SATZGLIEDER, TEMPUS, PASSIV, MODI, REDEWIEDERGABE, ADVERBIAL, ZITATE } from "../inhalte/sprachlabor.js";
 
 const VEGA = "Kommandantin Vega";
 const TAREK = "Funkoffizier Tarek";
@@ -24,12 +25,13 @@ const FALK = "Navigator Falk";
 const BRANDT = "Chefingenieurin Brandt";
 const OSEI = "Kommunikationsoffizierin Osei";
 const DIALLO = "Logistikoffizier Diallo";
+const FELDT = "Redakteurin Feldt";
 
 /** Die Nebenquests des Sprachlabors (Reihenfolge wie in der Aufgabenliste). */
 export const LABOR_QUESTS = ["station_wortarten", "station_satzglieder", "station_tempus", "station_passiv", "station_modi", "station_redewiedergabe"];
 const laborOffen = (z) => Boolean(z.erledigt.station_ende);
-/** Hat Vega etwas zu besprechen: ein Bericht, der Auftrag für Echo oder der Abschluss? */
-const vegaErwartet = (z) => offeneBerichte(z).length > 0 || (bereitFuerEcho(z) && !z.erledigt.echo_auftrag) || Boolean(z.erledigt.echo_boss && !z.erledigt.echo_bericht);
+/** Hat Vega etwas zu besprechen: ein Bericht, der Auftrag für Echo, der Abschluss oder die Klausur? */
+const vegaErwartet = (z) => offeneBerichte(z).length > 0 || (bereitFuerEcho(z) && !z.erledigt.echo_auftrag) || Boolean(z.erledigt.echo_boss && !z.erledigt.echo_bericht) || Boolean(z.erledigt.echo_bericht && !z.erledigt.station_klausur);
 const laborFertig = (z) => LABOR_QUESTS.every((id) => z.erledigt[id]);
 
 export const RASTER = [
@@ -153,9 +155,16 @@ async function berichte(welt, B) {
 async function echoGespraech(welt, B) {
   if (istErledigt("echo_boss")) {
     if (istErledigt("echo_bericht")) {
-      const wahl = await frage(VEGA, "Das System sendet wieder klar. Wenn Sie wollen, üben Sie im Sprachlabor weiter oder besuchen Sie die anderen Welten – die Crew dort freut sich.", [
-        ...(welt.film ? ["🎬 Abspann noch einmal ansehen"] : []), "Bis später"], B);
-      if (welt.film && wahl === 0) await welt.film("finale");
+      const geschafft = istErledigt("station_klausur");
+      const punkte = [
+        [klausurAngefangen() ? "📝 Klausur fortsetzen" : geschafft ? "📝 Abschlussklausur noch einmal schreiben" : "📝 Zur Abschlussklausur", () => klausur(welt, B)],
+        ...(welt.film ? [["🎬 Abspann noch einmal ansehen", () => welt.film("finale")]] : []),
+        ["Bis später", null],
+      ];
+      const wahl = await frage(VEGA, geschafft
+        ? "Das System sendet wieder klar. Wenn Sie wollen, üben Sie im Sprachlabor weiter oder besuchen Sie die anderen Welten – die Crew dort freut sich."
+        : "Eine letzte Sache liegt noch auf meinem Tisch: eine Stellungnahme für den Systemrat. Sie muss fehlerfrei hinausgehen, und dafür brauche ich keinen Automaten, sondern Sie.", punkte.map(([t]) => t), B);
+      await punkte[wahl]?.[1]?.();
       return;
     }
     const name = zustand.held?.name ?? "Crewmitglied";
@@ -175,6 +184,7 @@ async function echoGespraech(welt, B) {
     await dialog("Orthos", [
       "Das Rauschen ist verstummt. Im Sprachsystem laufen die Funksprüche wieder klar und fehlerfrei zusammen.",
       "Auf der Station, im Kolonios-Gürtel, auf Orthogon, auf Organon und auf Echo warten noch Aufgaben, die du wiederholen kannst. Der Bordcomputer (Taste B) zeigt dir, wo deine Baustellen sind, und im Regelarchiv kannst du sie als Karteikarten üben.",
+      "Und Kommandantin Vega hat noch eine letzte Aufgabe für dich: die Abschlussklausur. Sprich sie an, wenn du bereit bist.",
       "Danke fürs Spielen – und denk daran: Prüfen musst du selbst.",
     ]);
     return; // Die Musik vom Anfang bleibt: Nach dem Bericht ist sie die Musik der Station
@@ -192,6 +202,36 @@ async function echoGespraech(welt, B) {
     return;
   }
   await dialog(VEGA, "Echo wartet. Ich bin bereit, sobald Sie es sind – die Schleuse ist an der Südwand.", B);
+}
+
+/** Abschlussmission: einen langen Text ohne Hilfe überarbeiten (ui/klausur.js, Texte in inhalte/klausur.js). */
+async function klausur(welt, B) {
+  if (!klausurAngefangen() && !istErledigt("station_klausur")) {
+    await dialog(VEGA, [
+      "Der Systemrat will aus der Funkstille lernen und hat um eine Stellungnahme gebeten. Jemand aus der Crew hat sie geschrieben, nachts und in Eile. Der Inhalt ist gut. Die Sprache noch nicht.",
+      "MEDIAN läuft im Prüfmodus und meldet nur einen Satz: „Auffälligkeiten gefunden. Entscheidung liegt bei Ihnen.“ Mehr sagt er nicht, und das ist richtig so.",
+      "Es ist wie in Ihrer Klausur: Niemand markiert Ihnen die Fehler. Lesen Sie in Ruhe, am besten mehrmals. Danach gehen wir das Blatt gemeinsam durch.",
+    ], B);
+  }
+  const e = await klausurSchreiben();
+  if (e.abgebrochen) {
+    await dialog(VEGA, "Eine Pause schadet nicht. Mit frischem Blick sieht man mehr. Ihr Entwurf liegt hier bei mir.", B);
+    return;
+  }
+  const neu = e.geschafft && !istErledigt("station_klausur");
+  if (neu) {
+    erledigen("station_klausur");
+    welt.aktualisieren();
+    await belohnung({ xp: 100 + 5 * e.richtig, grund: "Abschlussklausur geschrieben", fanfare: true });
+  }
+  await dialog(VEGA, e.geschafft
+    ? (e.richtig === e.gesamt
+      ? "Kein einziger Fehler mehr. Ich habe die Stellungnahme unterschrieben, und sie ist schon unterwegs zum Systemrat."
+      : ["Danke. Die Stellungnahme kann hinaus, die letzten Stellen haben wir ja gerade zusammen gesehen.",
+        "Merken Sie sich, welche Zeichen am Rand standen. In der nächsten Klausur suchen Sie genau danach zuerst. Und wenn Sie noch einmal üben möchten: Es gibt eine zweite Fassung."])
+    : ["So kann ich das noch nicht abschicken. Aber jetzt wissen Sie, wonach Sie suchen müssen.",
+      "Üben Sie die Regeln vom Rand im Training. Danach habe ich eine andere Stellungnahme für Sie."], B);
+  if (e.ueben) await bordcomputerBenutzen("training");
 }
 
 async function schleuse(welt) {
@@ -378,6 +418,26 @@ async function diallo(welt) {
   });
 }
 
+// Zusätzliche Nebenquest: Redakteurin Feldt und das Zitieren
+async function feldt(welt) {
+  const B = bild("npc_feldt");
+  if (!laborOffen(zustand)) return laborGesperrt(FELDT, B);
+  if (istErledigt("station_zitate")) {
+    await dialog(FELDT, "Die Ausgabe ist erschienen, mit sauberen Belegen in jeder Zeile. Der Autor hat sich sogar bedankt. Das passiert in diesem Beruf selten.", B);
+    return;
+  }
+  await nebenquest(welt, {
+    id: "station_zitate", sprecher: FELDT, bild: B,
+    frageText: "Nele Feldt, Bordzeitung. Ich schreibe eine Analyse zu einem Kommentar über das Rauschen. Leider sind mir die Zitate zerfallen: Anführungszeichen, Klammern, Zeilenangaben, alles durcheinander. Wer falsch zitiert, legt anderen Worte in den Mund. Helfen Sie mir?",
+    ja: "Ja, Zitate prüfen", spaeter: "Der Redaktionsschluss ist geduldig. Ich bin es weniger, aber ich warte.",
+    titel: "Die Quellenangaben", untertitel: "Station · Zitieren mit Zeilenangabe", aufgaben: ZITATE, xp: 50,
+    danach: [
+      "Jetzt kann man jedes Wort nachprüfen. Genau das ist der Sinn eines Zitats.",
+      "In Ihrer Textanalyse zählt es genauso: erst die Behauptung, dann der Beleg mit Zeile, dann die Erklärung. Ein Zitat allein beweist noch nichts.",
+    ],
+  });
+}
+
 export default {
   id: "station",
   name: "Station Orthos – Kommandodeck",
@@ -443,6 +503,11 @@ export default {
       id: "diallo", art: "npc", name: DIALLO, bild: "npc_diallo", x: 19, y: 11, aktion: diallo, wiederholen: { station_adverbial: ADVERBIAL },
       hinweis: "Mit Logistikoffizier Diallo sprechen",
       marker: (z) => laborOffen(z) && !z.erledigt.station_adverbial && "neben",
+    },
+    {
+      id: "feldt", art: "npc", name: FELDT, bild: "npc_feldt", x: 24, y: 8, aktion: feldt, wiederholen: { station_zitate: ZITATE },
+      hinweis: "Mit Redakteurin Feldt sprechen",
+      marker: (z) => laborOffen(z) && !z.erledigt.station_zitate && "neben",
     },
   ],
 };

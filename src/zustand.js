@@ -39,6 +39,7 @@ function neu() {
     spielerId: neueId(), // zufällige Kennung, damit das Dashboard Dateien derselben Person erkennt
     statistik: neueStatistik(),
     pruefung: {},        // Probeprüfung in der Feste Schattenzahn: teil -> { punkte, max, bestanden, versuche, datum }
+    klausur: null,       // Abschlussklausur: { laeufe: [{ fassung, richtig, gesamt, … }], entwurf } (ui/klausur.js)
     herzen: null,        // Lebensenergie in der Welt (null = voll)
     vorrat: {},          // Hilfsmittel: id aus HILFSMITTEL -> Anzahl
     besiegt: 0,          // besiegte kleine Gegner (für die Statistik)

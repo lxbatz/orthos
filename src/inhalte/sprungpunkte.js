@@ -52,6 +52,7 @@ const SCHRITTE = [
   ["echo_archiv_sb", 50],
   ["echo_instanz_sb", 80],
   ["echo_boss", 250],
+  ["echo_bericht", 50, "orden"],
 ];
 
 /** Beispieltexte für Schreibaufgaben, die beim Springen übersprungen werden (id -> Text). */
@@ -78,6 +79,7 @@ export const SPRUNGPUNKTE = [
   { id: "echo_woerter", name: "Echo: Ebene der Wörter", bis: "echo_instanz_z", karte: "echo", spawn: "woerter" },
   { id: "echo_saetze", name: "Echo: Ebene der Sätze", bis: "echo_instanz_gr", karte: "echo", spawn: "saetze" },
   { id: "echo_kern", name: "Echo: Kern, vor MEDIAN", bis: "echo_instanz_sb", karte: "echo", spawn: "kern" },
+  { id: "station_klausur", name: "Station: nach dem Finale, Abschlussklausur bei Vega", bis: "echo_bericht", karte: "station", spawn: "start" },
 ];
 
 const TESTHELD = {

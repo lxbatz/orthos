@@ -26,6 +26,7 @@ Der Spielstand wird dabei als **Testspielstand** markiert (im Dashboard sichtbar
 | `SPR-XRQH-T38A` | Echo: Ebene der Wörter |
 | `SPR-JBPT-RJYS` | Echo: Ebene der Sätze |
 | `SPR-KLJP-DRYA` | Echo: Kern, vor MEDIAN |
+| `SPR-8U68-D35V` | Station: nach dem Finale, Abschlussklausur bei Vega |
 
 Im Spiel selbst stehen nur SHA-256-Prüfsummen (`src/inhalte/codes.js`).
 Neue Sprungcodes: Prüfsumme dort eintragen und den Klartext hier ergänzen.

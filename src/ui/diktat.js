@@ -129,11 +129,37 @@ function abstand(vorher, jetzt, zustand) {
   let oeffnetJetzt = false;
   if (gerade(jetzt)) { oeffnetJetzt = !zustand.offen; zustand.offen = oeffnetJetzt; }
   const vorherOeffnet = zustand.letztesOeffnete;
-  zustand.letztesOeffnete = /^[„(]$/.test(jetzt) || oeffnetJetzt;
+  zustand.letztesOeffnete = /^[„([]$/.test(jetzt) || oeffnetJetzt;
   if (!vorher) return "";
-  if (/^[,.?!:;…“”)]$/.test(jetzt) || (gerade(jetzt) && !oeffnetJetzt)) return "";
+  if (/^[,.?!:;…“”)\]]$/.test(jetzt) || (gerade(jetzt) && !oeffnetJetzt)) return "";
   if (vorherOeffnet) return "";
   return " ";
+}
+
+/** Auswertung eines Vergleichs zum Anzeigen: der eigene Text mit markierten Stellen und Legende (auch für ui/verbessern.js). */
+export function auswertungTeile(schritte, mitLoesung) {
+  const teileHtml = [];
+  let vorher = null;
+  const zustand = { offen: false, letztesOeffnete: false };
+  for (const s of schritte) {
+    const zeige = (s.ist ?? s.soll).t;
+    const sp = abstand(vorher, zeige, zustand);
+    if (sp) teileHtml.push(sp);
+    vorher = zeige;
+    if (s.art === "ok") teileHtml.push(s.ist.t);
+    else if (s.art === "frei") teileHtml.push(el("span", { class: "dk-frei", title: "freigestellt" }, mitLoesung ? `(${s.soll.t})` : ""));
+    else if (s.art === "zuviel") teileHtml.push(el("del", { class: "dk-zuviel", title: "zu viel" }, s.ist.t));
+    else if (s.art === "fehlt") teileHtml.push(el("ins", { class: "dk-fehlt", title: "fehlt" }, mitLoesung ? s.soll.t : "▴"));
+    else teileHtml.push(el("span", { class: "dk-falsch" }, el("del", {}, s.ist.t), mitLoesung ? el("ins", {}, s.soll.t) : null));
+  }
+  return [
+    el("div", { class: "dk-titel" }, mitLoesung ? "Auswertung mit Lösung" : "Auswertung: Hier stimmt etwas nicht"),
+    el("div", {}, teileHtml),
+    el("div", { class: "dk-legende" },
+      el("span", {}, el("ins", { class: "dk-fehlt" }, mitLoesung ? "," : "▴"), " fehlt"), " ",
+      el("span", {}, el("del", { class: "dk-zuviel" }, ","), " zu viel"), " ",
+      el("span", {}, el("span", { class: "dk-falsch" }, el("del", {}, "Wort")), " falsch")),
+  ];
 }
 
 export function diktat(a) {
@@ -201,25 +227,7 @@ export function diktat(a) {
   const scanner = el("div", { class: "fortschritt", hidden: true });
 
   function auswerten(schritte, mitLoesung) {
-    const teileHtml = [];
-    let vorher = null;
-    const zustand = { offen: false, letztesOeffnete: false };
-    for (const s of schritte) {
-      const zeige = (s.ist ?? s.soll).t;
-      const sp = abstand(vorher, zeige, zustand);
-      if (sp) teileHtml.push(sp);
-      vorher = zeige;
-      if (s.art === "ok") teileHtml.push(s.ist.t);
-      else if (s.art === "frei") teileHtml.push(el("span", { class: "dk-frei", title: "freigestellt" }, mitLoesung ? `(${s.soll.t})` : ""));
-      else if (s.art === "zuviel") teileHtml.push(el("del", { class: "dk-zuviel", title: "zu viel" }, s.ist.t));
-      else if (s.art === "fehlt") teileHtml.push(el("ins", { class: "dk-fehlt", title: "fehlt" }, mitLoesung ? s.soll.t : "▴"));
-      else teileHtml.push(el("span", { class: "dk-falsch" }, el("del", {}, s.ist.t), mitLoesung ? el("ins", {}, s.soll.t) : null));
-    }
-    auswertung.replaceChildren(el("div", { class: "dk-titel" }, mitLoesung ? "Auswertung mit Lösung" : "Auswertung: Hier stimmt etwas nicht"), el("div", {}, teileHtml),
-      el("div", { class: "dk-legende" },
-        el("span", {}, el("ins", { class: "dk-fehlt" }, mitLoesung ? "," : "▴"), " fehlt"), " ",
-        el("span", {}, el("del", { class: "dk-zuviel" }, ","), " zu viel"), " ",
-        el("span", {}, el("span", { class: "dk-falsch" }, el("del", {}, "Wort")), " falsch")));
+    auswertung.replaceChildren(...auswertungTeile(schritte, mitLoesung));
     auswertung.hidden = false;
   }
 

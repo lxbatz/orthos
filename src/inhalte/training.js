@@ -13,6 +13,10 @@ const stimmt = (regel, frage, aussagen, erklaerung) => ({ typ: "richtigfalsch", 
 const paare = (regel, frage, liste, erklaerung) => ({ typ: "zuordnen", regel, frage, paare: liste, erklaerung });
 const bauen = (regel, teile, loesungen, erklaerung) => ({ typ: "ordnen", regel, frage: "Baue einen richtigen Satz.", teile, loesungen, erklaerung });
 
+const neu = (regel, falsch, loesung, erklaerung, extra = {}) => ({ typ: "verbessern", regel, frage: "Schreib den Satz richtig auf.", falsch, loesung, erklaerung, ...extra });
+const strom = (regel, text, erklaerung) => ({ typ: "datenstrom", regel, frage: "Setze Wortgrenzen und Großbuchstaben.", text, erklaerung });
+const finden = (regel, text, erklaerung) => ({ typ: "fehlerfinden", regel, frage: "Finde die Fehler und verbessere sie.", text, erklaerung });
+
 const KOMMA = "Welcher Satz ist richtig gesetzt?";
 const KOMMAS = "Sind die Kommas richtig gesetzt?";
 const SCHREIBUNG = "Welcher Satz ist richtig geschrieben?";
@@ -33,6 +37,8 @@ export const TRAINING = [
     ["Wir suchen eine zuverlässige, freundliche Kollegin.", true],
     ["Im Lager fehlen Schrauben, Muttern, und Unterlegscheiben.", false]],
     "Vor „und“ steht in einer Aufzählung kein Komma. Probe mit „und“: „zuverlässige und freundliche Kollegin“ passt, also Komma. „der letzte und große Auftrag“ passt nicht, also keins."),
+  neu("Z1", "Im Koffer liegen eine Zange ein Hammer, und zwei Schraubendreher.", "Im Koffer liegen eine Zange, ein Hammer und zwei Schraubendreher.",
+    "Zwischen den Gliedern steht ein Komma, vor „und“ nicht. Probe: Wo passt „und“ statt des Kommas?"),
 
   zeichen("Z2", "Die Pumpe läuft{,} der Druck steigt{,} die Anzeige blinkt{(,)} und niemand reagiert.",
     "Zwischen Hauptsätzen steht ein Komma, vor „und“ darf man es setzen oder weglassen. Probe: Jedes Paar aus Subjekt und Verb (Pumpe läuft, Druck steigt …) ist ein eigener Satz."),
@@ -66,6 +72,8 @@ export const TRAINING = [
     "Das Komma steht vor dem Einleitewort „ob“. Probe: Wo beginnt der Nebensatz? Beim Einleitewort – genau davor gehört das Komma."),
   zeichen("Z4", "Bevor du die Maschine einschaltest{,} musst du prüfen{,} ob die Schutzhaube geschlossen ist.",
     "Zwei Nebensätze, zwei Kommas. Probe: Suche die gebeugten Verben: einschaltest – musst – ist. Zwischen je zwei Sätzen steht ein Komma."),
+  neu("Z4", "Ich rufe Sie an sobald die Lieferung bei uns eintrifft.", "Ich rufe Sie an, sobald die Lieferung bei uns eintrifft.",
+    "„sobald … eintrifft“ ist ein Nebensatz: Komma davor. Probe: Einleitewort vorn, gebeugtes Verb am Ende."),
 
   zeichen("Z5", "Der Auszubildende{,} der seit August bei uns arbeitet{,} hat den Fehler zuerst bemerkt.",
     "Ein eingeschobener Relativsatz braucht zwei Kommas. Probe: Lass ihn weg – „Der Auszubildende hat den Fehler zuerst bemerkt“ bleibt ein vollständiger Satz."),
@@ -76,6 +84,8 @@ export const TRAINING = [
     "Der Vertrag, den die Kundin unterschrieben hat gilt ab Montag.",
     "Der Vertrag, den die Kundin, unterschrieben hat gilt ab Montag."],
     "Der Relativsatz „den die Kundin unterschrieben hat“ steht zwischen zwei Kommas. Probe: Weglassen – „Der Vertrag gilt ab Montag.“"),
+  neu("Z5", "Die Kollegin, die mich eingearbeitet hat geht im Sommer in Rente.", "Die Kollegin, die mich eingearbeitet hat, geht im Sommer in Rente.",
+    "Hinter „hat“ endet der Relativsatz: Hier fehlt das zweite Komma. Probe: Lass den Nebensatz weg."),
 
   zeichen("Z6", "Die Leitstelle meldet{,} dass die Drohne{,} die gestern abgestürzt ist{,} schon geborgen wurde.",
     "Der Relativsatz steckt im dass-Satz: Jeder Nebensatz wird abgetrennt. Probe: Drei gebeugte Verben (meldet, ist, wurde) bedeuten drei Sätze."),
@@ -99,6 +109,8 @@ export const TRAINING = [
     "Wir haben beschlossen die Wartung vorzuziehen.",
     "Wir haben beschlossen die Wartung, vorzuziehen."],
     "Die Infinitivgruppe „die Wartung vorzuziehen“ wird als Ganzes abgetrennt. Probe: Umformen – „Wir haben beschlossen, dass wir die Wartung vorziehen.“"),
+  neu("Z7", "Er hat vergessen die Rechnung rechtzeitig zu bezahlen.", "Er hat vergessen, die Rechnung rechtzeitig zu bezahlen.",
+    "Die Infinitivgruppe wird abgetrennt. Probe: „Er hat vergessen, dass er die Rechnung bezahlen muss.“"),
 
   zeichen("Z8", "Frau Yilmaz{,} könnten Sie mir die Unterlagen noch heute schicken?",
     "Eine Anrede wird durch Komma abgetrennt. Probe: Ohne „Frau Yilmaz“ bleibt der Satz vollständig."),
@@ -148,6 +160,8 @@ export const TRAINING = [
     "„Wir warten noch auf das Ersatzteil.“, erklärte der Monteur.",
     "„Wir warten noch auf das Ersatzteil,“ erklärte der Monteur."],
     "Der Punkt der Rede entfällt, das Komma steht hinter dem Schlusszeichen. Probe: Erst die Rede mit “ schließen, dann das Komma setzen."),
+  neu("Z11", "„Die Rechnung ist falsch!“ rief die Kundin.", "„Die Rechnung ist falsch!“, rief die Kundin.",
+    "Vor dem Begleitsatz steht immer ein Komma, auch nach einem Ausrufezeichen. Probe: Folgt noch, wer spricht? Dann Komma."),
 
   wahl("Z12", "Welches Zitat ist richtig belegt?", [
     "Die Autorin nennt den Umbau „längst überfällig“ (Z. 8).",
@@ -224,6 +238,8 @@ export const TRAINING = [
     "Das Gerät, dass im Lager steht, gehört der Kundin.",
     "Dass Gerät, das im Lager steht, gehört der Kundin."],
     "Beide Wörter sind „das“: Artikel und Relativpronomen. Probe: „Dieses Gerät, welches im Lager steht …“ passt an beiden Stellen."),
+  neu("R1", "Ich hoffe, das du das Paket, dass gestern kam, gefunden hast.", "Ich hoffe, dass du das Paket, das gestern kam, gefunden hast.",
+    "Nach „Ich hoffe“ folgt „dass“. „das Paket, das …“: Hier passt „welches“. Probe: dieses, welches? Dann „das“."),
 
   tippen("R2", "Beim {aufräumen|*Aufräumen} der Werkstatt haben wir {*etwas|Etwas} {wichtiges|*Wichtiges} gefunden.",
     "Nach „beim“ wird das Verb zum Nomen, nach „etwas“ das Adjektiv: beide groß. Probe: beim = bei dem Aufräumen."),
@@ -234,6 +250,10 @@ export const TRAINING = [
     "Im großen und ganzen sind wir mit der Lieferung zufrieden.",
     "Im Großen und ganzen sind wir mit der Lieferung zufrieden."],
     "Nach „im“ (in dem) werden beide Adjektive zu Nomen. Probe: „in dem Großen und Ganzen“ – der Artikel steckt in „im“."),
+  neu("R2", "Beim aufräumen hat sie nichts wichtiges gefunden.", "Beim Aufräumen hat sie nichts Wichtiges gefunden.",
+    "Nach „beim“ und „nichts“ werden Verb und Adjektiv zu Nomen: groß. Probe: beim = bei dem Aufräumen."),
+  strom("R2", "Im {Folgenden#R2} erkläre ich {das Wichtigste#R2} in Kürze.",
+    "„im Folgenden“ und „das Wichtigste“ sind Nomen: groß. Probe: „im“ enthält den Artikel „dem“."),
 
   wahl("R3", SCHREIBUNG, [
     "Niemand ist schuld an dem Stromausfall.",
@@ -257,6 +277,10 @@ export const TRAINING = [
     "Nach heute, gestern und morgen schreibt man die Tageszeit groß, „morgen“ selbst (am nächsten Tag) klein. Probe: „morgen“ antwortet auf „wann?“ und ist ein Adverb."),
   tippen("R4", "Heute {morgen|*Morgen} war der Zug voll, {Abends|*abends} ist er meistens leer.",
     "„heute Morgen“: Tageszeit nach „heute“ groß. „abends“: Adverb mit -s klein. Probe: Endet das Wort auf -s und heißt „jeden Abend“? Dann klein."),
+  neu("R4", "Wir treffen uns Morgen abend, weil ich Nachmittags arbeite.", "Wir treffen uns morgen Abend, weil ich nachmittags arbeite.",
+    "„morgen“ ist hier ein Adverb: klein. Danach ist die Tageszeit ein Nomen: groß. Wörter auf -s wie „nachmittags“ schreibt man klein."),
+  strom("R4", "Am {Dienstagabend#R4} ist Training, {freitags#R4} haben alle frei.",
+    "„am Dienstagabend“ ist ein Nomen: zusammen und groß. „freitags“ endet auf -s und ist ein Adverb: klein."),
 
   tippen("R6", "Sehr geehrte Frau Krüger, vielen Dank für {ihre|*Ihre} Anfrage. Gern schicken wir {ihnen|*Ihnen} ein Angebot. Unsere Techniker bringen {Ihr|*ihr} eigenes Werkzeug mit.",
     "Die angesprochene Person schreibt man groß (Ihre, Ihnen). „ihr eigenes Werkzeug“ gehört den Technikern: klein. Probe: Meine ich die Person, der ich schreibe?"),
@@ -270,6 +294,8 @@ export const TRAINING = [
     ["Frau Lange sagt, sie habe ihren Ausweis vergessen.", true],
     ["Herr Demir, ich schicke ihnen den Vertrag.", false]],
     "Herr Demir wird angesprochen: „Ihnen“ groß. Über Frau Lange wird gesprochen: „sie“ und „ihren“ klein. Probe: Rede ich mit der Person oder über sie?"),
+  neu("R6", "Sehr geehrte Frau Yilmaz, ich danke ihnen für ihre schnelle Antwort.", "Sehr geehrte Frau Yilmaz, ich danke Ihnen für Ihre schnelle Antwort.",
+    "Frau Yilmaz wird direkt angesprochen: Ihnen und Ihre groß. Probe: Lässt sich „dir“ und „deine“ einsetzen?"),
 
   wahl("R7", SCHREIBUNG, [
     "Nach dem Unfall musste sie wieder laufen lernen.",
@@ -290,6 +316,41 @@ export const TRAINING = [
     "Das Treppen steigen fällt ihm noch schwer.",
     "Das treppensteigen fällt ihm noch schwer."],
     "„das Treppensteigen“ ist ein Nomen: zusammen und groß. Probe: Der Artikel „das“ gehört zum ganzen Wort."),
+  neu("R7", "Zum Fenster putzen brauchen wir morgen eine Leiter.", "Zum Fensterputzen brauchen wir morgen eine Leiter.",
+    "Nach „zum“ wird die ganze Verbindung zum Nomen: zusammen und groß. Probe: das Fensterputzen."),
+  strom("R7", "{Das Radfahren#R7} macht Spaß, aber heute will niemand {Rad fahren#R7}.",
+    "Mit Artikel ein Nomen: das Radfahren. Als Verb getrennt: Rad fahren. Probe: Steht ein Artikel davor?"),
+
+  wahl("R8", SCHREIBUNG, [
+    "Das Gericht musste die Angeklagte freisprechen.",
+    "Das Gericht musste die Angeklagte frei sprechen.",
+    "Das Gericht musste die Angeklagte Frei sprechen."],
+    "„freisprechen“ heißt hier für unschuldig erklären: neue Bedeutung, zusammen. Probe: „noch freier sprechen“ passt vor Gericht nicht."),
+  tippen("R8", "Ein Referat sollte man {freisprechen|*frei sprechen|Frei sprechen}, nicht ablesen. Das ist mir am Anfang {schwer gefallen|*schwergefallen|Schwer gefallen}.",
+    "„frei sprechen“ (ohne Notizen) ist wörtlich gemeint: getrennt. „schwerfallen“ (Mühe machen) hat eine neue Bedeutung: zusammen."),
+  stimmt("R8", "Richtig geschrieben?", [
+    ["Um acht Uhr müssen alle Bestellungen fertig sein.", true],
+    ["Die Zeitung musste die falsche Angabe richtig stellen.", false],
+    ["Er hat gestern blaugemacht und bekommt jetzt Ärger.", true]],
+    "Mit „sein“ schreibt man getrennt. „richtigstellen“ (berichtigen) und „blaumachen“ (unentschuldigt fehlen) haben eine neue Bedeutung: zusammen."),
+  neu("R8", "Wir wollen den Irrtum richtig stellen, sobald der Bericht fertigist.", "Wir wollen den Irrtum richtigstellen, sobald der Bericht fertig ist.",
+    "„richtigstellen“ heißt berichtigen: zusammen. Verbindungen mit „sein“ schreibt man getrennt: fertig ist."),
+  strom("R8", "Wir wollen diesen Fehler {richtigstellen#R8}, bevor er Folgen hat.",
+    "„richtigstellen“ bedeutet berichtigen: zusammen und klein. Probe: „wie stellen?“ passt hier nicht."),
+
+  wahl("R9", SCHREIBUNG, [
+    "Solange die Ampel rot ist, bleiben wir stehen.",
+    "So lange die Ampel rot ist, bleiben wir stehen.",
+    "Solange die Ampel Rot ist, bleiben wir stehen."],
+    "„solange“ leitet hier einen Nebensatz ein: zusammen. Probe: Das Verb „ist“ steht am Ende."),
+  tippen("R9", "Wir haben {zuwenig|*zu wenig} Stühle und wissen nicht, {wieviele|*wie viele} Gäste kommen. {So bald|*Sobald} die Liste da ist, rufe ich an.",
+    "„zu wenig“ und „wie viele“ schreibt man immer getrennt. „Sobald“ leitet einen Nebensatz ein: zusammen."),
+  luecke("R9", "Zusammen oder getrennt?", "Er arbeitet {so lange}, bis alles fertig ist. {Solange} er arbeitet, bleibt das Licht an.", [],
+    "„so lange, bis“ nennt eine Dauer: getrennt. „Solange er arbeitet“ ist ein Nebensatz: zusammen. Probe: Lässt sich „während“ einsetzen? Dann zusammen."),
+  neu("R9", "Sobald du zuviel zutun hast, sag mir bitte Bescheid.", "Sobald du zu viel zu tun hast, sag mir bitte Bescheid.",
+    "„zu viel“ schreibt man immer getrennt, ebenso „zu“ vor dem Infinitiv: zu tun. Probe: Sind beide Teile betont? Dann getrennt."),
+  strom("R9", "{Soviel#R9} ich weiß, kostet der Umbau {zu viel#R9} Geld.",
+    "„Soviel ich weiß“ ist ein Nebensatz: zusammen. „zu viel“ schreibt man immer getrennt."),
 
   tippen("R10", "Nach dem Regen war die {Strasse|*Straße|Strase} {naß|*nass}, und überall {floß|*floss|flos} Wasser.",
     "Langes a in „Straße“: ß. Kurzer Vokal in „nass“ und „floss“: ss. Probe: Vokal langsam sprechen – lang oder kurz?"),
@@ -300,6 +361,8 @@ export const TRAINING = [
     "Gruß, Fluß, Spaß, Schluß",
     "Gruss, Fluss, Spass, Schluss"],
     "Langer Vokal in „Gruß“ und „Spaß“: ß. Kurzer Vokal in „Fluss“ und „Schluss“: ss. Probe: Verlängern hilft – Grüße, Flüsse, Späße, Schlüsse."),
+  neu("R10", "Der Fluß war so kalt, daß wir draussen bleiben mußten.", "Der Fluss war so kalt, dass wir draußen bleiben mussten.",
+    "Kurzer Vokal: Fluss, dass, mussten. Doppellaut: draußen. Probe: Vokal langsam sprechen."),
 
   tippen("R11", "Bringen Sie das {Packet|*Paket|Pakett} zur {Trepe|*Treppe} neben der {Brüke|*Brücke|Brükke}.",
     "Kurzer Vokal: „Treppe“ mit pp, „Brücke“ mit ck statt kk. Im Wort „Paket“ steht ein einfaches k. Probe: Ist der betonte Vokal kurz? Dann doppelt."),
@@ -310,6 +373,8 @@ export const TRAINING = [
     "Nach l, n, r steht nie ck („Werk“), nach kurzem Vokal steht tz („Platz“). Probe: Steht vor dem k ein r? Dann einfaches k."),
   tippen("R11", "Das {Program|*Programm} {stopt|*stoppt}, sobald jemand den {Hebbel|*Hebel} kippt.",
     "Kurzer Vokal in „Programm“ und „stoppt“: doppelt. Langes e in „Hebel“: einfach. Probe: Verwandte Wörter suchen – stoppen, Programme."),
+  neu("R11", "Plözlich hat er den Stekker gefunden und komt zurück.", "Plötzlich hat er den Stecker gefunden und kommt zurück.",
+    "Nach kurzem Vokal: tz, ck, mm. Probe: Ist der Vokal kurz und betont? Dann folgt mehr als ein Konsonant."),
 
   tippen("R12", "Am {Abent|*Abend} war der {Wint|*Wind} so stark, dass wir das {Zeld|*Zelt} abbauen mussten.",
     "Am Wortende klingen d und t gleich. Probe: Verlängern – die Abende, die Winde, die Zelte."),
@@ -330,6 +395,8 @@ export const TRAINING = [
     "das Zeugniss – die Zeugnisse",
     "das Zeugnis – die Zeugnise"],
     "Wörter auf -nis haben im Singular ein s, im Plural -nisse. Probe: Plural sprechen – das i ist kurz, also ss."),
+  neu("R13", "Das Ergebniss war eindeutich und sehr erfreulig.", "Das Ergebnis war eindeutig und sehr erfreulich.",
+    "-nis hat im Singular nur ein s. Probe: Verlängern: eindeutige, erfreuliche."),
 
   tippen("R14", "{Seid|*Seit} drei Wochen {seit|*seid} ihr für das Lager verantwortlich.",
     "„seit“ nennt eine Zeit, „seid“ gehört zu „sein“. Probe: „Ab dem Datum X …“ passt – seit. „ihr seid, wir sind“ – seid."),
@@ -340,6 +407,8 @@ export const TRAINING = [
     "Stadt in der Stadt arbeitet sie jetzt auf dem Land.",
     "Statt in der Statt arbeitet sie jetzt auf dem Land."],
     "„statt“ heißt „anstelle von“, „Stadt“ ist der Ort. Probe: Lässt sich „anstatt“ einsetzen? Dann „statt“."),
+  neu("R14", "Seid gestern suchen wir wider nach dem Schlüssel.", "Seit gestern suchen wir wieder nach dem Schlüssel.",
+    "„seit“ meint die Zeit, „wieder“ heißt noch einmal. Probe: „ab gestern“, „noch einmal“ einsetzen."),
 
   // ---------- Grammatik ----------
   tippen("Gr1", "Wegen {dem Ausfall|*des Ausfalls|den Ausfall} der Klimaanlage arbeiten wir heute mit {den|*dem} mobilen Gerät.",
@@ -351,6 +420,8 @@ export const TRAINING = [
     "In der Schriftsprache steht „trotz“ mit Genitiv. Probe: „trotz des Sturms“ – ebenso „trotz des schlechten Wetters“."),
   luecke("Gr1", "Setze die richtigen Artikel ein.", "Innerhalb {einer} Woche muss der Schaden behoben sein. Die Werkstatt liegt gegenüber {dem} Haupteingang.",
     ["eine", "des", "der", "den"], "„innerhalb“ verlangt den Genitiv, „gegenüber“ den Dativ. Probe: innerhalb eines Tages, gegenüber dem Hof."),
+  neu("Gr1", "Wegen dem Stau kam sie trotz dem frühen Start zu spät.", "Wegen des {Staus|Staues} kam sie trotz des frühen {Starts|Startes} zu spät.",
+    "„wegen“ und „trotz“ stehen im Schriftlichen mit Genitiv. Probe: Wegen wessen? Trotz wessen?"),
 
   luecke("Gr2", "Welche Präpositionen gehören dazu?", "Die Kundin interessiert sich {für} das Angebot, wartet aber noch {auf} die Zusage der Bank.",
     ["an", "über", "um"], "Feste Verbindungen: sich interessieren für, warten auf. Probe: Frage bilden – wofür interessiert sie sich? Worauf wartet sie?"),
@@ -374,6 +445,8 @@ export const TRAINING = [
     "Ohne Objekt ist das Verb stark: Sie erschrak. Mit Objekt ist es schwach: Der Alarm erschreckte sie. Probe: Wird jemand anderes erschreckt?"),
   tippen("Gr3", "Der Preis ist {gesinkt|*gesunken}, deshalb hat der Betrieb mehr Material {gebestellt|*bestellt|bestellen}.",
     "„sinken“ ist stark: gesunken. Verben mit be- bilden das Partizip ohne ge-: bestellt. Probe: ich habe besucht, bezahlt, bestellt.", FORMEN),
+  neu("Gr3", "Sie frägt, wer gestern den Drucker ausgeschalten hat.", "Sie fragt, wer gestern den Drucker ausgeschaltet hat.",
+    "„fragen“ und „ausschalten“ sind schwache Verben: sie fragt, ausgeschaltet. Probe: Präteritum bilden: fragte, schaltete aus."),
 
   wahl("Gr4", "Die Chefin sagt: „Der Auftrag ist abgeschlossen.“ Welche Wiedergabe passt in eine Klausur?", [
     "Die Chefin sagt, der Auftrag sei abgeschlossen.",
@@ -387,6 +460,8 @@ export const TRAINING = [
     "Die Techniker berichten, sie haben den Fehler gefunden.",
     "Die Techniker berichten, wir hätten den Fehler gefunden."],
     "„sie haben“ sieht aus wie der Indikativ, darum nimmt man den Konjunktiv II „hätten“. Das Pronomen wechselt von „wir“ zu „sie“. Probe: Klingt der Konjunktiv I wie der Indikativ? Dann Konjunktiv II."),
+  neu("Gr4", "Der Kunde sagt, er hat keine Rechnung bekommen.", "Der Kunde sagt, er habe keine Rechnung bekommen.",
+    "In der indirekten Rede steht der Konjunktiv I: er habe. Probe: Gibst du nur wieder, was ein anderer sagt?", { frage: "Schreib den Satz so auf, wie er in einen Bericht gehört.", loesungen: ["Der Kunde sagt, dass er keine Rechnung bekommen habe."] }),
 
   tippen("Gr5", "Die Liste der fehlenden Teile {liegen|*liegt} im Büro, und im Regal {steht|*stehen} noch zwei Kartons.",
     "Das Verb richtet sich nach dem Subjekt: die Liste liegt, zwei Kartons stehen. Probe: Wer oder was liegt? Wer oder was steht?", FORMEN),
@@ -397,6 +472,10 @@ export const TRAINING = [
     "Das Subjekt ist „jeder“: Singular. Probe: Den Zusatz weglassen – „Jeder hat einen eigenen Spind.“"),
   tippen("Gr5", "Das Team {arbeiten|*arbeitet} von zu Hause, aber die Leiterin und ihr Stellvertreter {ist|*sind} vor Ort.",
     "„das Team“ ist Singular, zwei Personen mit „und“ sind Plural. Probe: Durch Pronomen ersetzen – es arbeitet, sie sind.", FORMEN),
+  neu("Gr5", "Die Kosten für die Reparatur beträgt rund 300 Euro.", "Die Kosten für die Reparatur betragen rund 300 Euro.",
+    "Das Subjekt ist „die Kosten“: Plural. Probe: Wer oder was beträgt? Nicht die Reparatur, sondern die Kosten."),
+  finden("Gr5", ["Die Zahl der Anfragen {steigen|steigt#Gr5} jede Woche.", "Die Leitung und das Team {arbeitet|arbeiten#Gr5} deshalb eng zusammen.", "Jeder von uns übernimmt eine Aufgabe."],
+    "„die Zahl“ ist Singular, „die Leitung und das Team“ sind zusammen Plural. Probe: Subjekt suchen, dann das Verb anpassen."),
 
   paare("Gr6", "Welche Wortart ist das? Ordne zu.", [
     ["deshalb", "Adverb"], ["weil", "Subjunktion"], ["wegen", "Präposition"], ["und", "Konjunktion"]],
@@ -442,6 +521,8 @@ export const TRAINING = [
     ["Konnten", "war", "bin gewesen"], "Höfliche Bitten stehen im Konjunktiv II mit Umlaut: könnten, wäre. Probe: Ist es eine Bitte und keine Vergangenheit? Dann Umlaut."),
   tippen("Gr9", "{Lese|*Lies|Les} zuerst die Anleitung und {nehm|*nimm|nehme} erst dann das Gerät in Betrieb.",
     "Verben mit Wechsel von e zu i behalten ihn im Imperativ: lies, nimm. Probe: du liest – lies!, du nimmst – nimm!", FORMEN),
+  neu("Gr9", "Wenn ich mehr Zeit haben würde, würde ich den Kurs belegen.", "Wenn ich mehr Zeit hätte, {würde ich den Kurs belegen|belegte ich den Kurs}.",
+    "„haben“ hat eine eigene Form im Konjunktiv II: hätte. Probe: Steht zweimal „würde“ hintereinander? Dann eines ersetzen."),
 
   tippen("Gr10", "Wir danken unserem neuen {Kollege|*Kollegen} und dem ganzen {*Team|Teams} für den {schnelle|*schnellen} Einsatz.",
     "„Kollege“ bekommt außer im Nominativ Singular immer -n. Nach dem Artikel endet das Adjektiv auf -en. Probe: Wem danken wir? Dem Kollegen.", FORMEN),
@@ -452,6 +533,8 @@ export const TRAINING = [
     "Bitte geben Sie Herr Schulte den Schlüssel.",
     "Bitte geben Sie Herrn Schulte dem Schlüssel."],
     "„Herr“ bekommt außer im Nominativ ein -n. Probe: Wem gebe ich den Schlüssel? Herrn Schulte (Dativ)."),
+  neu("Gr10", "Bitte gib dem neue Kollege den Schlüssel für das Lager.", "Bitte gib dem neuen Kollegen den Schlüssel für das Lager.",
+    "Nach „dem“ endet das Adjektiv auf -en, „Kollege“ gehört zur n-Deklination. Probe: Wem? Dem neuen Kollegen."),
 
   wahl("Gr11", SATZ, [
     "Die Kundin, deren Auto wir repariert haben, ist zufrieden.",
@@ -465,6 +548,8 @@ export const TRAINING = [
     "Der Moment, wo der Strom ausfiel, war gefährlich.",
     "Der Moment, indem der Strom ausfiel, war gefährlich."],
     "„wo“ steht nur bei Orten, „indem“ (ein Wort) heißt „dadurch, dass“. Probe: Wann fiel der Strom aus? In dem Moment – in dem."),
+  neu("Gr11", "Das ist alles, das ich über die Kunden weiß, die wir geholfen haben.", "Das ist alles, was ich über die Kunden weiß, denen wir geholfen haben.",
+    "Nach „alles“ steht „was“. Man hilft jemandem, also Dativ Plural: denen. Probe: Wem haben wir geholfen?"),
 
   tippen("Gr12", "Wir brauchen {ein|*einen} neuen Drucker, aber dafür gibt es {kein|*keinen|keine} Platz.",
     "Akkusativ maskulin: einen, keinen. Probe: Ersetze durch „der“ – den Drucker, den Platz.", FORMEN),
@@ -475,6 +560,8 @@ export const TRAINING = [
     "Von den Monitoren funktioniert nur noch ein.",
     "Von den Monitoren funktioniert nur noch einen."],
     "Ohne Nomen wird „ein“ zum Pronomen und bekommt eine Endung: einer (der Monitor). Probe: Wer oder was funktioniert? Einer – Nominativ."),
+  neu("Gr12", "Die Firma sucht ein Mitarbeiter mit ein Führerschein.", "Die Firma sucht einen Mitarbeiter mit einem Führerschein.",
+    "Probe mit „der“: Sie sucht den Mitarbeiter, also einen. Mit dem Führerschein, also einem."),
 
   // ---------- Satzbau ----------
   bauen("Sb1", ["Wir schließen früher,", "weil", "heute", "kaum Kunden", "kommen."], ["Wir schließen früher, weil kaum Kunden heute kommen."],
@@ -489,6 +576,8 @@ export const TRAINING = [
     "Sie kam zur Arbeit, obwohl sie war erkältet.",
     "Sie kam zur Arbeit, trotzdem sie erkältet war."],
     "„obwohl“ leitet einen Nebensatz ein, das Verb steht am Ende. „trotzdem“ beginnt einen Hauptsatz. Probe: Trotzdem kam sie zur Arbeit – Verb an zweiter Stelle."),
+  neu("Sb1", "Er bleibt heute zu Hause, weil er hat Fieber.", "Er bleibt heute zu Hause, weil er Fieber hat.",
+    "Nach „weil“ steht das gebeugte Verb am Ende. Mit „denn“ bliebe die Reihenfolge: denn er hat Fieber.", { loesungen: ["Er bleibt heute {zu Hause|zuhause}, denn er hat Fieber.", "Er bleibt heute zuhause, weil er Fieber hat."] }),
 
   wahl("Sb2", SATZ, [
     "Deshalb müssen wir den Termin verschieben.",
@@ -502,6 +591,8 @@ export const TRAINING = [
     ["Außerdem das Büro ist samstags geschlossen.", false],
     ["Gestern haben wir drei Bewerber eingeladen.", true]],
     "Nach dem ersten Satzglied folgt das gebeugte Verb: Außerdem ist das Büro geschlossen. Probe: Zähle bis zwei – dort muss das Verb stehen."),
+  neu("Sb2", "Trotzdem wir haben den Termin noch geschafft.", "Trotzdem haben wir den Termin noch geschafft.",
+    "„Trotzdem“ besetzt die erste Stelle, das Verb folgt sofort. Probe: Steht das Verb an Platz zwei?", { loesungen: ["Wir haben den Termin trotzdem noch geschafft.", "Wir haben trotzdem den Termin noch geschafft."] }),
 
   luecke("Sb3", "Welche Gelenkwörter passen?", "Die Firma stellt niemanden ein, {obwohl} sie viele Aufträge hat. {Deshalb} machen alle Überstunden.",
     ["weil", "damit", "Trotzdem"], "Viele Aufträge und keine neuen Leute: ein Gegengrund (obwohl). Die Überstunden sind die Folge (deshalb). Probe: Frage – trotz was? Mit welcher Folge?"),
@@ -535,6 +626,8 @@ export const TRAINING = [
     "Obwohl das Gerät ist alt, funktioniert es noch.",
     "Obwohl das Gerät alt ist, es funktioniert noch."],
     "Der Nebensatz endet mit „ist“, der Hauptsatz beginnt danach mit dem Verb. Probe: Der Nebensatz füllt die erste Stelle, das Verb des Hauptsatzes folgt sofort."),
+  neu("Sb5", "Das Geschäft bleibt geschlossen. Die Verkäuferin ist krank.", "Das Geschäft bleibt geschlossen, weil die Verkäuferin krank ist.",
+    "Verb ans Ende des Nebensatzes, Komma zwischen beide Sätze. Probe: Warum bleibt es geschlossen? Weil sie krank ist.", { frage: "Verbinde beide Sätze mit „weil“ zu einem Satz.", ueberschrift: "Zwei Sätze", loesungen: ["Weil die Verkäuferin krank ist, bleibt das Geschäft geschlossen."] }),
 
   wahl("Sb7", "„Den neuen Kollegen stellt morgen die Chefin vor.“ Was ist das Subjekt?", [
     "die Chefin", "den neuen Kollegen", "morgen"],
@@ -558,4 +651,6 @@ export const TRAINING = [
     "Ein Satz braucht ein Subjekt und ein gebeugtes Verb, ein Nebensatz steht nicht allein. Probe: Kann der Satz ohne Vorgeschichte stehen?"),
   bauen("Sb8", ["Wir", "haben", "gestern", "den ganzen Bericht", "überarbeitet."], ["Wir haben den ganzen Bericht gestern überarbeitet."],
     "Das Prädikat bildet eine Klammer: „haben“ an zweiter Stelle, „überarbeitet“ am Ende. Probe: Steht das Partizip ganz hinten?"),
+  neu("Sb8", "Der Grund ist, weil der Zug eine Stunde Verspätung hatte.", "Der Grund ist, dass der Zug eine Stunde Verspätung hatte.",
+    "Nach „Der Grund ist“ folgt ein dass-Satz. Probe: Was ist der Grund? Dass …"),
 ];

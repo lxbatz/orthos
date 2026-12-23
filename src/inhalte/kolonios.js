@@ -118,6 +118,14 @@ export const LABOR = [
     regel: "Z7",
     erklaerung: "Vor „vor allem die violetten“ steht ein Komma, weil eine Erläuterung folgt; das zweite Komma dahinter ist üblich, darf hier aber auch fehlen. „ihre Strahlung zu messen“ und „Statt … zu veröffentlichen“ sind Infinitivgruppen: Sie werden immer abgetrennt. „ohne dass“ leitet einen Nebensatz ein. Vor „und zwar“ steht ein Komma, weil ein Nachtrag folgt.",
   },
+  {
+    typ: "verbessern",
+    frage: "Eine Randnotiz mit zwei Kommafehlern. Schreib sie richtig auf.",
+    falsch: "Der neue Sensor misst genauer, als der alte und zwar auch bei Kälte.",
+    loesung: "Der neue Sensor misst genauer als der alte, und zwar auch bei Kälte.",
+    erklaerung: "Vor „als der alte“ steht kein Komma, weil kein ganzer Satz folgt. Der Nachtrag mit „und zwar“ wird abgetrennt. Probe: Steht nach „als“ ein gebeugtes Verb? Hier nicht.",
+    regel: ["Z10", "Z9"],
+  },
 ];
 
 /** Funkerin Kade, Doppelpunkt-Asteroid: Der Funkmitschnitt – wörtliche Rede, Doppelpunkt, Anrede */

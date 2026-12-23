@@ -410,7 +410,7 @@ export class Action {
     const p = g.gruppe.position;
     if (ereignis === "platzen") { karte.effekte.explosion(new THREE.Vector3(p.x, p.y + 0.4, p.z), "#b8e030", 46, 3.4); return; }
     if (!g.def.staub) return;
-    if (sprung) karte.effekte.staub(p, 0.5, 9, g.def.staub);
+    if (sprung) karte.effekte.staub(p, 0.35, 9, g.def.staub, 0.4);
     else karte.effekte.schritt(p);
   }
 

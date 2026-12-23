@@ -28,17 +28,17 @@ const QUEST_AUFGABEN = {
   station_funkspruch: station.FUNKSPRUCH, station_logbuch: station.LOGBUCH,
   kolonios_landung: kolonios.LANDUNG, kolonios_schicht: kolonios.SCHICHT, kolonios_labor: kolonios.LABOR,
   kolonios_infinitiv: kolonios.INFINITIV, kolonios_funk: kolonios.FUNK,
-  orthogon_inschrift: orthogon.INSCHRIFT, orthogon_saeulen: orthogon.SAEULEN, orthogon_wasser: orthogon.WASSER, orthogon_katalog: orthogon.KATALOG,
+  orthogon_inschrift: orthogon.INSCHRIFT, orthogon_saeulen: orthogon.SAEULEN, orthogon_wasser: orthogon.WASSER, orthogon_katalog: orthogon.KATALOG, orthogon_fugen: orthogon.FUGEN,
   organon_proben: organon.PROBEN, organon_artikel: organon.ARTIKEL, organon_knochen: organon.KNOCHEN, organon_gelenke: organon.GELENKE,
   organon_muskel: organon.MUSKEL, organon_reflex: organon.REFLEX, organon_nerven: organon.NERVEN, organon_synapse: organon.SYNAPSE, organon_wirbel: organon.WIRBEL,
   station_wortarten: sprachlabor.WORTARTEN, station_satzglieder: sprachlabor.SATZGLIEDER, station_tempus: sprachlabor.TEMPUS,
-  station_passiv: sprachlabor.PASSIV, station_modi: sprachlabor.MODI, station_redewiedergabe: sprachlabor.REDEWIEDERGABE, station_adverbial: sprachlabor.ADVERBIAL,
+  station_passiv: sprachlabor.PASSIV, station_modi: sprachlabor.MODI, station_redewiedergabe: sprachlabor.REDEWIEDERGABE, station_adverbial: sprachlabor.ADVERBIAL, station_zitate: sprachlabor.ZITATE,
 };
-const GEEIGNET = new Set(["auswahl", "luecke", "ordnen", "zuordnen", "richtigfalsch", "satzzeichen", "umschalten"]);
+const GEEIGNET = new Set(["auswahl", "luecke", "ordnen", "zuordnen", "richtigfalsch", "satzzeichen", "umschalten", "datenstrom", "fehlerfinden", "verbessern"]);
 
 /** Kurze Kennung einer Aufgabe, damit das Training sich merken kann, was schon dran war. */
 function kennung(a) {
-  const text = [a.frage, a.text, a.optionen?.[0], a.teile?.[0], a.aussagen?.[0]?.[0], a.paare?.[0]?.[0]].join("|");
+  const text = [a.frage, a.text, a.falsch, a.optionen?.[0], a.teile?.[0], a.aussagen?.[0]?.[0], a.paare?.[0]?.[0]].join("|");
   let h = 5381;
   for (let i = 0; i < text.length; i++) h = (h * 33 + text.charCodeAt(i)) >>> 0;
   return h.toString(36);

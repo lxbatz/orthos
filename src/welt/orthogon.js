@@ -1,6 +1,7 @@
 // Orthogon: die Welt der Rechtschreibung.
 // Ein Tempel aus rechten Winkeln, fünf Terrassen hoch. Das Rauschen hat Bauteile schief gestellt;
 // jede gelöste Quest richtet sie wieder auf und öffnet das Tor zur nächsten Terrasse.
+// Nebenquest im Vorhof: Winkler (Getrennt- und Zusammenschreibung), jederzeit möglich
 // Grundriss: welt/orthogon_layout.js, 3D: grafik3d/orthogon3d.js, Aufgaben: inhalte/orthogon.js
 //
 // Weg durch den Tempel:
@@ -15,13 +16,14 @@ import { kampf } from "../ui/kampf.js";
 import { zustand, istErledigt, erledigen } from "../zustand.js";
 import { signaturVergleich } from "./weltstand.js";
 import { RASTER, TREPPEN, SCHIEF } from "./orthogon_layout.js";
-import { INSCHRIFT, SAEULEN, DIKTAT_BAU, WASSER, KATALOG, DIKTAT_ARCHIV, OBLIQUUS } from "../inhalte/orthogon.js";
+import { INSCHRIFT, SAEULEN, DIKTAT_BAU, WASSER, KATALOG, DIKTAT_ARCHIV, OBLIQUUS, FUGEN } from "../inhalte/orthogon.js";
 import { shuttleBenutzen } from "../ui/kurswahl.js";
 
 const CASTELL = "Dr. Mira Castell";
 const LOT = "LOT-4";
 const PAULSEN = "Ingenieur Paulsen";
 const NAKAMURA = "Kuratorin Nakamura";
+const WINKLER = "Restaurator Winkler";
 
 /** Welche Quest öffnet welches Tor? */
 const TOR_NACH = {
@@ -40,7 +42,7 @@ async function figurQuest(welt, { id, sprecher, bildId, frageText, ja, spaeter, 
   if (neu) {
     erledigen(id);
     welt.aktualisieren();
-    await belohnung({ xp, grund: `Quest abgeschlossen: ${titel.replace(/^(Quest|Diktat): /, "")}`, fanfare: true });
+    await belohnung({ xp, grund: `Quest abgeschlossen: ${titel.replace(/^(Quest|Nebenquest|Diktat): /, "")}`, fanfare: true });
   }
   if (danach) await dialog(sprecher, danach, B);
   welt.aktualisieren();
@@ -190,6 +192,29 @@ async function steleArchiv(welt) {
   if (neu) await dialog("Archivstele", "Die letzte Steinplatte versinkt im Boden. Von oben dringt ein Flackern herunter – das Sanktum ist offen.");
 }
 
+// Nebenquest: Restaurator Winkler und die Fugen (Getrennt- und Zusammenschreibung)
+async function winkler(welt) {
+  const B = bild("npc_winkler");
+  if (istErledigt("orthogon_fugen")) {
+    await dialog(WINKLER, "Jede Fuge sitzt. Wo etwas zusammengehört, steht es zusammen, und dazwischen ist Luft. Mehr verlange ich vom Leben gar nicht.", B);
+    return;
+  }
+  await dialog(WINKLER, [
+    "Jonas Winkler, Restaurierung. Ich setze zerbrochene Tafeln wieder zusammen.",
+    "Bei Steinen ist die Fuge das Wichtigste. Bei Wörtern auch: „frei sprechen“ und „freisprechen“ trennt nur eine Lücke, aber dazwischen liegt ein ganzes Gerichtsverfahren.",
+    "Die Erbauer haben ihre ältesten Tafeln ohne Lücken geschrieben. Und das Rauschen setzt seitdem Lücken, wo keine hingehören.",
+  ], B);
+  await figurQuest(welt, {
+    id: "orthogon_fugen", sprecher: WINKLER, bildId: "npc_winkler",
+    frageText: "Haben Sie einen Blick für Fugen? Dann bringen wir die Tafeln und meine Notizen in Ordnung.",
+    ja: "Ja, ich helfe Ihnen",
+    spaeter: "Der Mörtel muss sowieso noch trocknen. Kommen Sie wieder, wenn Sie Zeit haben.",
+    titel: "Nebenquest: Die Fugen", untertitel: "Vorhof · Getrennt- und Zusammenschreibung",
+    aufgaben: FUGEN, xp: 50,
+    danach: "Saubere Fugen, alle miteinander. Wenn Sie einmal unsicher sind: Betonen Sie das Wort laut. Liegt der Ton nur vorn, gehört es meist zusammen.",
+  });
+}
+
 async function obliquus(welt) {
   const B = bild("boss_obliquus");
   await welt.film?.("boss", { id: "obliquus" }); // erster Auftritt mit Kinobalken (grafik3d/szenen.js)
@@ -231,6 +256,11 @@ export default {
       id: "castell", art: "npc", name: CASTELL, bild: "npc_castell", x: 30, y: 85, aktion: castell, wiederholen: { orthogon_inschrift: INSCHRIFT },
       hinweis: "Mit Dr. Castell sprechen",
       marker: (z) => !z.erledigt.orthogon_inschrift,
+    },
+    {
+      id: "winkler", art: "npc", name: WINKLER, bild: "npc_winkler", x: 16, y: 81, aktion: winkler, wiederholen: { orthogon_fugen: FUGEN },
+      hinweis: "Mit Restaurator Winkler sprechen",
+      marker: (z) => !z.erledigt.orthogon_fugen && "neben",
     },
     {
       id: "lot4", art: "npc", name: LOT, bild: "npc_lot4", x: 20, y: 64, aktion: lot, wiederholen: { orthogon_saeulen: SAEULEN },

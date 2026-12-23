@@ -39,4 +39,5 @@ export const CODES = {
   "fa726375f30f025f0fd566bda2b91cd3f353e3690782905ae18939e79121a5bc": { sprung: "echo_woerter", grund: "Sprungcode" },
   "23fe28c43d99b73af43af86de8ca492e8e3429d6f89923b39235ab59babf13d8": { sprung: "echo_saetze", grund: "Sprungcode" },
   "19cacace7e8a31de6eb325fbe9f6a6047a8ccbf53e96c0f3ea475e1c4819c9f9": { sprung: "echo_kern", grund: "Sprungcode" },
+  "d02dd1476dc5cd1d62db913159485c54dd1e85b8776a24527d3b374e0da097c8": { sprung: "station_klausur", grund: "Sprungcode" },
 };
